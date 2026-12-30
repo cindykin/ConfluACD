@@ -1,0 +1,252 @@
+<meta charset="utf-8"><h1>OOP - Object-oriented Programming</h1>
+<h1 local-id="6f67cd61-3c1e-3c41-8f4c-ff95cd438bf7" id="OOP-Object-orientedProgramming-OOPInSwift">OOP In Swift</h1><p local-id="21f33178-2174-308f-8ae7-2969f6d39b98">Object-Oriented Programming (OOP) is a programming paradigm that relies on the concept of “objects” to design and organize code. Swift, the language developed by Apple for iOS, macOS and other platforms, fully supports OOP concepts. Let’s dive into the Swift OOP features, step by step and comparing it with the paradigm.</p><h1 local-id="27169392-2ee9-3e3e-8262-637268173dd4" id="OOP-Object-orientedProgramming-BriefOverviewofOOPConcepts">Brief Overview of OOP Concepts</h1><p local-id="4fcbb489-de2a-3a1b-845b-18f4f635ce54">Before continuing to Swift OOP, we need to recap a bit about what makes something Object-Oriented. The OOP paradigm has 4 main pillar concepts: <strong>Abstraction, Encapsulation, Inheritance and Polymorphism.</strong></p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035206658/4%20Concepts%20of%20OOP.png?api=v2"></span><h3 local-id="5f2a5e29-5896-3c7a-8917-c7530334cdb6" id="OOP-Object-orientedProgramming-Abstraction">Abstraction</h3><p local-id="79910adc-3143-3610-88b1-8b94b5b4db45">Abstraction concerns hiding the complex implementation details of a system and exposing only the necessary parts. You can specify a set of methods or properties that a type must implement without worrying about the details of how they are implemented.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Shape {
+    func calculateArea() -&gt; Double
+}
+
+class Rectangle: Shape {
+    var width: Double
+    var height: Double
+    
+    init(width: Double, height: Double) {
+        self.width = width
+        self.height = height
+    }
+    
+    func calculateArea() -&gt; Double {
+        return width * height
+    }
+}
+
+struct Circle: Shape {
+    var radius: Double
+    
+    func calculateArea() -&gt; Double {
+        return .pi * radius * radius
+    }
+}
+
+class Square: Rectangle {}
+</pre>
+</div></div><h3 local-id="1da4b17d-6ab0-39cc-bec3-8316b46b2ac2" id="OOP-Object-orientedProgramming-Encapsulation">Encapsulation</h3><p local-id="4ef9d059-96d7-3323-864b-0af1ca581697"><strong>Encapsulation</strong> is about bundling the data (attributes) and methods (functions) that operate on the data into a single unit, typically a class or struct, and restricting access to some of the object's components. This means that the internal representation of an object is hidden from the outside, only exposing a controlled interface.</p><p local-id="1b0b0852-7ca2-36cb-8962-c84ca777c9db">In Swift, you achieve encapsulation using access control keywords like <code>private</code>, <code>fileprivate</code>, <code>internal</code>, <code>public</code>, and <code>open</code>. By marking properties and methods as <code>private</code>, you prevent other parts of your code from accessing them directly, ensuring that the internal state of the object can only be changed through well-defined methods.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class BankAccount {
+    private var balance: Double = 0.0
+    
+    func deposit(amount: Double) {
+        balance += amount
+    }
+    
+    func withdraw(amount: Double) -&gt; Bool {
+        if amount &lt;= balance {
+            balance -= amount
+            return true
+        } else {
+            return false
+        }
+    }
+    
+    func getBalance() -&gt; Double {
+        return balance
+    }
+}
+
+</pre>
+</div></div><p local-id="b5172cbf-e1ed-337b-a671-d94077f419ec">Here, the <code>balance</code> property is encapsulated and only accessible through the methods <code>deposit</code>, <code>withdraw</code>, and <code>getBalance</code>, ensuring that the balance cannot be modified directly from outside the <code>BankAccount</code> class.</p><h3 local-id="c1891a36-2892-3d83-9929-a05a5284275f" id="OOP-Object-orientedProgramming-Inheritance">Inheritance</h3><p local-id="bb80abcd-a25d-3763-89db-3471e3b54b93"><strong>Inheritance</strong> allows a new object to inherit properties and methods from an existing class. This promotes code reuse and establishes a natural hierarchy between classes. Through inheritance, the class gains a previously established behavior, while allowing the extension or override of functionality.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Vehicle {
+    var currentSpeed = 0.0
+    
+    func accelerate(by amount: Double) {
+        currentSpeed += amount
+    }
+}
+
+class Car: Vehicle {
+    var gear = 1
+    
+    func changeGear(to newGear: Int) {
+        gear = newGear
+    }
+}
+
+</pre>
+</div></div><p local-id="87c3f6b1-2e5d-3bfd-959b-f853b18d03d1">In this example, <code>Car</code> inherits from <code>Vehicle</code>, meaning it automatically has access to the <code>currentSpeed</code> property and <code>accelerate(by:)</code> method. Additionally, the <code>Car</code> class adds its own property (<code>gear</code>) and method (<code>changeGear(to:)</code>).</p><h3 local-id="69d925fa-12b1-3116-96b2-e7a3673e8a88" id="OOP-Object-orientedProgramming-Polymorphism">Polymorphism</h3><p local-id="758569fb-3784-3bcd-a11b-a5bacfa65497"><strong>Polymorphism</strong> enables objects to be treated as instances of their parent class or interface, allowing for more flexible and dynamic code. In Swift, polymorphism is commonly achieved through method overriding and protocol conformance.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let shapes: [Shape] = [
+    Rectangle(width: 5.0, height: 10.0),
+    Circle(radius: 7.0)
+]
+
+for shape in shapes {
+    print(&quot;Area: \\(shape.calculateArea())&quot;)
+}
+</pre>
+</div></div><h2 local-id="8c9063e7-0af6-399a-814f-3a83ce86c138" id="OOP-Object-orientedProgramming-ClassesandStructs"><em>Classes and</em> <em>Structs</em></h2><p local-id="0dc33173-8469-329b-a931-88e5ca8cc7ab">Swift, like any modern language, has two types of constructs: <code>Classes</code> and <code>Structures</code>. They are the blocks that will build your program, the skeleton of everything. Within them we have <code>variables</code>, <code>initializers</code>, and <code>functions</code>. There is no need to create interfaces and implementations separately within Swift. When you define a class or struct in a file, the interface of that class or structure is automatically made available for external use.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="ed0c4bc8-bb4b-3239-95f1-8ede163d237e">The instance of a class is traditionally known as an object, but in Swift, the functionality of <code>classes</code> and <code>structs</code> is much more similar, especially when compared to other languages.</p>
+</div></div><p local-id="f16bb154-6e22-303d-afdc-5693ccafcb12">Discussing classes and structs in Swift requires a prior conversation about assigning and passing by value and reference.</p><p local-id="9ecc23af-a9b9-3faa-b2d8-988288c84983">The basic concept is that when an object is passed by reference, the receiving variable points to the same memory address, meaning that they reference the same computational structure. When we talk about passing by value, we should understand that a <strong>new</strong> object is created, and it has a copy of the content of the one being passed. This means that in case of a change in the value of the original variable, the new one will not be affected.</p><p local-id="2fe9dc14-816e-3e33-bcee-37923be45a3e">This knowledge is important because it is one of the major distinctions between the two language structures. However, those are not the only differences. Let us discuss the similarities and variations between the two structures.</p><p local-id="5a9155f2-d17a-3a56-90d8-488a4cd03c45">Both can:</p><ul local-id="e3a289b7-384b-30d4-9130-da3dd157e5c6"><li local-id="f646a824-3256-3521-8f33-de7caf9bab4a"><p local-id="80c7b113-35c5-36d4-a8a6-3ccf961dad43">Define properties</p></li><li local-id="f1384d96-5918-3de7-8720-d665cf73bf7f"><p local-id="4c077f99-1f32-30ce-aec1-8fa419f21eee">Define methods</p></li><li local-id="0e453f2f-d707-3913-bf4c-5af7fc797040"><p local-id="587640b0-13ca-3ede-bc1a-2c2383ddd492">Define initializers to set their initial state</p></li><li local-id="c310de9d-aaef-3bba-9e14-8ac9e73d6e71"><p local-id="cdb7b310-00e7-34a6-8ad2-fd9bb25ff249">Adjust to protocols</p></li><li local-id="7510b72f-37bb-3333-bf2d-1553b3b1eab9"><p local-id="10598982-fe12-3f93-b645-3efb2bc01e77">Be expanded through extensions</p></li></ul><p local-id="8a1fe8a7-0a76-37aa-8773-a92031af610a">But we have a number of features that are unique to classes:</p><ul local-id="99eb0877-d9be-3c12-96cb-8cabdef9e7c1"><li local-id="9809d1ff-2760-3f22-a6c6-c4df123c9ffc"><p local-id="6f4999de-05bd-3b14-847c-e2afdd72ad39">Performing inheritance</p></li><li local-id="df556097-045f-3a44-98b3-557a74aabd80"><p local-id="8c4fb8e7-5a4e-364a-a01f-86f1abad2e92">Creating deinitializers</p></li><li local-id="94407599-15c2-3d29-9d89-e23e6a074463"><p local-id="0a8069b7-e589-3ab2-a953-3cfa9182eabe">Having more than one object pointing to an instance of a class</p></li><li local-id="61ab24e6-7c21-3a30-8efb-5c9310eec4fd"><p local-id="e8c63b61-a451-3014-a533-38022e482e03">Automatically conforming to the <code>AnyObject</code> protocol, and therefore being able to conform to **<code>Identifiable</code>**without adding an explicit <code>id</code> property.</p></li></ul><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="55bb04d2-5c8b-3b0d-bbf1-29ea9ae8224a">The main difference between them is that Class is a <code>Reference Type</code> and Struct is a <code>Value Type</code>.</p></div></div><p local-id="8f3b94d8-0463-3d54-a318-f8fac1715472">Both have very similar syntax for definition. Structs use the keyword <code>struct</code> followed by the name of the structure to be defined, whereas Classes will use the keyword <code>class</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct User { }
+
+class User { }
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="409f8090-483c-3871-9d56-d7ed4782ab5a">In Swift, it is good practice to start new types with uppercase, using the <code>UpperCamelCase</code>. Meanwhile, properties and methods should use start with a lowercase letter, using the <code>lowerCamelCase</code>.</p>
+</div></div><p local-id="2d2ab0f2-5a95-3ef9-bd08-6aa5ca4504d1">Structs have initializers automatically synthesized from their properties, making it necessary to define initializers only if some type of extra computing is required:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct User {
+	var name: String
+	var age: Int
+}
+
+let carl = User(name: &quot;Carl&quot;, age: 22)
+</pre>
+</div></div><p local-id="99532108-932e-3d10-8195-e0d1d48e5722">Classes, on the other hand, must have constructors made explicit by the developer:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class User {
+	var name: String
+  var age: Int
+	
+	init(name: String, age: Int) {
+		self.name = name
+		self.age = age
+  }
+
+	func greet() {
+		print(&quot;Hello \\(name)&quot;)
+	}
+}
+
+let carl = User(name: &quot;Class Carl&quot;, age: 22)
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="a1f270fc-baa4-3494-927e-dcec5bff77ca">If you set default values for variables or declare them as optional, you do not have to explicitly define a constructor in a class.</p>
+</div></div><p local-id="ba32d21f-8919-3326-a9fd-aa348c7c1bb7">Classes, as we have said, have inheritance functionality, which allows them to inherit methods and properties from a parent class, in addition to extending or modifying these inherited attributes:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Mentor: User {
+	var mentees = [User]()
+	// Here we can modify an inherited function
+	override func greet () {
+	// Get the name of all the mentees and put them together in a single string
+	let menteesList = mentees.reduce(&quot;&quot;, { $0 + &quot;\\n&quot; + &quot;- &quot; + $1.name })
+
+	print(&quot;Hello \\(name) your students are:\\(menteesList)&quot;)    }}
+
+	let carl = Mentor(name: &quot;Carl&quot;, age: 22)
+	carl.mentees = [User(name: &quot;John&quot;, age: 13),
+									User(name: &quot;Mark&quot;, age: 13),
+									User(name: &quot;Arya&quot;, age: 13)]
+
+carl.greet() /* Hello Carl your mentees are:-John-Mark-Arya */
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="b6d291dc-67e8-31ce-9eb2-947c5d821706">If we wanted to call the parent class’ function, we could do it by using the <code>super</code> reserved word before the function name.</p>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">override func greet() {
+	// Get the names of all the mentees and put them together in a single string
+	let menteesList = mentees.reduce(&quot;&quot;, { $0 + &quot;\\n&quot; + &quot;- &quot; + $1.name })
+	super.greet()
+
+	print(&quot;Your mentees are:\\(menteesList)&quot;)
+	/* Hello CarlYour mentees are:- John-Mark-Arya */
+}
+</pre>
+</div></div><p local-id="43a1e333-debb-3192-a5ae-f8b8e25e1bf7">Now that we know how to define classes and even how to inherit methods and properties, let’s let’s revisit one of the key differences between<code>Struct</code> and <code>Class</code>: <code>Value Type</code> versus <code>Reference Type</code>. Given the code below, what will be printed on the console?</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Resolution {
+	var width = 0
+	var height = 0
+}
+
+let hd = Resolution(width: 1920, height: 1080)
+
+var lowRes = hd
+lowRes.height = 480
+lowRes.width = 360
+
+print(hd.height, hd.width, separator: &quot;, &quot;)
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="e5bd01b3-895d-3b7b-9868-3941f8e58320">Will it print <code>1920</code>, <code>1080</code> or <code>480</code>, <code>360</code>?</p>
+</div></div><p local-id="0fc0bcef-388c-3fa1-8e00-b9808d516fec">And if we do that:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class VideoMode {
+	var resolution = Resolution()
+	var interlaced = false
+	var frameRate = 0.0
+	var name: String?
+}
+
+let tenEighty = VideoMode()
+tenEighty.resolution = hd
+tenEighty.interlaced = true
+tenEighty.name = &quot;1080i&quot;
+tenEighty.frameRate = 25.0
+
+let alsoTenEighty = tenEighty
+alsoTenEighty.frameRate = 30.0
+
+print(tenEighty.frameRate)
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="5c3f8ea1-f200-371e-a1b8-13ec03e61b0a">Will it print <code>25.0</code> or <code>30.0</code>?</p>
+</div></div><p local-id="9daed5c5-774b-3a7a-ac7f-97cb9dfb4148">This example shows us the exact difference between assignment by value and assignment by reference. We create a new instance of <code>VideoMode</code>, assign it to our constant <code>tenEighty</code> and then we modify its <code>frameRate</code> property. Then, we create the constant <code>alsoTenEighty</code> that has a reference to <code>tenEighty</code>, so any modifications made to it will reflect on the source instance. This means that the value printed on to the console will be the last one assigned, <code>30.0</code>.</p><p local-id="df7ccc83-7c13-3887-8146-301d9a4d9bcc">In the case of the constant <code>hd</code>, if we assign its value to a new variable called <code>lowRes</code>, after modifying any properties, the first hd constant will continue with its initial value on all properties, because the assignment was made through copy. So, the console will print <code>1920</code>, <code>1080</code>.</p><h2 local-id="c8807d85-a619-3a3a-bd50-abfcc25c0fa7" id="OOP-Object-orientedProgramming-Properties"><strong>Properties</strong></h2><p local-id="7fd63b3d-b0b8-33d5-a6de-6d6dba21810b">A property is nothing more than a variable or constant that resides inside a structure (<code>Class</code>, <code>Struct</code> or <code>Enum</code>). Let’s discuss several features that a property can have in different contexts.</p><p local-id="cce0d43c-c0c0-3ae2-84f1-55b0b80021ac">Within the structures that we have studied, there are a few types of properties:</p><h3 local-id="d121409b-3805-3a5e-b830-be96839bde7a" id="OOP-Object-orientedProgramming-StoredProperties"><em>Stored Properties</em></h3><p local-id="35ea3c57-3ce0-3293-bc2e-33f88781e252">This type of property is the most common one, and it stores a value directly. We can observe this in the <code>User</code> struct example, which has a stored property called <code>name</code> and another one called <code>age</code>. They can be either variables or constants.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct User {
+	var name: String
+  var age = 22
+}
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="b39212c2-d8b9-394a-8456-75c540670e0f">We can assign default values to stored properties.</p>
+</div></div><h3 local-id="c2acac9b-5f4b-3b2b-8f45-ced106ce4b9c" id="OOP-Object-orientedProgramming-LazyStoredProperties"><em>Lazy Stored Properties</em></h3><p local-id="3e34f485-89c3-3f64-976e-59e4ff60ddcb">A variable that is <code>lazy</code> will only be initialized after it is accessed for the first time. This means that if the property is not used, it will never be loaded into memory. It is important to use <code>lazy</code> variables when we are dealing with a property that has considerable computational cost, or that depends on external factors for its construction.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct LazyStruct {
+/*
+	In this case we are creating an initialization block for the variable,
+	in other words, the block will be executed only once, which will be the
+	first time this variable is called.
+*/
+
+	lazy var upperCasedName: String = {
+		var text = &quot;davi&quot;
+		return text.uppercased()
+	}()
+}
+</pre>
+</div></div><p local-id="8e3caafc-4b8f-30a7-a761-113540b42cbe">You should always declare <code>lazy</code> properties as a variables, because their value cannot be recovered until after the end of instance initialization. Constants must always have values before the instance initialization completes and therefore cannot be declared <code>lazy</code>.</p><h3 local-id="c28d6daf-4c9a-360a-99eb-07810681cfef" id="OOP-Object-orientedProgramming-ComputedProperties"><em>Computed Properties</em></h3><p local-id="ed14cc7f-8e32-3b89-9e9d-920489df1e50">Computed properties, unlike <code>stored properties</code>, do not store a value. Instead, they provide a <code>get</code>, in addition to an optional <code>set</code>, where the assigned values can be stored in another variable.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Darwin
+
+struct Square {
+	var side: Double
+	var area: Double {
+		get {
+			return side * side
+		}
+		set (newArea) {
+			side = sqrt(newArea)
+		}
+	}
+
+	// In this case the variable perimeter is read-only since only the get property
+	var perimeter: Double { return side * 4 }
+}
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="4ce19141-0bf1-300b-ad85-b28e21e8d632">For computed properties that are read-only, we don’t need to make the <code>get</code> explicit.</p>
+</div></div><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="8a990df9-5fcf-3aad-aad5-55327c5b8c43">Computed properties can only be declared as variables like <code>lazy</code> properties, since their value depends on computation.</p></div></div><h3 local-id="25117327-244c-3bb7-9682-243b169abe75" id="OOP-Object-orientedProgramming-PropertyObservers"><em>Property Observers</em></h3><p local-id="0615bb5c-9e10-3bf1-8790-1bf8ef7962f7">Property observers allow us to observe and react to changes in the values of a property. These <code>observers</code> are called every time a new value is assigned, even if the value is the same as the previous one.</p><p local-id="f08cb960-91f2-31e9-8037-ad16adf07b6f">Observers can be inserted into:</p><ul local-id="f956f97e-6aed-3d52-b1bb-98390f92f68c"><li local-id="c5ec398c-3001-38ed-a9fc-d9bb56c09b99"><p local-id="83e4b507-c469-3dbf-b211-1ed157403e7b">Stored properties that you set or inherit</p></li><li local-id="6744b92c-ae54-3395-a7e8-491e1e79bc27"><p local-id="5ca326cf-dafd-3067-beef-f85bea31257b">Computed properties that you inherit</p></li></ul><div class="panel" style="background-color: #FFFAE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFFAE6;">
+<p local-id="eefd400d-a08d-3478-8ec5-53d7312c12b0">You cannot add <code>observers</code> to computed variables definitions, because any necessary reaction can be handled in the <code>set</code>when it is defined.</p>
+</div></div><p local-id="ff899975-ff50-3c3d-8789-047c58684dca">There are two types of <code>observers</code>:</p><ul local-id="dbc6ea1b-012f-301a-8488-768baf0d168c"><li local-id="0dfc222d-bffe-3f16-b1e6-c239b7241bcf"><p local-id="a0aaa9f2-7656-33a6-ba45-f975ede7c2c7"><code>willSet</code> called before the new value is assigned.</p></li><li local-id="09900e47-0904-3087-8610-e6c8db8467b5"><p local-id="1a8ff0d2-62dc-33dc-9e07-4c9bc4929a49"><code>didSet</code> called immediately after the new value is assigned.</p></li></ul><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="1134f27b-3cc0-3d7b-9ad7-cc78276b7a17">In the <code>willSet</code> you have access to the new value through the <code>newValue</code> variable or the costum name you set.</p>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ObserverStruct {
+    var name: String {
+	    willSet {
+		    print (&quot;Almost changed to {(newValue)&quot;)
+		   }
+
+		   didSet {
+			   print(&quot;Changed&quot;)
+			 }
+		}
+		
+		var age: Int {
+	    willSet (newAge) {
+		    print(&quot;Almost changed to age(newAge)&quot;)
+		  }
+		}
+}
+
+var observerStruct = ObserverStruct(name: &quot;Davi&quot;)
+observerStruct.name = &quot;Test&quot;
+</pre>
+</div></div><h2 local-id="bd1c3dda-919a-3433-a587-01732c8a4dd8" id="OOP-Object-orientedProgramming-OOPIntegrated">OOP Integrated</h2><p local-id="bfeb3956-df29-32f9-8fda-669e00728e58">During the chapter, we learned how the constructs <code>Class</code> and <code>Struct</code> work. With this knowledge, we are able to compare how they perform in Object Oriented Programming Paradigm by observing their functionality, as well as their main differences.</p><ul local-id="6ae7f4f5-2299-3f2f-8b3a-1a5ec912eeaf"><li local-id="f7f1308d-17e6-3f64-ad4a-1abcd20908f6"><p local-id="1f9599e6-eeeb-3b93-9cdf-eb6a5f629028">Abstraction: Both can use this concept to boost code quality, although only <code>class</code> has inheritance.</p></li><li local-id="4311045d-c250-3d3f-8abc-5f418aca0cb7"><p local-id="2a4c4d89-b68b-3840-9349-a164199a8207">Encapsulation: Both can use this concept and its benefits.</p></li><li local-id="d460e180-56c2-39ee-8ee8-65fcd485e0c6"><p local-id="b49dcb53-9424-3dda-ac9c-65d69c39204c">Polymorphism: <code>Classes</code> can fully use this concept to optimize the code. However, <code>structs</code> are also able to, just not as easily as <code>Classes</code>. Structs implement polymorphism through protocols and can benefit from it to a lesser extent.</p></li><li local-id="c012499b-732a-37d5-9a48-81b0b3e135f2"><p local-id="1eacd518-3597-3c2e-a267-9e74f1d1a199">Inheritance: Only <code>Classes</code> can fully use it.</p></li></ul><h3 local-id="fb7a78d7-765d-3096-9802-f471b9b6e62b" id="OOP-Object-orientedProgramming-Inheritance:Initializer">Inheritance: Initializer</h3><p local-id="d643f495-805e-3844-931a-b8169b786cb8">An Initializer is the construct method responsible for creating the object. One of the main differences when we are working with <code>Classes</code> and <code>Structs</code> is the Inheritance, and this becomes evident due to the complexity of the <code>Classes</code> in it.</p><p local-id="f29c20a8-4282-37ba-9b07-6e6d95c01e98">All of a class’ stored properties — including any properties the class inherits from its superclass — <em>must</em> be assigned an initial value during initialization.</p><p local-id="421a9059-d2aa-35d7-8868-958a063c6e19">To ensure all stored properties receive an initial value, Swift defines two kinds of initializers for class types. These are known as designated initializers and convenience initializers. In a more advanced chapter, we will explain in depht how those initializer differ from one another.</p><h3 local-id="bf4c52cb-2757-300d-920d-289654e4afab" id="OOP-Object-orientedProgramming-Reviewing"><strong>Reviewing</strong></h3><p local-id="6a84e9c3-3928-35a1-b0a3-41c0e67277fc">In this lesson we explore how to work with OOP in Swift, by discovering how to declare different types of constructs. We discuss the most commonly used elements in object-oriented programming, <code>classes</code> and <code>structs</code>, in addition to addressing inheritance, initializers, the difference between <code>reference</code> and <code>value</code> types and the different types of properties that can be set within these structures. We also examine the factors that contribute to the effective functioning of <code>classes</code> with inheritance and other OOP concepts.</p><h2 local-id="38ffa1c5-ec7b-3e80-afc2-b269182420ec" id="OOP-Object-orientedProgramming-Challenges"><strong>Challenges</strong></h2><p local-id="b677958b-7e3a-35ea-a07c-934cbba78511">Now, there’s a challenge for you to practice what you learned:</p><ul local-id="e67c0f8c-0140-331b-9aae-cc55b6d8b74b"><li local-id="f7cdb570-5cc7-31e4-9e01-ab83300a2283"><p local-id="2eb838be-d714-3ae7-88cd-ab9aa91a1796">Build a <code>Calculus</code> class that has a function <code>calculate</code>, then build an <code>Sum</code> class and an <code>Subtract</code> that inherit from <code>Calculus</code> . The calculate should recieve two <code>optional integers</code>. If one of the values is null, the method should return null, otherwise it should return the sum of the values passed by parameters.</p></li></ul><h2>Attachments</h2><ul><li><a href="attachments/att1035206667_4_20Concepts_20of_20OOP.png">4%20Concepts%20of%20OOP.png</a></li><li><a href="attachments/att1035206670_initializerDelegation01_2x.png">initializerDelegation01@2x.png</a></li></ul>

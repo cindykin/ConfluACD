@@ -1,0 +1,103 @@
+<meta charset="utf-8"><h1>Translation Framework</h1>
+<p local-id="81ec4384-b6b4-3e8c-ba2e-6c394f39ceee">Apple’s Translation framework provides automatic text translation features, supporting multiple languages efficiently and processing on-device whenever possible. It’s useful for apps that require communication between different languages, like instant translators and writing assistants.</p><p local-id="94642400-227e-3f35-82db-b73b6f61cdb5"><strong>Questions</strong></p><p local-id="e22cf6dc-5afe-3339-8f5b-d1028e4befb8">What’s Translation Framework?</p><p local-id="d3d00b34-c127-363c-b0f2-251f98e08428">Which are the languages supported by Translation Framework?</p><p local-id="f052d1b2-f8b8-30a7-85b0-6aec5dadac09">How many ways of translation, Translation Framework provides? </p><p local-id="e118e438-202a-3288-a231-bcba9c80a001"><strong>Resources</strong></p><p local-id="2933d9c6-6acf-3ad3-9c30-7185b2fe11c9"><a class="external-link" data-card-appearance="inline" href="https://developer.apple.com/documentation/translation" rel="nofollow">https://developer.apple.com/documentation/translation</a> </p><p local-id="0d98ce50-2232-3a3b-9b53-2860dc76577b"><a class="external-link" data-card-appearance="inline" href="https://developer.apple.com/videos/play/wwdc2024/10117" rel="nofollow">https://developer.apple.com/videos/play/wwdc2024/10117</a> </p><p local-id="b9df5a85-c915-3e23-a7d4-b304e4359a56"><strong>Challenge</strong></p><p local-id="15a3c9eb-71bd-39c8-866a-75336ce23d3d">Your challenge is create a multiplatform App (iOS &amp; macOS) that will translate texts from user’s input. </p><p local-id="194d9fca-f18b-3dd7-aee0-f436264b4d51">The following coding snippet is an initial UI written purely in SwiftUI that will be your starting point to build your App. It’s not a problem if you want to implement or make changes in UI that will adapt to your needs.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    @State private var originalText = &quot;&quot;
+    @State private var translatedText = &quot;&quot;
+    @FocusState private var isFocused: Bool
+    
+    let backgroundGradient = LinearGradient(
+        colors: [Color.red, Color.blue],
+        startPoint: .top, endPoint: .bottom)
+    
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 10) {
+                HStack {
+                    Picker(&quot;Source&quot;, selection: .constant(0)) {
+                        // FIXME: ⚠️ Implement language selection ⚠️
+                        // Tip: Use Translation Framework to get the list of available languages.
+                        Text(&quot;English&quot;).tag(0)
+                    }
+                    .frame(maxWidth: 200)
+                    Spacer()
+                    
+                    Button(action: {
+                        // FIXME: ⚠️ Implement swap languages button ⚠️
+                    }) {
+                        Image(systemName: &quot;arrow.left.arrow.right&quot;)
+                            .foregroundColor(.blue)
+                    }
+                    .buttonStyle(BorderlessButtonStyle())
+                    
+                    Spacer()
+                    Picker(&quot;Target&quot;, selection: .constant(0)) {
+                        // FIXME: ⚠️ Implement language selection ⚠️
+                        // Tip: Use Translation Framework to get the list of available languages.
+                        Text(&quot;Portuguese&quot;).tag(0)
+                    }
+                    .frame(maxWidth: 200)
+                }
+                .padding(.horizontal)
+                .padding(.top, 10)
+            }
+            
+            VStack(alignment: .leading) {
+                ZStack(alignment: .topTrailing) {
+                    
+                    TextEditor(text: $originalText)
+                        .frame(minHeight: 100, maxHeight: 200)
+                        .scrollContentBackground(.hidden)
+                        .padding(.vertical, 7)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray, lineWidth: 1))
+                        .background(.ultraThinMaterial)
+                        .onChange(of: originalText) {
+                            // FIXME: ⚠️ Implement translation when text changes ⚠️
+                        }
+                        .focused($isFocused)
+                        .onAppear { isFocused = true }
+                        .writingToolsBehavior(.complete)
+                    
+                    Button(action: {
+                        originalText = &quot;&quot;
+                    }) {
+                        Image(systemName: &quot;xmark.circle&quot;)
+                            .foregroundColor(.blue)
+                    }
+                    .buttonStyle(BorderlessButtonStyle())
+                    .padding(10)
+                }
+                
+                
+                ZStack(alignment: .topTrailing) {
+                        TextEditor(text: $translatedText)
+                            .frame(minHeight: 100, maxHeight: 200)
+                            .scrollContentBackground(.hidden)
+                            .padding(.vertical, 7)
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray, lineWidth: 1))
+                            .background(.ultraThinMaterial)
+                            .writingToolsBehavior(.complete)
+                        
+                        Button(action: {
+                            // FIXME: ⚠️ Implement copy to clipboard action ⚠️
+                            // Tip: Use the `pasteboard` property of the `UIPasteboard` or `NSPasteboard` class to access the system pasteboard.
+                        }) {
+                            Image(systemName: &quot;doc.on.doc&quot;)
+                                .foregroundColor(.blue)
+                        }
+                        .buttonStyle(BorderlessButtonStyle())
+                        .padding(10)
+                    }
+                
+            }
+            .padding([.horizontal, .bottom])
+            .navigationTitle(&quot;DATranslator&quot;)
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+}</pre>
+</div></div><p local-id="294ea348-97b6-3bca-a711-e9c072991754" /><p local-id="a04e327b-17bf-34b2-a9a1-617910dd7e68">Below there are some screenshots of the UI, both for macOS and iOS:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Screenshot 2025-03-20 at 09.00.52.png" width="568" src="attachments/att1037336583_Screenshot%202025-03-20%20at%2009.00.52.png"></span><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Screenshot 2025-03-20 at 09.02.04.png" width="715" src="attachments/att1037041673_Screenshot%202025-03-20%20at%2009.02.04.png"></span><p local-id="30084787-0723-37b0-8e3c-ab509e800ee5"><strong>Have fun!</strong></p><p local-id="ecf15d47-e155-38e4-aba6-78af245485ed" /><h2>Attachments</h2><ul><li><a href="attachments/att1037041673_Screenshot%202025-03-20%20at%2009.02.04.png">Screenshot 2025-03-20 at 09.02.04.png</a></li><li><a href="attachments/att1037336583_Screenshot%202025-03-20%20at%2009.00.52.png">Screenshot 2025-03-20 at 09.00.52.png</a></li></ul>

@@ -1,0 +1,880 @@
+<meta charset="utf-8"><h1>Concurrency</h1>
+<p local-id="6f989cfd-178a-35a1-a941-13f25f45f347"><strong>Streaming, notifications, data processing, delegates, and HTTP requests.</strong> It's undeniable that asynchronicity is a part of every developer's daily life. After all, it's rare to find an app that doesn't rely on the internet. To ensure that our applications are smooth and responsive, we implement methods like <code>DispatchQueue.main.async</code> and <code>Task</code>, which allow us to leverage asynchronicity in our code. Often, this simple implementation is enough to keep the app running smoothly and deliver a great experience to the user. But what makes this piece of code so special? Before we dive into that, let's define some key terms that will make this chapter easier to understand.</p><h2 local-id="c5870c85-be2b-32f2-b86d-90cf999ba671" id="Concurrency-ProcessesandThreads">Processes and Threads</h2><p local-id="3ef244e3-8806-376e-b323-b02f65120ef1">We define a <strong>process</strong> as a fundamental unit of execution that encapsulates a running program and its associated resources. It has it own memory space, where it stores its code, data and execution stack.</p><p local-id="500c0dd2-e88d-3c9a-9b3d-801e395a23a3"><strong>Threads</strong>, on the other hand, can be seen as smaller fractions of a process. Unlike processes, threads share the memory space of the parent process which they belong to. This makes them less heavy than processes, as well as easier to create or destroy.</p><h3 local-id="8bc195fd-21ca-32da-8c82-2186cdc65db7" id="Concurrency-HowtocreateaProcess?">How to create a Process?</h3><p local-id="024320d0-4eb8-384a-9100-21b8801ebc67">Swift doesn't have a built-in function in the language for creating new processes. However, you can create and manage external processes using the <code>Process</code> class (formerly known as <code>NSTask</code>) from the Foundation framework. This is useful for executing operating system commands or external scripts.</p><h3 local-id="a38cdc20-b28c-389b-a357-26cfbe19dc67" id="Concurrency-MonitoringCPUusage:">Monitoring CPU usage:</h3><p local-id="1cb0f2c5-e63a-3e63-8c80-4c90883ea7b2">Let’s insert a sample function in a simple <code>View</code> :</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Button {
+                doSomething()
+            } label: {
+                ZStack(alignment: .center){
+                    RoundedRectangle(cornerRadius:25.0)
+                        .frame(width: 180, height: 80)
+                    Text(&quot;Execute Work&quot;)
+                        .foregroundStyle(.white)
+                        .bold()
+                }
+            }
+        }
+        .padding()
+    }
+}
+
+func doSomething() {
+    print(&quot;Work begun.&quot;)
+		// [Insert your function here]
+    print(&quot;Work Finished.&quot;)
+}
+</pre>
+</div></div><p local-id="e60117d6-03fe-36a2-943d-62648175e567">After building the App, we can acess Xcode’s tools, such as <em>CPU Reports</em>, which allows us to view the existing <code>Threads</code>in our simulator.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Group%20149.png?api=v2"></span><p local-id="acf5f540-2d8c-39bd-a548-1bd4b8838105">If you click the Run Task button, it will call the function we created and execute it. We will be able to follow the <code>Thread</code>the system allocated for our code block to run, and the moment it’s called.</p><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="87d9786b-12ab-3e97-ae2b-a6def1516db3"> Note that when we open <strong>CPU Reports</strong> on Xcode, we can see multiple threads running. This happens because, by default, most of modern systems use <em>multithreading</em> strategies. The main objective of these strategies is to maximize the use of the system’s available resources. By distributing tasks across different threads, the software can benefit of the parallel processing, which results in a faster, more responsive and efficient app.</p>
+</div></div><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Untitled%20-%20Frame%206.jpg?api=v2"></span><p local-id="5525266b-ca0a-39a0-9fff-0c5f7a6c2d7d">The “spikes” shown in the <code>Thread 10</code> graph illustrate the moments in which it was running the task assigned to it.</p><p local-id="70d8feac-58aa-38ee-95bc-434518ed47b0">In this example, only one thread was used to run our code block. If we created numerous threads to run the tasks, the graphs would look like this:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Untitled%20-%20Frame%207.jpg?api=v2"></span><p local-id="9ffc40ee-3d42-3a9e-83b2-6b39323d86a0">In the example above, 4 new <code>Threads</code> were created, all running the same task function. It’s possible to observe that in the graph that <code>Threads 10</code> , <code>Threads 11</code> , <code>Threads 12</code> , <code>Threads 13</code> are the ones we created.</p><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="321dd426-12ca-3bc7-bf98-c26b04034641">The function created in the simulation was a recursive function, which implements the calculation of a <code>n</code>number in the Fibonacci sequence, with a complexity of <code>O(p^n)</code>, where <code>p</code> is the <strong>golden ratio</strong>, and the <code>n</code> chosen for testing was 43, resulting in approximately <strong>600 million</strong> iterations executed in each function.</p>
+</div></div><h3 local-id="cb5821ac-9704-3de3-b988-10172d863838" id="Concurrency-HowdoesiOSmanagethreadsandprocessestooptimizeperformanceandenergyefficiency?"><strong>How does iOS manage threads and processes to optimize performance and energy efficiency?</strong></h3><p local-id="93fcaa4d-a4ec-37cd-b778-0d3a91ed0716">The operating system employs various techniques to manage threads and processes in the background, aiming to deliver high performance while maximizing the device’s energy efficiency.</p><p local-id="be46bbf3-07f6-306c-8222-ceb64f339d08">To do that, it uses some essential tools for thread and process management, which include:</p><ul local-id="7dea0d2c-da5d-3906-88fb-f78004b6cd53"><li local-id="017e6a0e-71e5-3919-be6d-8841c5ef3fef"><p local-id="7a3bf02c-a16c-3f05-be77-0e45aef5c2d4"><strong>Application Lifecycle:</strong> In charge of managing the state of each application:</p><ul local-id="f5c44794-3e41-383e-bea9-c7b456b4a8ae"><li local-id="9858aebd-1fc2-3aa2-bfdf-e9c7c83d6689"><p local-id="fd97a9a4-185d-393b-a243-dd37ee5ce054"><em>Not Running</em>: The app is closed or hasn’t been executed.</p></li><li local-id="b05a43b8-2845-36cf-8174-cc5f48be87cb"><p local-id="f568ce20-c7fc-344b-af9e-ece297f4dc48"><em>Inactive:</em> The app is in <code>Foreground</code> but isn’t actively receiving events. This is state is commonly seen between transitions.</p></li><li local-id="8c8bd400-33a7-3e62-b7c6-03c87890a732"><p local-id="7f00b046-8f3d-3e8a-897a-6ee4a4c2140d"><em>Active:</em> The app is in <code>Foreground</code>and responding to user interactions.</p></li><li local-id="f4fff518-c7d4-30f8-8af2-74f5d49fc0f0"><p local-id="d977f3e6-4b54-37b1-a1ba-9fefb6fdda15"><em>Background:</em> The app is running in the <code>Background</code>, usually performing data synchronization tasks.</p></li><li local-id="783d27cb-8d02-3653-a959-ec336ca8fae7"><p local-id="835e7630-d613-39a9-8274-0f91b9f9c8db"><em>Suspended:</em> The app is in the <code>Background</code>, but temporarily suspended—not actively running, but still in memory to allow for a quick foreground access.</p></li></ul></li></ul><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="74b5abc4-493c-3c27-bb38-020b1e349728"><code>Foreground</code> and <code>Background</code> refer not only to the running app, but also to the priority level assigned to it by the system.</p></div></div><ul local-id="d05819e5-a6e2-310f-b46a-b0c1eecf3d0d"><li local-id="cd6d83fc-63b1-3100-a1c3-74d8153aa04e"><p local-id="32e44c7d-25bc-34a5-8d44-423fd7add3ea"><strong>Background Tasks:</strong> These are tasks that can run in the background, regardless of whether the app is in use or not:</p><ul local-id="76063f54-f58b-31e1-bd35-a68ecc842670"><li local-id="c5007447-6d0a-3fe0-b4bd-20862962d493"><p local-id="fc913b5f-46b6-31f8-aec8-ea0939bfcd47"><em>URLSession</em>: Allows for long data transfers, continuing to run in the background even if the user leaves the app.</p></li><li local-id="c4ee2b11-823f-39ed-a95a-a1599f8fe212"><p local-id="4a7add39-8624-3b82-b36a-87f599a7ff40"><em>Background Fetch</em>: Allows apps to be awakened in the background to quietly process data, not notifying the user.</p></li><li local-id="cfff3c4d-81e5-389e-9ea6-052cf8f1914e"><p local-id="1e7a44ac-b5c0-3a3c-9fdf-bc405f469192"><em>Processing Tasks</em>: Introduced in iOS 13, <code>BGTaskScheduler</code>effectively supports extended background tasks, such as data processing or syncing. This enables programmers to schedule task execution.</p></li></ul></li><li local-id="f66d8fbf-eef5-3744-8acb-54d81b7fa9ca"><p local-id="ad0ccaa7-d9c2-30f5-adb7-94e1b9933a3a"><strong>Background Modes:</strong> Some apps might request permission to run in the background:</p><ul local-id="5d599f4c-66f8-3dd2-ab0d-a0a4f176651a"><li local-id="ac46b361-0c65-3bbc-8b54-11bef1009cf1"><p local-id="4496f90f-b7db-3578-ab84-bdf73aee65a8"><em>Audio</em>: Audio apps can keep on playing music in the background.</p></li><li local-id="61ea1756-7169-331a-adfe-ad9f76446ef3"><p local-id="8f0fc851-fcf7-36a5-977e-f6cc3bb44f3f"><em>Location:</em> Location apps can track the user’s positioning.</p></li><li local-id="080e1ae5-216f-3df1-a6f9-dfb6c64bcfa7"><p local-id="a9a5bec9-dbd9-3bff-aae0-6881b79256b4"><em>VoIP:</em> VoIP apps can maintain connections in the background to receive calls.</p></li><li local-id="adb5615d-f93b-3e9c-acc8-a12f7993c0d0"><p local-id="456e7af9-cd98-30cc-85d6-2be21f15ceb6"><em>Bluetooth:</em> Apps interacting with Bluetooth devices can run in the background.</p></li></ul></li><li local-id="e20a54fc-a466-325c-867d-c2449cbe2b17"><p local-id="74033bf5-7950-3f90-866f-ab22b13b531a"><strong>Grand Central Dispatch (GCD):</strong> Allows developers to use methods, classes, and queues to orchestrate task execution. This helps us to prioritize based on urgency.</p></li><li local-id="70427798-5520-337b-9ecd-a0e10bd7b16f"><p local-id="5225946d-81bf-38c2-a7a0-0ba42ce36489"><strong>Operations Queues:</strong> Enables developers to set dependencies between operations, ensuring they run in the correct order. It is similar to GCD, but <code>operations queues</code> offers more control over operation execution.</p></li><li local-id="3ae9005b-7751-3143-9637-94832e7f1ca7"><p local-id="85fd7997-043e-3fb0-93f3-3a1609832567"><strong>Energy Efficiency Strategies:</strong></p><ul local-id="3d88c0c7-50d6-3fdb-bcd2-5d5f15e97cb0"><li local-id="53c43b92-089c-3a13-a5e8-195455bbb533"><p local-id="0cb80b99-8bea-32b9-bd9f-57de0bb6446e"><em>CPU Throttling:</em> iOS dynamically adjusts CPU frequency to balance performance, power consumption, and demand—slowing down the processor when the workload is low.</p></li><li local-id="6ccc4eff-07f8-3480-801d-d69bf9782693"><p local-id="31e299b4-9b0e-30bb-9b9b-4a8e3eeec073"><em>Thermal Management:</em> Continuous device temperature monitoring by the operating system. It allows iOS to reduce the workload if it detects that the device is overheating.</p></li></ul></li><li local-id="7630d50f-feca-309c-a09b-df560702b67a"><p local-id="3859c46b-79d7-3446-ab1b-b447425108a1"><strong>App Nap:</strong> Introduced in macOS and also available on iOS, App Nap reduces the execution priority of apps that are not interacting with the user or are not visible, thus saving energy.</p></li></ul><p local-id="a1b657de-45ea-3e7f-8c69-b8691bb3d94f">With these approaches, iOS thread and process management combines software strategies to control hardware intelligently. This ensures a stable, efficient system that performs well enough to deliver a fluid and responsive experience to the app’s and system’s user. As for developers, it's essential to be aware of the practices adopted by Apple and the tools it provides to deliver an efficient app.</p><h2 local-id="23d2d1e1-6057-3895-a708-abbc35721fa6" id="Concurrency-ConcurrentProgramming"><strong>Concurrent Programming</strong></h2><p local-id="16b579ef-6fbf-304b-b788-920b15efc1ab">When we create multiple threads within a process, they <em>compete</em> for the same memory space, accessing and modifying shared values. When this access happen chaotically, operation failures can occur, as the order of execution and value modification in memory can be crucial. Here is where <strong>concurrent programming</strong> becomes essential, as it provides the techniques necessary to manage resource contention within our app effectively and securely.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="93c2347e-7ee4-3c49-97f3-437afd450dfe">The word “concurrent” means “existing, happening or done at the same time”.</p>
+</div></div><p local-id="a3b4d1ce-46c2-395e-ad77-7c06b2dfbe34"><strong>Concurrent programming</strong> is a programming style that allows for the simultaneous execution of multiple interactive tasks. These tasks can run on a single processor or across multiple processors. The concept of concurrency focuses on the interaction and communication between two or more tasks to ensure correct execution and resource access.</p><p local-id="7b8b1f06-ccb7-37a6-a093-8c8d208b3ddf">Consider a program in charge of managing the flow of documents from a file to a physical printer. The process is sequential, with each step performed in order: reading the file, formatting the data, and sending it for printing.</p><p local-id="d4074c25-1096-3341-ab25-f9bf5bf921e6">The process begins with the file read command, where the software remains blocked until the disk completes the operation. After the reading is finished, the data is formatted and begins to be transferred to the printer. Since it’s a physical printer, the software executes a loop to send the data through the appropriate serial or parallel port. However, as the printer’s buffer is limited, the process remains blocked until the printing is complete.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Frame%2088.png?api=v2"></span><p local-id="bbe92bdb-9565-396a-8781-246b91775ff6">This sequential approach prevents the disk and the printer from working simultaneously, even though this would technically be possible. The sequential program cannot manage both operations at the same time.</p><p local-id="072d068b-1feb-330c-afdc-aef0e34b2869">Now, let’s consider a <strong>concurrent program</strong> performing the same task. In this case, two processes handle the workload: the reader and the printer. The reader process reads records from the file, formats them, and places them in a memory buffer, while the printer process retrieves data from the buffer and sends it to the printer. It is assumed that both processes have access to the memory where the buffer is located.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Frame%2089.png?api=v2"></span><p local-id="e05969fe-e42f-3356-af65-c38eb5d57893">This concurrent program is more efficient because it allows the disk and the printer to work simultaneously. The total time to complete the file printing is reduced since both operations can be performed in parallel. The figure illustrates how the reader and printer processes compete for the same resource, and the CPU alternates between executing the processes, showing a concept of <strong>abstract parallelism,</strong> which gives the user the impression that both are running simultaneously.</p><h2 local-id="a992ea81-98e7-3af1-a413-e0a67269e012" id="Concurrency-ParallelProgramming"><strong>Parallel Programming</strong></h2><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="2b55f6c6-3e4c-35f0-a0b4-b14d70a6ed00"> Parallelism is one of computing’s great challenges, gaining importance in recent years. However, automated techniques remain far from solving all existing issues at an acceptable performance level.</p>
+</div></div><p local-id="da0d689e-ee71-3d39-97d3-16d03bdd04ee">In programming, <strong>parallelism</strong> consists of dividing a task into smaller, independent instances that can be executed on multiple CPUs simultaneously. Reaching true parallelism requires more than one running thread, and each one running on a different processing unit, whether it’s a CPU, CPU core, or a GPU.</p><p local-id="a0123cc4-77aa-360f-b29a-d5780da6d3ff" /><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Untitled%20-%20Frame%202.jpg?api=v2"></span><p local-id="e8eabfa4-3154-31b7-9c8d-c930411054f9">In the diagram above, we start with a <code>Task</code> divided into four <code>Subtasks</code>, each running on a different thread, in two separate CPUs. It’s possible to notice that the <code>Subtasks</code> in <code>Thread 1</code> and <code>Thread 2</code> run <strong>concurrently</strong>, while the <code>Subtasks</code> in <code>Thread 1</code> and <code>Thread 3</code>run <strong>in parallel</strong>.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="bd4bf55d-5555-31c5-8df7-c41fa6056c5a">Each <code>Subtask</code> is actually a <code>Task</code>. For teaching purposes, we’ve named them differently to illustrate that a task can be split into smaller parts — called subtasks — to optimize our code.</p>
+</div></div><h3 local-id="b92717fa-fa8b-3b83-bdb1-2f4488dce430" id="Concurrency-Concurrencyvs.Parallelism"><strong>Concurrency vs. Parallelism</strong></h3><p local-id="8cee8dde-ebfa-3a15-bc83-3070ac50d669">In summary, <strong>concurrency</strong> refers to how a single CPU can progress on multiple tasks seemingly at the same time. On the other hand, <strong>parallelism</strong> is about how an application can divide the processing of a <code>Task</code>, often by splitting the <code>Task</code> into <code>Subtasks</code> that can be completed in parallel.</p><p local-id="656f4baf-4c85-3537-86fc-12d5441b8960">This means that there are systems that might be:</p><ul local-id="7d07e830-a047-3362-9a6c-240e6a8cfa5a"><li local-id="edb49313-5574-3562-8bdf-47b5fed8d649"><p local-id="0932c3fd-05b7-3ff1-a5fd-bd4020f291c5"><strong>Concurrent but Not Parallel:</strong> This case involves executing tasks concurrently but not simultaneously. For example, in a system with a single CPU core, a program may have several threads or processes that appear to be running simultaneously, but the system is actually alternating between them rapidly (multitasking).</p></li><li local-id="540a1ea0-5629-32e1-89b6-299ecb2cc68f"><p local-id="38efb207-122c-3fc2-9d09-bfde1bf14747"><strong>Parallel but Not Concurrent:</strong></p><p local-id="1a0c4f5a-a3cb-316e-8e97-a32744dde962">In this situation, tasks are executed in parallel using multiple resources, but each task is independent and does not interact with others. A program that processes different parts of an image at the same time on different cores, with each part processed in isolation can be an example.</p></li><li local-id="fdb035da-5d26-3af4-b331-245096196dd5"><p local-id="a0ea75c8-4a02-32f7-b72c-410039831d00"><strong>Neither Parallel nor Concurrent:</strong> Refers to programs that run a single task at a time on a single resource, with no task management. It’s the simplest and most straightfoward model, common in basic scripts or applications that perform sequential tasks.</p></li><li local-id="de46e907-ca71-38c3-adcd-fcb4c2b66dc0"><p local-id="14c2a2b6-be6b-38ec-a7d7-dd763c4be72f"><strong>Concurrent and Parallel:</strong></p><p local-id="2b329a91-e42e-3894-81c1-8b53f0745d05">This combination occurs when multiple tasks are managed and executed simultaneously across numerous resources. A modern web server that uses several cores to handle multiple client requests simultaneously is an example. Each request can include numerous sub-tasks that are managed concurrently.</p></li></ul><p local-id="84724251-cf3e-314b-b141-815b914ad50b">These combinations can help us to understand how concurrency and parallelism are fundamental concepts to manage task execution. A great example of a tool that assists that management is GCD.</p><h3 local-id="23002725-3f4f-33ea-aefb-fff1df00ab33" id="Concurrency-Usingparallelisminourcontext"><strong>Using parallelism in our context</strong></h3><p local-id="69faa57c-4ede-36f0-b05e-4da5371905b3">Still using our example to create and execute threads, we might ask ourselves: What kind of implementation is this? Is it a <strong>parallel implementation?</strong> Or is it a <strong>concurrent one</strong>?</p><ul local-id="ee6f9fc2-faf1-3e86-b83f-9f82c186c576"><li local-id="fc695ada-9fde-3bf1-8c18-fa177a97387f"><p local-id="c4210284-dd95-3d17-ad65-424d47120f25"><strong>Is it a Parallel Implementation?</strong></p></li></ul><p local-id="71830aaa-9652-3937-bf56-0422e4913894">First, let's examine the methods we're executing:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let newThread = Thread(block: runThread)</pre>
+</div></div><p local-id="f49beac9-992d-3476-9be7-4163f0c03135">The <code>Thread</code> class in Swift's documentation assumes that you will pass a function to be executed when you don't want that task to block your code’s continuity.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="7d20bd0b-5065-3f9f-b782-a32e00bb118f">In Swift, the code is executed line by line and sequentially. When we indicate that a task will not block the program's execution, it means that the code will move on to the next line without waiting for the result of the current line.</p>
+</div></div><p local-id="ca78d0b5-8a2a-3481-8b7c-7493008abfd3">In the following line:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">newThread.start()</pre>
+</div></div><p local-id="a6ea9276-4b2a-31a3-98be-f67d4b814cdd">The <code>start</code> method, by definition, is an asynchronous method. This means that the main thread doesn't need to wait for the new thread to complete to continue running the rest of the code.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="17cc56a0-9c71-382f-ab29-d7bdb9334702">The <code>Thread</code> class is initialized with the <code>block</code> parameter, which is in turn an &quot;escaping closure.&quot; This means that the execution does not need to wait for the code block to finish before moving on to the next line.</p>
+</div></div><p local-id="1b5893c9-aef3-3ae0-a2c5-64e06a52bc1c">While asynchronous execution suggests tasks might run in parallel, there’s no guarantee it will really happen. Parallelism depends on the CPU cores' availability and the operating system's decisions on workload distribution.</p><ul local-id="dee94f31-6a04-3f6d-b32c-124f6fb8dfee"><li local-id="fe4f885d-2288-367d-85bd-01a44b2b4df1"><p local-id="983cd843-e0b3-3db2-a724-23f68f71a64b"><strong>Is it a Concurrent Implementation?</strong></p></li></ul><p local-id="446595c9-ad38-33b9-9518-3ee1c971555c">Yes, it's concurrent, as it follows these principles:</p><ol start="1" local-id="f8dce8a0-28c4-32a4-b259-031cd02422a7"><li local-id="8711c425-7707-3f4d-83c1-551446f1d089"><p local-id="08c4f82f-ffa6-3357-b277-bb0377f0610f"><strong>Resource Sharing</strong>: The new thread and the main thread share the same memory space, characterizing concurrency. Both threads can access and modify the same data, requiring synchronization techniques to avoid race conditions.</p></li></ol><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="5f48a4cc-2655-3dd8-9507-4a81ceea830e"> Race conditions occur when different <code>threads</code> or <code>tasks</code> try to access and modify the same shared resource simultaneously, without proper handling to control this access. This can lead to errors or unpredictable behavior.</p>
+</div></div><ol start="1" local-id="6a3661ba-e1cc-31ca-b7bf-f34a961ee8ca"><li local-id="9c21af50-c285-31c9-85e2-253ab9bd708a"><p local-id="54b83a5f-5348-3407-9842-4c6d942d2888"><strong>Management by the Operating System</strong>: The operating system manages the execution of the threads, quickly alternating between them. This creates the illusion of simultaneous execution, even if they aren't actually running in parallel on different cores.</p></li></ol><p local-id="cd9ef3e9-a8ed-3c0f-8668-44e04e65f802">In summary, this is a <strong>concurrent</strong> implementation, as it allows the asynchronous execution of multiple threads that share the same memory space. However, it’s not guaranteed that this execution will be <strong>parallel</strong>, as it depends on factors such as the availability of multiple CPU cores and the operating system's management. Understanding this distinction is crucial for applying the appropriate techniques that manage task execution efficiently and safely in our applications.</p><h2 local-id="d5005f53-8814-3877-b1f9-5c37564fa879" id="Concurrency-Single-Threaded,Multi-Threaded,Single-Core,andMulti-CoreSystems"><strong>Single-Threaded, Multi-Threaded, Single-Core, and Multi-Core Systems</strong></h2><p local-id="22a5a192-5a88-3c9a-a13f-c54174363418"><code>Single-thread</code> systems execute all operations and tasks sequentially, one after the other, without overlapping. This approach is simple and easy to implement, but has limitations in performance and responsiveness.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="89e288b0-b6cd-33f2-821c-612a3d404b15">Modern <code>single-thread</code> systems use <strong>Abstract Parallelism</strong> to execute tasks. This feature refers to the part of the system responsible for process scheduling, alternating between tasks to simulate parallel execution.</p>
+</div></div><p local-id="0f9eb908-d414-3d79-a23e-beac817f63a1">On the other hand, <code>multi-thread</code> systems implement parallelism, allowing task processing to be divided across the available hardware, resulting in better performance. Process schedulers are also crucial in these systems to efficiently manage task execution. Apple's GCD (Grand Central Dispatch) can be used as an example, as it manages task distribution.</p><hr local-id="e601dcb4-23a6-3a54-9c11-bd9fa035dd7a"/><hr local-id="7f6536f2-ac4d-371f-9d6a-a10773f8ad1b"/><p local-id="2821ad8b-f83d-32a2-be30-804091b14a26"><code>Single-core</code> systems have a single processing core, where all operations are executed sequentially, limiting performance and multitasking capabilities. <strong>Simulated Parallelism</strong> techniques can improve efficiency by quickly switching between tasks, but only one task is executed at a time.</p><p local-id="0409cced-12d1-3ef2-aa42-01eb6ffcdcdd">In contrast, <code>multi-core</code> systems, as the name suggests, have multiple cores, allowing parallel execution of multiple tasks. This can result in significantly better performance, especially for parallelizable applications. The process scheduler distributes the tasks between the cores, optimizing hardware usage. Examples like Apple's GCD demonstrate effective task management and performance maximization in <code>multi-core</code> systems.</p><h2 local-id="8a0111ec-17df-35d8-b357-737bd73ac09c" id="Concurrency-SynchronousandAsynchronousProgramming"><strong>Synchronous and Asynchronous Programming</strong></h2><p local-id="b1e2914a-d473-3937-9690-47fc22754ad1">The execution of tasks within a program can be done in many ways, depending on the problem we're trying to solve. In Swift, synchronous and asynchronous programming goes beyond <code>async/await</code> or communication with a web server API.</p><p local-id="7d94c033-e2b2-3064-ad1a-26584724b129">Synchronous programming is a blocking structure where the execution of each task depends on the completion of the previous one. Thus, each operation requires a response before moving on to the next.</p><p local-id="63e6e5b3-ce1c-3b65-80b1-84cd57fd07da" /><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Frame%2090.png?api=v2"></span><p local-id="cbc69d2a-2723-33e8-8c6e-3afd6ecc7ae2">Asynchronous programming, on the other hand, is a non-blocking structure where the execution of one task does not rely on another. Tasks may or may not be executed simultaneously.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="37ac1798-93c8-3af1-912f-c25be1e48c95">Whether tasks may or may not be executed simultaneously might indicate that a task is asynchronous, which signals to the system that it can decide which thread and CPU to execute that task on. However, that thread or CPU might be busy already, executing another task.</p>
+</div></div><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Frame%2091.png?api=v2"></span><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="497692f2-8137-35ad-9604-243255bfc832">The <strong>execution time</strong> may be shorter, equal, or even longer, depending on how the operating system schedules the task.</p>
+</div></div><p local-id="130c7c88-d5cf-305f-84fb-19b056830231">Considering this, an asynchronous program can run using the system's multiple threads and leverage parallelism, while a synchronous program runs on a single thread. Using asynchronous execution in the right context can reduce an application's processing time.</p><h3 local-id="5e4098eb-221b-3f6d-bf71-6dc6d767f7ac" id="Concurrency-Whentouseasynchronousprogramminginourapplication?">When to use asynchronous programming in our application?</h3><p local-id="fb0f503c-bebf-3942-8338-ac1be565d715">Answering this question relies on multiple factors, such as the application’s desired behavior, performance requirements, code complexity, and the execution environment.</p><p local-id="32ebf4e4-acd4-322d-86f5-28718162c1d7">Let’s suppose we are developing an app similar to a social network, starting with the notifications feature, which shows the number of recent notifications as soon as the user enters the app.</p><p local-id="88803bbd-feac-30f7-bd6f-1ad5254c0bcf">A simplified version of this idea would look like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    @State var notificationQuantity:Int = 0
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            ZStack(alignment: .center){
+                RoundedRectangle(cornerRadius:25.0)
+                    .frame(width: 250, height: 80)
+                    .foregroundStyle(.blue)
+                Text(&quot;Notifications found: \\(notificationQuantity)&quot;)
+                    .foregroundStyle(.white)
+                    .bold()
+            }
+            Spacer()
+        }
+        .onAppear(perform: {
+            notificationQuantity = // search notifications
+        })
+    }
+}
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="a909f438-a661-3d17-b22a-586a77af70ef">In the examples, the requests will be replaced with code that returns fake values, as the connection itself is not important here. What matters is the concept that these functions can take a long time to execute and may freeze the app's execution.</p>
+</div></div><p local-id="653e4623-a534-311b-ace4-607452cd0f82">The first step is to create the function that will return the notifications. When dealing with requests, in most cases we don't want our application to be frozen while waiting for a response from the server, which is why we will use <code>async</code><strong>.</strong></p><p local-id="4ccdc8b9-3432-3860-b53c-6163d8279e25">In Swift, starting from version 5.5, <code>async/await</code> is used to allow tasks to be executed without blocking the main thread, enabling other operations to continue while a task is processed in the <em>background</em>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func searchNotifications() async -&gt; Int {
+    print(&quot;: Search Notifications -&gt; Begun&quot;)
+    // [Implement the request of some few data from API]
+    print(&quot;: Search Notifications -&gt; Finished&quot;)
+    return Int.random(in: 1...10) // Return the number of requests found
+}
+</pre>
+</div></div><p local-id="bbc707ac-1b90-3512-92b7-d4d2a05312f5">In this context, the <code>async</code> keyword is used to indicate that the function performs asynchronous tasks, signaling to the operating system that the method can be executed on a different thread. Now, we have the following code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    @State var notificationQuantity:Int = 0
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            ZStack(alignment: .center){
+                RoundedRectangle(cornerRadius:25.0)
+                    .frame(width: 250, height: 80)
+                    .foregroundStyle(.blue)
+                Text(&quot;Notifications found: \\(notificationQuantity)&quot;)
+                    .foregroundStyle(.white)
+                    .bold()
+            }
+            Spacer()
+        }
+        .onAppear(perform: {
+            notificationQuantity = searchNotifications();
+        })
+    }
+}
+
+func searchNotifications() async -&gt; Int {
+    print(&quot;: Search Notifications -&gt; Begun&quot;)
+    // [Implement the request of some few data from API]
+    print(&quot;: Search Notifications -&gt; Finished&quot;)
+    return Int.random(in: 1...10) // Return the number of requests found
+}
+
+#Preview {
+    ContentView()
+}
+</pre>
+</div></div><p local-id="6e69cd06-8373-379d-ab79-280f8f88c062">With this implementation, we will get the following error:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="626" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-10-30%20a%CC%80s%2008.11.08.png?api=v2"></span><p local-id="421227b5-eb4d-31ce-87c0-898e41ed367d">This error, in other words, indicates that to execute an <code>async</code> function, we need an asynchronous context. To achieve this, we can use a <code>Task</code>, which by definition, a is a unit of work that is executed either concurrently or asynchronously. They were also introduced in Swift 5.5. We can create a <code>Task</code> that performs an asynchronous task in the following way:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Task {
+	// start of the asynchronous task
+}
+</pre>
+</div></div><p local-id="ee5885de-e48e-3895-95fc-799ab3594fe7">Then we’ll have in our code:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="626" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-10-30%20a%CC%80s%2008.12.01.png?api=v2"></span><p local-id="2289de11-d8a8-3467-b82c-05ca0ef00d45">However, we will still have another error: Expression is 'async' but is not marked with 'await’. Creating an <code>async</code> function means that when we call this function, we will need to include <code>await</code> — similar to what we see in languages like C# and JavaScript.</p><p local-id="eede5e0c-e3e4-3446-b03e-d6a3553c3dde">This results in the following final code:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="626" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-10-30%20a%CC%80s%2008.12.51.png?api=v2"></span><p local-id="ac13c753-0905-357a-897f-2436840f2fff">Initially, when running our app, we will get the following result:</p><p local-id="3f40010e-75bc-3e71-ac02-34c0950f2f21">As a consequence of this change, we see a new state in our application: the state before the request is answered. The initial state when we open the app and the final state when the request is completed and the variable's value is updated. We can observe them below:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Group%20150.png?api=v2"></span><p local-id="51578267-b3f7-3803-836c-601219a855bb">Moreover, we have examples like:</p><p local-id="d0d52dc9-01a2-3de9-9695-27097d6c3289"><strong>Synchronous Example: File Reading</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+func readFileSync() {
+    let fileURL = URL(fileURLWithPath: &quot;/path/to/file.txt&quot;)
+    do {
+        let data = try Data(contentsOf: fileURL)
+        let content = String(decoding: data, as: UTF8.self)
+        print(&quot;File Content: \\(content)&quot;)
+    } catch {
+        print(&quot;Error found while reading file: \\(error)&quot;)
+    }
+}
+</pre>
+</div></div><p local-id="2b889497-fcec-38e0-bf04-239d33b154a6">This code blocks the thread while the file is being read, which may cause performance issues if the file is large.</p><p local-id="5644bb27-ac6f-303e-9379-69304b68d9b9"><strong>Asynchronous Example: Data Download</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+func fetchDataAsync() async {
+    guard let url = URL(string: &quot;&lt;https://example.com/data.json&gt;&quot;) else { return }
+    do {
+        let (data, _) = try await URLSession.shared.data(from: url)
+        let content = String(decoding: data, as: UTF8.self)
+        print(&quot;Received Data: \\(content)&quot;)
+    } catch {
+        print(&quot;Failed to load data: \\(error)&quot;)
+    }
+}
+
+Task {
+    await fetchDataAsync()
+}
+
+</pre>
+</div></div><p local-id="4f613440-b277-3975-ba3b-8eb451f549c0">This asynchronous code uses <code>async/await</code> download data without blocking the main thread. It runs within a <code>Task</code>, allowing the app to remain responsive while the action is performed.</p><p local-id="39efa510-24e2-3cd3-aa15-6f8701b1c19b">These Swift examples highlight the impact each approach can have on application responsiveness and performance.</p><h3 local-id="83ea66d3-ba4b-37c7-b868-a2cb0d4d2eca" id="Concurrency-ExploringStructuredConcurrency:">Exploring Structured Concurrency:</h3><p local-id="b0d4174d-6948-313d-90b0-8311d2ff5688"><strong>Structured concurrency</strong> in Swift is a model that simplifies concurrency management by providing clear and predictable lifetimes for tasks. It’s inspired by structured programming, which organizes code into blocks with well-defined entry and exit points, making it easier to reason about control flow and variable lifetimes.</p><p local-id="cc91f50c-3655-3299-93a1-f6c7ddc88556">This approach ensures that task lifetimes and cancellations are predictable and automatic, simplifying concurrency reasoning in your programs. For example, a structured task created within a function will automatically be canceled when the function exits, even if it exits due to an error.</p><p local-id="142658df-0401-3dfb-8860-03c9e05ec697">Using <code>async let</code> can be an example of this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchImages() async throws -&gt; [UIImage] {
+    async let image1 = fetchImage(url1)
+    async let image2 = fetchImage(url2)
+    async let image3 = fetchImage(url3)
+    
+    return try await [image1, image2, image3]
+}
+</pre>
+</div></div><p local-id="d7ab71f9-f2a9-3155-8d8c-07e0dac32940">In this example, the image-fetching tasks run concurrently, but their lifetimes are tied to the <code>fetchImages</code> function scope.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="a31748ef-cbe6-37cb-bee2-18160ebb15c4">This structured approach ensures that all tasks are canceled if the function exits prematurely, facilitating concurrency reasoning and efficient resource management.</p>
+</div></div><h3 local-id="a6b23cef-9c0f-3b2f-8490-8659fddfdb24" id="Concurrency-AndUnstructuredConcurrency:">And Unstructured Concurrency:</h3><p local-id="3eac69d2-e8bd-305f-85f3-40d0467676c8"><strong>Unstructured concurrency</strong>, on the other hand, offers more flexibility but requires more careful management. It involves creating tasks without the automatic scope and lifetime management provided by structured concurrency. In short, we can say that unstructured tasks (created using <code>Task {}</code> and <code>Task.detached{}</code>) operate independently, and they might outlive the scope in which they were created.</p><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="c99687ae-43ce-355a-8d5e-0c1a50103228"> It’s necessary to manually manage their lifetimes and ensure they are canceled properly to prevent resource leaks.</p></div></div><p local-id="31e0735d-8aa0-3646-ac84-fbdac3c4afb1">Using <code>Tasks</code> :</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let task = Task.detached {
+    await fetchImage(url)
+}
+
+// Cancel a task when it isn&#39;t necessary anymore
+task.cancel()
+</pre>
+</div></div><p local-id="09cedc91-4f69-3aed-9d64-c80a11d73eaa">This way, structured concurrency provides a clear, predictable, and automatic way to manage the lifecycle and cancellation of concurrent tasks, making it easier to write concurrent code that is both correct and efficient. However, unstructured concurrency offers more flexibility, at the cost of requiring more explicit management. We can use <strong>Dispatch Queues</strong> to organize and execute tasks efficiently.</p><h2 local-id="0be88751-5620-3190-a142-53a3f35bfcd6" id="Concurrency-SyncandAsyncProgramminginSwift5+:">Sync and Async Programming in Swift 5+:</h2><h3 local-id="4c55cd7f-d359-3244-85bf-9d7543e205f0" id="Concurrency-Actors">Actors</h3><p local-id="76c5532e-eb2c-309d-9b82-d64a547893c1">One of the topics that often comes up when going further into asynchrony is <strong>data races,</strong> which occur when two operations try to access the same resource at the same time. A computational example of this is when we have two parallel operations that want to access the same variable.</p><p local-id="7c9d637a-3a9a-3b2e-84b8-efa10e4f1abc">To illustrate, let’s consider the following example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+enum BankError: Error {
+    case notEnoughBalance
+}
+
+class BankAccount {
+    var balance: Float = 50.0
+    
+    func removeBalance(value: Float) throws -&gt; Float {
+        if (balance - value &lt; 0) {
+            throw BankError.notEnoughBalance
+        }
+        sleep(2) // simulate an operation that takes time 
+        balance -= value
+        return balance
+    }
+}
+
+let bankAccount = BankAccount()
+
+Task.detached {
+    do {
+        try await bankAccount.removeBalance(value: 45)
+        print(&quot;First Try: Amount successfully withdrawn! Current balance: \\(await bankAccount.balance)&quot;)
+    } catch {
+        print(&quot;First Try: Not enough funds!&quot;)
+    }
+}
+
+Task.detached {
+    do {
+        try await bankAccount.removeBalance(value: 40)
+        print(&quot;Second Try: Amount successfully withdrawn! Current balance: \\(await bankAccount.balance)&quot;)
+    } catch {
+        print(&quot;Second Try: Not enough balance!&quot;)
+    }
+}
+</pre>
+</div></div><p local-id="05e41f9f-62b2-3995-b98a-65975090bd95">As a result, we have:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-11-08%20a%CC%80s%2014.11.57.png?api=v2"></span><p local-id="b607101c-289b-3cf6-a6c8-6b5876dcd411">Here, it’s possible to see the problem: we managed to withdraw funds twice without respecting the main rule in our <code>removeBalance</code> function. In other words, we have two operations accessing the same resource, in this case, the <code>balance</code>variable is acessed by two <code>Tasks</code>. However, the operations need to respect the order, otherwise our bank will go bankrupt. This is where we can use <code>actors</code> to help. The idea is to control asynchronous operations accessing the same resource, but first, we have to understand a few things:</p><p local-id="977c8c9f-2d15-3093-a806-e6e5950d76bc"><strong>What is an </strong><code>actor</code><strong> ?</strong> In Swift, <code>actor</code> is a special type of object that guarantees synchronized and safe access to shared data in a concurrent environment. Its purpose is to isolate the mutable state of a part of the application from the rest of the program, ensuring that only one piece of code can modify this state at a time. This prevents data races, like in our example, where multiple threads access and modify data simultaneously without proper coordination.</p><p local-id="43e43972-478e-3336-9cc9-1f12c2127018">Here’s how our example would look if we used an <code>actor</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+enum BankError: Error {
+    case notEnoughBalance
+}
+
+actor BankAccount {
+    var balance: Float = 50.0
+    
+    func removeBalance(value: Float) throws -&gt; Float {
+        if (balance - value &lt; 0) {
+            throw BankError.notEnoughBalance
+        }
+        sleep(2) // simulate an operation that takes time 
+        balance -= value
+        return balance
+    }
+}
+
+let bankAccount = BankAccount()
+
+Task.detached {
+    do {
+        try await bankAccount.removeBalance(value: 45)
+        print(&quot;First Try: Amount successfully withdrawn! Current balance: \\(await bankAccount.balance)&quot;)
+    } catch {
+        print(&quot;First Try: Not enough funds!&quot;)
+    }
+}
+
+Task.detached {
+    do {
+        try await bankAccount.removeBalance(value: 40)
+        print(&quot;Second Try: Amount successfully withdrawn! Current balance: \\(await bankAccount.balance)&quot;)
+    } catch {
+        print(&quot;Second Try: Not enough balance!&quot;)
+    }
+}
+</pre>
+</div></div><p local-id="82adf1ed-1218-3e1b-9f46-1bca87dd1a9b">As a result, we have:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-11-08%20a%CC%80s%2014.14.18.png?api=v2"></span><p local-id="0cf93961-f490-3cdc-a1d3-5bcbc6207143"><code>Actors</code> have important properties that give us more control over what happens in our application. Here are some of the most significant:</p><ul local-id="f6cd8f09-4c1f-3af6-bf95-2afc6a7f905a"><li local-id="58d790b1-11c6-3953-8da6-580d282df126"><p local-id="d4a7dac2-754e-3742-a222-0fe6af6afefb">An Actor has its own state, isolated from the rest of the program. This state can only be accessed through the Actor itself, ensuring mutual exclusion.</p></li><li local-id="bfc755b9-560f-3409-9d57-16af6ba1230e"><p local-id="95d3e39f-9949-3da3-86b5-2d8a01e70aa9">Actor interaction is asynchronous. If the Actor is busy, the code attempting to access it will be suspended and resumed when the Actor is available.</p></li></ul><div class="panel" style="background-color: #E3FCEF;border-width: 1px;"><div class="panelContent" style="background-color: #E3FCEF;">
+<p local-id="dbdad7d4-f8e3-3e5d-bd19-409159105f3d">This allows the CPU to perform other tasks while waiting, improving overall program efficiency.</p>
+</div></div><ul local-id="e3f96083-e96d-35c1-ae69-5f1606063b4d"><li local-id="7045a033-b9b9-3515-874e-54d8ad6bc7e1"><p local-id="01360082-31cf-3fbc-b61d-bb463d59e9ca">They enable multiple tasks to access shared data in a coordinated manner, avoiding data corruption issues and ensuring the integrity of the Actor’s internal state.</p></li><li local-id="21c48902-2c45-33c3-b025-33fb2ff20fe3"><p local-id="3e640395-b462-3147-b87e-cb16eff7226a">Types that can be safely shared between different actors (or threads) are called <code>Sendable</code>. This includes types with no shared mutable state or those using internal synchronization mechanisms.</p></li></ul><p local-id="558d53f2-6925-3c25-917c-4e8a52222b21">In summary, Swift’s <code>Actors</code> are powerful tools for handling concurrency, along with <code>Sendable</code> and <code>@Sendable</code>, which offer more control and safety over certain operations and accesses. Shall we explore what this means?</p><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="b8814b62-b9fd-38d1-b762-40fcba94d263">The Active Object pattern decouples method execution from the methods invoking them. This pattern achieves this by queuing method requests within the object and processing them asynchronously, usually on a dedicated single thread. In Swift, this can be implemented using an actor, which ensures the sequential execution of operations.</p><p local-id="c5112e00-8d5f-38b4-a750-3c6b51b20071">For example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Define the BankAccount class as an actor
+actor BankAccount {
+    private var balance: Float = 50.0
+    
+    // Method to remove funds that can throw an error
+    func removeBalance(value: Float) async throws -&gt; Float {
+        if balance - value &lt; 0 {
+            throw BankError.notEnoughBalance
+        }
+        // Simulate an operation that takes a while
+        try await Task.sleep(nanoseconds: 3 * 1_000_000_000)
+        balance -= value
+        return balance
+    }
+    
+    // Method to consult the current Balance
+    func consultBalance() -&gt; Float {
+        return balance
+    }
+}
+</pre>
+</div></div><p local-id="3d727c64-f466-3730-babc-0715e2a14e5a">Implementing the Active Object pattern in Swift using <code>actors</code> provides safe and efficient control over the access and modification of the object's state in a concurrent environment.</p>
+</div></div><h3 local-id="aa843b32-9960-3a23-be70-b21f50576262" id="Concurrency-WhatdoSendableand@Sendablemean,andwhataretheirdifferences?"><strong>What do</strong> <code>Sendable</code> and <code>@Sendable</code> mean, a<strong>nd what are their differences</strong>?</h3><p local-id="ec5eb6df-019b-3ce0-ad06-e90815a25dc2"><code>Sendable</code> is a protocol used to ensure that types passed between different concurrency contexts don’t allow uncontrolled simultaneous access to mutable data. When a type conforms to <code>Sendable</code>, it guarantees its instances can be safely transferred between different concurrent contexts.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="0d19cbeb-81fc-3afa-b5f7-aa62d0ab35ec">A type is considered <code>Sendable</code> when it can be safely shared between different threads or actors without causing data races.</p>
+</div></div><p local-id="7fdc2c8a-b5b3-3553-9b44-3c5df20f8faf"><strong>Characteristics of </strong><code>Sendable</code><strong> Types:</strong></p><ul local-id="f1b14de2-c177-3332-9627-e48e67ffd311"><li local-id="575f0df5-bbb9-3854-ac8d-abaae7d962c7"><p local-id="7b0f9f9b-707d-3102-a819-3dc046dccaca">Value-semantics types, like <code>struct</code> and <code>enum</code>, are often <code>Sendable</code>, as each instance is independent. Modifications to one instance do not affect the others.</p></li></ul><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="50f0c669-02ba-3d42-bd44-e047c9ba6217"> <code>Array</code> and <code>Dictionary</code> are <code>Sendable</code> if all their elements are also <code>Sendable</code>, for example.</p>
+</div></div><ul local-id="bf62432d-9208-3777-910b-f7bcdfd2db65"><li local-id="f9110711-a3c3-3dd1-8c40-599549e980bf"><p local-id="5cc7df8b-955a-3f5e-acfc-da9859295fd8">Classes can be <code>Sendable</code> if they are designed to be concurrency-safe. This can be done by making all properties immutable or using synchronization mechanisms like locks.</p></li></ul><h3 local-id="7e72018b-6fdd-3f18-97c3-37bf215c3805" id="Concurrency-ImplicitSupportinSwift">Implicit Support in Swift</h3><p local-id="f739e030-4d3c-36f4-8b54-99f1e96d0bbf">Many types in the standard library already support the <code>Sendable</code> protocol, so it’s not necessary to add manual conformance. The compiler can also provide implicit support for custom types. For example, integers already support the protocol:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension Int: Sendable {}
+</pre>
+</div></div><p local-id="6d53d3dc-95c5-34f1-9297-30a3351d6b32">When creating a struct with an <code>Int</code> property, it implicitly supports <code>Sendable</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Implicitly conforms to Sendable
+struct Article {
+    var views: Int
+}
+</pre>
+</div></div><p local-id="c0475af1-06f3-3603-9ea0-586a8168ba4d">On the other hand, the following <code>Article</code> class would not have implicit conformance:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Does not Implicitly conforms to Sendable
+class Article {
+    var views: Int
+}
+</pre>
+</div></div><p local-id="c8485fbb-8c15-3b75-a670-8dd727f1bfe0">This happens because the class is a reference type and therefore mutable from other concurrent domains, making it unsafe for threading. As a result, the compiler cannot mark it as <code>Sendable</code>.</p><hr local-id="facfaa75-517d-324f-9624-af1b889598fa"/><p local-id="60649e61-4884-3c91-a645-b57744ff4157"><code>@Sendable</code>, however, is an attribute applied to functions and closures to indicate that they are safe to pass between different concurrent contexts. This means the closure or function cannot capture variables in a way that introduces data races. The compiler ensures that all captures are either <code>Sendable</code> types or immutable.</p><p local-id="2fe64965-7c8e-3e9e-bd87-53dfaafa22ac"><code>@Sendable</code><strong> characteristics:</strong></p><ul local-id="580380ad-eca0-390c-99b0-2a512cda94af"><li local-id="f314ada4-6b72-3c72-ae31-7a59e3fdf3cb"><p local-id="cc8bf808-258b-3138-a95c-6a01ec0284ca">When a closure is marked with <code>@Sendable</code>, the compiler ensures the captured variables are concurrency-safe. This includes confirming that captures are either of <code>Sendable</code> types or constants (<code>let</code>).</p></li><li local-id="8b438357-7434-3c67-b160-7f92cfed38f9"><p local-id="3b81a7be-ef6c-36e8-bbe7-b3aaa5f4e5b2"><code>@Sendable</code> is used to mark functions or closures that will be executed on different threads or passed between actors, ensuring they won’t cause data races.</p></li></ul><p local-id="cf5418f7-85af-3101-b16a-68d7069154d9"><strong>And how can we use </strong><code>@Sendable</code><strong>?</strong></p><p local-id="5765ad9d-04cf-3a81-8297-eed37f615cb0"><strong>Example:</strong> The <code>sharedCounter</code> variable is modified simultaneously by multiple threads, causing data races. The closure captures the <code>sharedCounter</code>global variable, which is not concurrency-safe.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+var sharedCounter = 0
+
+// Method that accepts closure without @Sendable and runs in different threads
+func performAsyncTasksWithoutSendable(tasks: [(Int) -&gt; Void]) {
+    let group = DispatchGroup()
+    for task in tasks {
+        group.enter()
+        DispatchQueue.global().async {
+            task(sharedCounter)
+            group.leave()
+        }
+    }
+    group.wait()
+}
+
+// Closure that modifies a shared variable
+let task = { (value: Int) in
+    sharedCounter += 1
+    print(&quot;Before: \\(value) -&gt; After: \\(sharedCounter) &quot;)
+}
+
+</pre>
+</div></div><p local-id="0485d09f-8b5f-3900-b3e4-a10239ea43f1"><strong>Fixing it with </strong><code>@Sendable</code><strong>:</strong> Let’s fix the issue by marking the closure with <code>@Sendable</code> and confirming that the captured variables are concurrency-safe.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">actor CounterManager {
+    var counter = 0
+    
+    func increment() -&gt; Int {
+        counter += 1
+        return counter
+    }
+}
+
+func performAsyncTasksWithSendable(tasks: [@Sendable (CounterManager) async -&gt; Void]) async {
+    await withTaskGroup(of: Void.self) { group in
+        let counterManager = CounterManager()
+        for task in tasks {
+            group.addTask {
+                await task(counterManager)
+            }
+        }
+    }
+}
+
+let sendableTask: @Sendable (CounterManager) async -&gt; Void = { manager in
+    var res = &quot;&quot;
+    res += &quot;Before: \\(await manager.counter) -&gt; &quot;
+    let newCounter = await manager.increment()
+    res += &quot;After: \\(newCounter)&quot;
+    print(res)
+}
+
+Task {
+    await performAsyncTasksWithSendable(tasks: [sendableTask, sendableTask, sendableTask])
+}
+
+</pre>
+</div></div><p local-id="fe96d5fe-1e54-35a9-8b1c-1125719f9c7f">And as a result:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-10-30%20a%CC%80s%2009.30.24.png?api=v2"></span><p local-id="1d84ee2c-21bc-3355-928f-e1094009951e">Notice that using <code>@Sendable</code> made possible for us to coordinate the access and modification of a variable while preserving the contexts.</p><h3 local-id="de9f343e-0e0b-3ba6-81b7-52c0881c90a6" id="Concurrency-DifferencesBetweenSendableand@Sendable">Differences Between<code>Sendable</code> and <code>@Sendable</code></h3><ul local-id="a753a68e-a2ee-3d5c-8b7b-bd1b4de3d716"><li local-id="6dd3c03f-6eb8-3b08-a65c-ad27e5a9e934"><p local-id="1e4bf752-9441-3996-8bc4-8b2dd4e1adfb"><code>Sendable</code>: A protocol applied to types (such as <code>struct</code>, <code>enum</code>, <code>class</code>) to indicate that their instances are safe to pass between different concurrent contexts.</p></li><li local-id="8386f703-e722-35c7-81af-0e23ba3e91bf"><p local-id="2a279899-aa09-3589-a645-a0e37cb7ce82"><code>@Sendable</code>: An attribute applied to functions and closures to indicate that they’re safe to pass between different concurrent contexts, ensuring the captures within the closure are safe.</p></li></ul><p local-id="3020bbdd-68c7-3fc7-8209-ccedc0b21bde">Thus, <code>Sendable</code> is used to guarantee that types are concurrency-safe, while <code>@Sendable</code> ensures that functions and closures are safe to execute in different concurrent contexts.</p><h3 local-id="b32f9a14-6610-37c2-a108-b9903ea58378" id="Concurrency-Isolatedenon-isolated:">Isolated e non-isolated:</h3><p local-id="ffe694c0-5e82-3ac4-8abd-78866bbd929c">In Swift, <code>isolated</code> e <code>nonisolated</code> are keywords that help manage concurrency and safe data access in an asynchronous environment with <code>Actors</code>. They control how code can access an actor’s state, ensuring the mutable state isn’t accessed concurrently by different threads, which could cause data races.</p><h3 local-id="49f89c76-cedd-3962-a60e-92bd44b83734" id="Concurrency-isolated"><code>isolated</code></h3><p local-id="e7f6eee9-7184-3a63-ac1c-c133d8317722">The keyword <code>isolated</code> is used in Swift to mark function parameters, specifying that the function must run within the context of the actor that has this parameter. This ensures safe access to the actor’s state, with all modifications occurring within its context.</p><h3 local-id="2f12bbc2-036d-3c5b-a515-552754eb4d37" id="Concurrency-isolatedcharacteristics:"><code>isolated</code> characteristics:</h3><ol start="1" local-id="15af6b14-28c9-3423-8978-3abec3cae460"><li local-id="15b34de3-707b-38ce-98bc-4b1be9882386"><p local-id="18784649-96ac-3af4-bef6-afc60169e018"><strong>Safe State Access</strong>: Functions marked as <code>isolated</code> can only be called within the actor’s context, ensuring safe access to the actor’s mutable state.</p></li><li local-id="eb9cbeaa-f199-34eb-a850-614dee1b6c97"><p local-id="27599be6-0bcd-3916-a13c-b699f652a0e4"><strong>Implicit Synchronization</strong>: The compiler ensures that all calls to <code>isolated</code> functions are synchronized with the appropriate actor.</p></li></ol><h3 local-id="5617c21e-c187-3b9b-a38e-faaa0e574497" id="Concurrency-Example:">Example:</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">actor BankAccount {
+    var balance: Int = 0
+
+    func deposit(amount: Int) isolated {
+        balance += amount
+    }
+
+    func getBalance() -&gt; Int {
+        return balance
+    }
+}
+
+let account = BankAccount()
+
+Task {
+    await account.deposit(amount: 100)
+    print(await account.getBalance()) // Imprime 100
+}
+
+</pre>
+</div></div><p local-id="bc846642-3b99-3c59-a813-e5245e73261b">In the example above, the deposit function is marked as isolated, indicating that it must be called within the <code>BankAccount</code>actor context</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="1520ef78-34b7-37b2-8300-7c92abd6547c">Functions are <code>isolated</code> by default, so it’s not necessary to adopt the term explicitly.</p>
+</div></div><h3 local-id="0a6ee6dd-c68e-32ed-a18d-70b2e89c938b" id="Concurrency-nonisolated"><code>nonisolated</code></h3><p local-id="bca845d7-c89d-36ea-90d3-35e77d94efb1">The keyword <code>nonisolated</code> is used in Swift to mark methods or properties that don’t rely on the actor’s mutable state and can thus be called outside the actor’s context. This allows thread-safe actor parts to be accessed directly without waiting for actor synchronization.</p><h3 local-id="8775b9f7-18bc-3437-ad83-79270d37c029" id="Concurrency-nonisolatedcharacteristics:"><code>nonisolated</code> characteristics:</h3><ol start="1" local-id="8391220b-b01c-3429-a375-cdbb3daff8aa"><li local-id="44f554bb-944f-3adc-8d84-0bebf491d4ca"><p local-id="d9b51540-c8cb-3155-af74-990dbe21f101"><strong>Accessible Outside the Actor’s Context</strong>: Functions or properties marked as <code>nonisolated</code> can be accessed anywhere, regardless of the actor.</p></li><li local-id="40e2a0d9-97af-3953-9d9f-ee3ea5b44f1b"><p local-id="a2e7a115-5ff8-3c5e-a6de-13fdd47352ef"><strong>No Synchronization Guarantees</strong>: Using <code>nonisolated</code> means the developer manually ensures safety, with no automatic synchronization.</p></li><li local-id="a21a6f72-b17d-39f3-9f4f-d2b616ace97a"><p local-id="58d40592-1a52-3a20-bf28-dad226f36728"><code>detached tasks</code> : These don’t inherit the actor’s isolation context in which they were created, as they’re fully independent of it.</p></li></ol><h3 local-id="3bd94754-4d49-31b8-9a7a-7848645cfe61" id="Concurrency-Example:.1">Example:</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">actor Logger {
+    var messages: [String] = []
+
+    func log(message: String) {
+        messages.append(message)
+    }
+
+    nonisolated func printLog() {
+        for message in messages {
+            print(message)
+        }
+    }
+}
+
+let logger = Logger()
+
+Task {
+    await logger.log(message: &quot;First message&quot;)
+    await logger.log(message: &quot;Second message&quot;)
+    logger.printLog()
+</pre>
+</div></div><p local-id="6fe550ca-97d9-3946-aa84-65ac8115610e">In this example, the <code>printLog</code> function is marked as <code>nonisolated</code>, allowing it to be called directly without waiting for synchronization with the <code>Logger</code> actor.</p><h3 local-id="430da234-0fcc-3131-96fe-deace4ecdb06" id="Concurrency-Summary">Summary</h3><ul local-id="72297581-f7ae-32cd-99d2-cc7a203df925"><li local-id="c16bbda0-cbab-311d-81c1-85c74afe8852"><p local-id="ac4d0c26-c39d-3192-a2f8-f4f75a012184"><code>isolated</code>: Ensures that the function or property is accessed within the actor’s context, providing safety for the actor’s mutable state.</p></li><li local-id="a72139ec-4ce0-3271-aa7f-db9df4b02828"><p local-id="7a8b884d-553b-3605-abf4-332cd52b35d5"><code>nonisolated</code>: Allows functions or properties to be accessed outside the actor’s context, as long as the developer ensures thread safety manually.</p></li></ul><p local-id="e690f7a5-7f6f-35fb-91bc-424db0e90406">These keywords help manage safe access to actors’ states, making concurrent programming in Swift safer and more efficient.</p><h3 local-id="9d106859-01a4-326c-bbbd-e818d3574b9f" id="Concurrency-Task">Task</h3><p local-id="578e01fd-e2e9-375d-83e1-a88658ae292a">Earlier, we introduced <code>Task</code> in the asynchronous programming section. We used <code>Tasks</code> when we wanted to execute a unit of work asynchronously within a synchronous context. Additionally, they can be scheduled, canceled, prioritized, and tracked to check whether they have finished or not.</p><h3 local-id="950cc934-734c-30d0-b3bc-2f342827e9b5" id="Concurrency-UsingTasks">Using Tasks</h3><p local-id="1dada908-14f9-39bc-adbd-dca90725037d">First, let’s create and execute a Task:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+let firstTask = Task {
+    return &quot;Finished Task&quot;
+}
+
+print(firstTask)
+</pre>
+</div></div><p local-id="35379276-554a-3799-b9b0-2c323bb7f0cd">This will produce the following error:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-06-27%20a%CC%80s%2020.57.53.png?api=v2"></span><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="c046837e-4d56-37e0-8294-ba8fcabe0bae"> It’s important to mention that the code was run in the <strong>Xcode Playground</strong>. Running it in different context, such as within a <strong>View</strong>, may produce different results.</p>
+</div></div><p local-id="a78a7f86-21fe-3807-a036-ad9f9318c3b2">As we’ve seen before, this error indicates an attempt to call an asynchronous function in a synchronous context. To fix this, we might think we just have to use <code>await</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">print(await firstTask.value)</pre>
+</div></div><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="695" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-06-26%20a%CC%80s%2019.25.48.png?api=v2"></span><p local-id="485343f4-a88c-306c-ac43-72ad40fbe9d1">This error indicates that our main synchronous context, automatically created in the app, is blocked while it waits for <code>firstTask</code> to return a value.</p><p local-id="dc6c52c1-9e2b-370e-8884-a3a5d9ebd629">The thing is, our code is running in a synchronous context that uses the <code>DispatchQueue.main</code> by default to manage tasks, but we’re instructing it to wait for an asynchronous operation with <code>await</code>, which indicates we should wait for a code that doesn’t belong to the main thread to run. To correct this behavior, we need to call the asynchronous execution within an asynchronous context:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let secondTask = Task {
+    print(await firstTask.value)
+}</pre>
+</div></div><p local-id="e493a5c7-4823-36f0-a616-9f9098e1a82b">How does that work? First, let’s take a look at the <code>Task</code> initialization:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">init(
+    priority: TaskPriority? = nil,
+    operation: @escaping () async -&gt; Success
+)</pre>
+</div></div><p local-id="d8519a5b-1efd-3435-a99f-07de2a8a7fed">The important part in this <code>init</code> is the block of code we’re passing to the <code>Task</code>. This block will continue to run even when the main <strong>thread</strong> finishes its execution.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="1e9973f1-20c1-30b4-b1be-fb2fd10330ab">This explanation is a simplified result of using <code>@escaping</code> in the closure.</p>
+</div></div><p local-id="fb957de0-22d9-3cd4-b4a0-7a2d8eed2843">Going further, we can set the priority for the <code>Task</code> we want to execute. Moreover, we’re using this parameter to indicate to the system the importance of that execution when comparing to others.</p><p local-id="9ebe2572-c4fd-3dbb-b8ab-443ba08a37f7">Since we already have a code, let’s use it to see the possible configurations for <code>secondTask</code>:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="732" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-06-26%20a%CC%80s%2021.38.02.png?api=v2"></span><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="cef1ca2a-a611-3028-97de-c8af96c5ca7e">Notice the similarity between <code>TaskPriority</code> and the <code>QoS</code> concept, where we define the priority of our queue.</p>
+</div></div><p local-id="7f37f1aa-eac9-3f25-a763-4d98d0dbc5b0">By choosing a <code>TaskPriority</code>, we will get the following code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+let firstTask = Task{
+    return &quot;Finished Task&quot;
+}
+
+let secondTask = Task(priority: .background, operation: {
+    print(await firstTask.value)
+})</pre>
+</div></div><p local-id="489b7ce2-defb-3abd-842f-4dee2f7087be">Furthermore, we can check a <code>Task</code>'s priority using <code>Task.currentPriority</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let secondTask = Task(priority: .background, operation: {
+    print(await firstTask.value)
+    print(Task.currentPriority)
+})
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="fc76a7a3-3fd9-3d07-befa-b10723cfce7a">If we create a standart Task without specifying a priority, the system will set a one, which is generally <code>High</code>for <code>TaskPriority</code>.</p>
+</div></div><h3 local-id="0a0bb88a-84cc-3aff-b063-72423b5771fe" id="Concurrency-TaskandExecutors:What’stheConnection?">Task and Executors: What’s the Connection?</h3><p local-id="82803127-3856-3eb7-9053-f2d23549fd9c" /><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="366" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-07-12%20a%CC%80s%2021.08.40.png?api=v2"></span><p local-id="6df3bd1a-aedb-3eeb-8260-806937a4843a">Executing a <code>Task</code> involves various concepts abstracted by GCD to manage operations across different contexts, which can impact our code’s efficiency and introduce unexpected behaviors in our execution flow.</p><p local-id="feff94f6-73fd-37cb-b8b0-f3bd2fae5272">A fundamental concept behind concurrency improvements in Swift is the <strong>Executor</strong>. That is, in which <code>queue</code> will the <code>Task</code>be executed?</p><p local-id="5001e368-09d3-330a-81a1-6d4d821aea66"><strong>Firstly, why do we have to understand this?</strong></p><p local-id="96221246-d80e-3671-b6ae-41b6f43174d4">Let’s consider the following code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">print(&quot;::: Beginning Loop execution&quot;)
+for i in 0...3 {
+    Task {
+        print(&quot; &gt; Task Begun: &quot;, i)
+        sleep(2)
+        print(&quot; &lt; Task Finished: &quot;, i)
+    }
+}
+print(&quot;::: Finishing Loop execution&quot;)
+</pre>
+</div></div><p local-id="916708e1-418f-3005-95a3-ee283c4de6cb">What will be the result of executing this code? The answer depends on the context in which our block of code runs, and by that, I mean which <strong>Executor</strong> will run it. In Swift, by default, we have only two executors: the <strong>MainActor</strong> and the <strong>concurrent global executor</strong>. They differ as follows:</p><ul local-id="aef3fb2c-3103-3273-8988-288884180443"><li local-id="0465da2e-9d64-31b9-b8a6-e0055cf2a7dc"><p local-id="29da5067-83eb-32dc-9696-1e65769432f0"><strong><em>MainActor</em>:</strong> Runs tasks sequentially on the <em>main dispatch queue</em></p></li><li local-id="bfa73ff9-fa63-3903-be41-7ccd019ed03b"><p local-id="d66675f7-cfe6-3a05-91f6-b11c6e49454f"><strong><em>concurrent global executor</em>:</strong> Runs tasks concurrently on <em>non-sequential dispatch queues</em></p></li></ul><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="e6789f77-03be-3a6c-ba9b-24d53c024aa6"><em>non-sequential dispatch queues</em> indicate that the specific queue does not execute code sequentially.</p>
+</div></div><p local-id="78e50962-c7d4-341b-8db1-b55b8427bc6e"><strong>And how does this affect our code?</strong></p><p local-id="88860362-fee7-3c26-a654-a95561503622">Imagine you have the following context:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    var body: some View {
+        VStack {
+            Button {
+                requestAllPosts()
+            } label: {
+                ZStack(alignment: .center){
+                    RoundedRectangle(cornerRadius:25.0)
+                        .frame(width: 180, height: 80)
+                    Text(&quot;Execute work&quot;)
+                        .foregroundStyle(.white)
+                        .bold()
+                }
+            }
+        }
+        .padding()
+    }
+}
+</pre>
+</div></div><p local-id="a39576ee-bfeb-3bf1-9c9d-e89b5f953598">You want the function <code>requestAllPosts()</code> to execute outside the <code>MainActor</code> to avoid freezing the UI, so you use a <code>Task {}</code> for that purpose. However, by default, a <code>Task</code> inherits the context in which it is created. If we implement it like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">....
+Button {
+    Task {
+        requestAllPosts()
+    }
+} 
+....
+</pre>
+</div></div><p local-id="7586364f-a6a9-30cd-a50f-85e4eacf87f9">It will inherit the View’s context, which by default runs on the <code>MainActor</code>:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="629" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-07-16%20a%CC%80s%2020.54.10.png?api=v2"></span><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="baf9f24e-e345-323b-a842-0e2e2c067904">Note that the <code>body</code> of our <code>View</code> uses the <code>@MainActor</code> annotation, which means all processing coming from this <code>body</code> will run on the <code>MainActor</code>.</p>
+</div></div><p local-id="78433e5d-acb6-371c-a8fe-5a87433be3fc">When we don’t want a task to necessarily use the same context it was started in, we can use <code>Task.detached { ... }</code>.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="5d1e62b0-76f6-36d5-a4e5-623c10b208c1">When we create a class or struct, it is by default executed by a <code>global Actor</code> .</p>
+</div></div><p local-id="4dbbc59d-25c6-37cb-bd7f-37f9a5ba9a48">Something worth mentioning is when we start a <code>Task</code> inside a <code>View</code>. We often think that when we do this, we are &quot;unfreezing&quot; the <em>MainThread</em> by sending the <code>Task</code> to another processing context, but this is not necessarily what happens.</p><p local-id="b4222847-a906-388c-8e83-6352a84efd3b"><strong>And what really happens?</strong></p><p local-id="d9ee8fc0-1798-3c70-bea4-ea0ddd20ba4d">That <code>Task</code>, by inheriting the <code>View</code> context, will execute on the <code>MainActor</code> sequentially. However, it will be scheduled with a lower priority when compared to UI updates, preventing the UI from freezing, but delaying the execution of the <code>Task</code>.</p><p local-id="1d94f9aa-977d-3755-872c-2dfaa2a63d8c"><strong>How can we test a specific case?</strong></p><p local-id="71920928-43c2-391b-b763-ea1623e313e7">A very useful method when we want to ensure that we are running a <code>Task</code> on a specific <code>Actor</code> is <code>preconditionIsolated(_:)</code>. This method is a debugging tool available for any <code>Actor</code> we create, and it checks if the line of code is being executed on the <code>Actor</code> that runs the method.</p><p local-id="f4a8c977-13b5-30ea-b10a-a1d5c14aa6f1">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    var body: some View {
+        VStack {
+            Button {
+                Task.detached {
+                    MainActor.preconditionIsolated(&quot;Isn&#39;t executed on MainActor!&quot;)
+                    requestAllPosts()
+                }
+            } label: {
+                ZStack(alignment: .center){
+                    RoundedRectangle(cornerRadius:25.0)
+                        .frame(width: 180, height: 80)
+                    Text(&quot;Execute work&quot;)
+                        .foregroundStyle(.white)
+                        .bold()
+                }
+            }
+        }
+        .padding()
+    }
+}
+</pre>
+</div></div><p local-id="32264439-7686-3b29-92ae-834db721caa1">And as a result, we have:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="650" src="attachments/att1035534388_Captura%20de%20Tela%202024-11-11%20a_s%2015.10.45.png"></span><blockquote local-id="1efa1e01-48d0-3879-af64-cdbf7c0c1862"><p local-id="63e596f6-77b9-33eb-b649-3f2b78e08482">This Error indicates that the <code>Task</code> is not being executed on the <code>MainActor</code> .</p></blockquote><p local-id="62b16def-e02b-38a8-825a-16b6900918fd">This is useful for ensuring that the execution of a block of code will or will not run within a specific <code>Actor</code>.</p><p local-id="81bb9e1f-96fe-388b-87ee-54d451a220ff"><strong>Conclusion:</strong></p><p local-id="b2a7cd4e-f121-3c5c-8266-fbe9bb0cdba8">Understanding the relationship between <code>Task</code> and <code>Executor</code> is crucial for optimizing concurrency in Swift. <code>Tasks</code> inherit the context of the executor in which they are created, influencing their execution. Using<code>Task.detached</code> allows you to detach this inheritance, preventing heavy operations from blocking the <code>MainActor</code> and thus the UI. Methods like <code>preconditionIsolated</code> are valuable tools to ensure tasks run on the appropriate <code>Actor</code>, giving you more control over concurrency and code efficiency. In this way, understanding and correctly managing executors ensures better performance and a smoother user experience.</p><h3 local-id="111575bb-1798-39a1-8210-96a3c6e5017f" id="Concurrency-GroupTasks">Group Tasks</h3><p local-id="f85453b8-ff55-3a79-a4b0-af954c50c50a">Still taking in consideration the context of increased control over concurrency in Swift, we have <code>TaskGroup</code>. This <em>struct</em>allows us to dynamically group <code>Tasks</code> to manage their execution within a defined scope. This is especially useful when we don’t know the number of <code>Tasks</code> we will create, or when they depend on a dataset of variable size.</p><p local-id="1667cb00-02a6-31dc-b7a8-93a161920d49">To create a task group, we use either the function <code>withTaskGroup</code> or the <code>withThrowingTaskGroup</code> (if the <code>Tasks</code> might throw errors). Within the task group’s block, you can add tasks using the <code>group.async</code> or <code>group.addTask</code> methods.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="aa7607c3-4116-30bd-835d-e830378ab6d3"><code>Task</code> instances created <strong>outside</strong> a <code>TaskGroup</code> are called <em>unstructured tasks</em> because they are not dependent of a group and managed individually. Therefore, <code>Tasks</code> created and executed within the <code>withTaskGroup</code> scope are <em>structured tasks</em>, where all tasks work so that the group returns only one result.</p>
+</div></div><p local-id="464c68d5-2236-3de4-a38d-f40f1df91678">A common example might involve downloading attachments from a directory:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Task {
+    await withTaskGroup(of: Data.self) { group in
+        let attachmentsURLs = await listAttachmentsUrls()
+        for attachmentURL in attachmentsURLs {
+            group.addTask {
+                return await downloadAttachment(url: attachmentURL)
+            }
+        }
+    }
+}
+</pre>
+</div></div><p local-id="0fac512f-b381-36a9-9ca6-13e78e0f2c7b">In this case, we initially retrieve each attachment’s URL, and for each download, we add a new <code>Task</code> to our <code>TaskGroup</code>.</p><p local-id="587c5aa6-9ff4-3252-a207-f43bce70816d">Additionally, we can return the result of the attachments:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Task {
+    let attachments = await withTaskGroup(of: Data.self, returning: [Data].self) { group in
+        let attachmentsURLs = await listAttachmentsUrls()
+        for attachmentURL in attachmentsURLs {
+            group.addTask {
+                return await downloadAttachment(url: attachmentURL)
+            }
+        }
+        
+        var attachments = [Data]()
+        for await result in group {
+            attachments.append(result)
+        }
+        return attachments
+    }
+}
+</pre>
+</div></div><p local-id="2fc42c47-7919-33a1-9270-7f1ce3d69816">In this case, we’re grouping <code>Tasks</code> to be executed collectively, and upon the completion of all tasks, a list of downloaded attachments is returned within each <code>Task</code> scope.</p><p local-id="9b090b48-433b-3d05-b00a-4d9c3a6643f1">With a Structured Scope, <code>TaskGroup</code> ensures that <code>Tasks</code> don’t outlive the group’s scope. This guarantees that all <code>Tasks</code> in the group will be finalized before the <code>withTaskGroup</code> or <code>withThrowingTaskGroup</code> block concludes.</p><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="2a429094-8639-3a04-8e86-1d5ed8f8db89">Using <code>TaskGroup</code>, we let the system handle the dynamic number of <code>Tasks</code> we create without it becoming unstable.</p>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="a6eb8f1c-06b2-3f68-aa86-34eab16a298e"><code>withThrowingTaskGroup</code> enables us to handle cases where <code>Tasks</code> may <code>throw</code> an error, thus allowing us to properly manage requests if one fails.</p>
+</div></div><h3 local-id="ae8b6ad1-a9dd-355b-9c52-8c70cd3b9e88" id="Concurrency-CancellingTasks">Cancelling Tasks</h3><p local-id="78c6cf59-358b-3d2a-9d86-e518cff1ad75">Another important feature when working with tasks in Swift is the ability to cancel them. Canceling tasks is essential in various situations, such as when an user abandons an operation or when an operation is no longer needed due to a change in the app’s state. The Swift language provides efficient mechanisms for managing task cancellation.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="36496d5d-d89a-3be0-9085-fd2a35673203">To illustrate, we can say canceling tasks is similar to using <code>workItem.cancel()</code> to stop a task when it’s no longer needed. You can find this example: <strong><a class="external-link" href="http://www.github.com.br/" rel="nofollow">www.github.com.br</a></strong></p>
+</div></div><h3 local-id="092a444e-40ae-37f5-8910-cbcfc1cc6985" id="Concurrency-HowtocanceltasksinSwift">How to cancel tasks in Swift</h3><p local-id="1d816856-11e8-3048-815f-08d31eb029e2">To cancel a task in Swift, we use the <code>Task</code> property along with the <code>.checkCancellation()</code> and <code>.cancel</code> methods. Here’s a basic example of how to create and cancel a task:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+func performTask() async {
+    do {
+        // Simulate a first work
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        try Task.checkCancellation() // Verify if a Task already finished
+        print(&quot;Finished the first work&quot;)
+        
+        // Simulate a second work
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        try Task.checkCancellation()
+        print(&quot;Finished the second work&quot;)
+        
+        // Simulate a third work
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        try Task.checkCancellation()
+        print(&quot;Finished the third work&quot;)
+        
+        
+        print(&quot;Finished the Task with Success!&quot;)
+    } catch is CancellationError {
+        print(&quot;Error: Task was cancelled&quot;)
+    } catch {
+        print(&quot;a Error happened: \\(error)&quot;)
+    }
+}
+
+let task = Task {
+    await performTask()
+}
+
+DispatchQueue.main.asyncAfter(deadline: .now()+3) {
+    task.cancel()
+}
+</pre>
+</div></div><p local-id="f37140be-7b71-33f5-af24-7615de37de3b">In this example, we create a task that performs an asynchronous operation. The <code>performTask</code> function prints messages and sleeps for one second between each step. The task is canceled after 3 seconds using <code>task.cancel()</code>. Within the function, <code>Task.checkCancellation()</code> is called to check if the task has been canceled, throwing a cancellation error, which is then handled in the <code>catch</code> block. The resulting output is:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-10-30%20a%CC%80s%2009.38.24.png?api=v2"></span><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="2cf708d2-2807-3a0d-b5ed-feaddb3e4ce8"><strong>Cancellation Propagation:</strong> In more complex operations, it may be necessary to propagate the cancellation state to multiple <code>subtasks</code>. When the main <code>task</code> is canceled, the <code>subtasks</code> are also canceled.</p>
+</div></div><h3 local-id="51842f61-062c-3318-8956-8c9ea6658d1c" id="Concurrency-AsyncandAwaitinSwift">Async and Await in Swift</h3><p local-id="6390f913-ffa1-36cc-af07-41f3aca215d1">The introduction of <code>async</code> and <code>await</code> in Swift 5.5 brought a significant shift in how we write asynchronous code. Before this innovation, developers relied heavily on closures and completion handlers, resulting in verbose and hard-to-maintain code. With<code>async</code> and <code>await</code>, asynchronous code can be written in a more straightforward and readable way, similar to synchronous code. This approach not only simplifies development but also enhances code clarity and maintainability.</p><p local-id="a0e27167-512f-3406-9c01-ebddd68cb2f9"><strong>Simplicity and Readability:</strong></p><p local-id="f0860c97-2498-393a-afe9-f9d50abbefcb">To see the difference that <code>async/await</code> can make, let’s compare it with an example of what we did before.</p><p local-id="0b7abd1c-6309-3bca-97c3-5d9b344181f0">Imagine loading a large number of images. We’ll request a list of image URLs from an API and then download each image.</p><p local-id="9d267cac-2752-30c5-bb46-51f9d274486a"><strong>No async/await:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import SwiftUI
+
+// to simplify the types during the example and aid in learning, we will use
+// a nickname for known types.
+typealias ImageUrl = String
+typealias ImageListUrl = [ImageUrl]
+typealias ImageData = String
+typealias ImageList = [ImageData]
+
+func fetchImageListUrl(completion: @escaping (ImageListUrl) -&gt; Void) {
+    DispatchQueue.global().async {
+        // Results that store a answer of our request
+        // that will return a list with the URL of each image
+        let APIResult: ImageListUrl = (1...5).map {_ in UUID().uuidString}
+        sleep(2) // Simulates waiting time
+        completion(APIResult)
+    }
+}
+
+func fetchImageData(for imageUrl : ImageUrl, completion: @escaping (ImageData) -&gt; Void){
+    DispatchQueue.global().async {
+        // Receives the URL of our images and simulates the request that
+        // returns the Image Data in completion!
+        sleep(2)
+        let APIResult: ImageData = &quot;Downloaded Image Url!! -&gt; \\(imageUrl)&quot;
+        completion(APIResult)
+    }
+}
+
+fetchImageListUrl { imageListUrl in
+    imageListUrl.forEach { imageUrl in
+        fetchImageData(for: imageUrl) { imageData in
+            print(&quot;Response: \\(imageData)&quot;)
+        }
+    }
+}
+</pre>
+</div></div><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="35a2e994-eb89-3468-b8de-ffee8c0a4fb0">In this example, we are using <code>DispatchQueue.global()</code>. What would the results be if we used <code>DispatchQueue.main</code> instead?</p>
+</div></div><p local-id="5bf2c2a3-df0e-3804-bf33-a499c024d17e"><strong>Using </strong><code>async/await</code><strong> :</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchImageListUrl() async -&gt; ImageListUrl {
+    let APIResult: ImageListUrl = (1...5).map {_ in UUID().uuidString}
+    sleep(2)
+    return APIResult
+}
+
+func fetchImageData(for imageUrl: ImageUrl) async -&gt; ImageData {
+    let APIResult: ImageData = &quot;Downloaded Image Url!! -&gt; \\(imageUrl)&quot;
+    sleep(2)
+    return APIResult
+}
+
+Task {
+    let imageUrlList = await fetchImageListUrl()
+    imageUrlList.forEach { imageUrl in
+        Task {
+            let imageData = await fetchImageData(for: imageUrl)
+            print(&quot;Response: \\(imageData)&quot;)
+        }
+    }
+}
+</pre>
+</div></div><p local-id="983d1fbc-90cf-37af-ba11-fcf02e4cd61d">This example shows how <code>async</code> and <code>await</code> can transform asynchronous functions, resulting in linear, easy-to-follow code.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="4e810529-27fa-385e-928b-8c57c2a88d7d"><strong>Suspension and Resumption of Functions:</strong></p><p local-id="c90d2ec8-68c3-31e2-abd3-9ddc88c28dd2">One of the most powerful features of <code>async</code> and <code>await</code> is the ability to suspend and resume functions. When an asynchronous function encounters an operation it needs to await (such as a network call), it can suspend its execution, freeing up the thread for other operations. Once the asynchronous operation is complete, the function resumes exactly where it left off.</p>
+</div></div><h3 local-id="38ab231e-5d31-3669-b0c7-0d2756b0dfaa" id="Concurrency-ErrorHandlingwithasyncandawait">Error Handling with<code>async</code> and <code>await</code></h3><p local-id="d2a496f4-ce8e-31f1-b1ff-356eb305770b">Another advantage of <code>async</code> and <code>await</code> is its integration with error handling using <code>do-catch</code>. This makes asynchronous code more robust and maintainable, allowing errors to be handled in a centralized way.</p><p local-id="a09b45c1-dbb7-3456-97b3-6e7a65dd9cea"><strong>Example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">enum NetworkError: Error {
+    case invalidURL, requestFailed
+}
+
+func fetchPosts(count: Int) async throws -&gt; [String] {
+    if count &gt; 10 {
+        throw NetworkError.invalidURL
+    }
+    // Simulating the network request
+    return Array(repeating: &quot;Post&quot;, count: count)
+}
+
+func savePosts(_ posts: [String]) async throws -&gt; String {
+    guard !posts.isEmpty else {
+        throw NetworkError.requestFailed
+    }
+    // Simulating the save
+    return &quot;Posts saved successfully&quot;
+}
+
+func updatePosts() async {
+    do {
+        let posts = try await fetchPosts(count: 5)
+        let result = try await savePosts(posts)
+        print(result)
+    } catch {
+        print(&quot;Error in posts update: \\\\(error)&quot;)
+    }
+}
+
+</pre>
+</div></div><p local-id="9ac35c1b-fb83-3f4a-ab29-19294b92cf4c">In this example, the order of keywords changes from <code>async throws</code> in the function definition to <code>try await</code> in the function call.</p><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="5063974d-4b88-3c20-8e25-12edadacfac2"><code>async</code> and <code>await</code> do not automatically guarantee concurrency. To run multiple asynchronous operations in parallel, it’s necessary to use other tools, such as <code>async let</code> or <code>TaskGroup</code>. Additionally, using continuations in Swift allows you to convert callback methods into asynchronous functions, providing even more control over asynchronous execution.</p>
+</div></div><p local-id="e647ff89-c528-3669-957a-32afff1a051b">The introduction of <code>async</code> and <code>await</code> in Swift has significantly simplified asynchronous code development, making it more readable and maintainable. The ability to suspend and resume functions, along with error-handling integration, offers a powerful and efficient way to handle asynchronous operations.</p><p local-id="cede5ef1-7306-33ff-893c-3d04f5a89455">In the next section, we will explore the concept of continuations in Swift. Continuations allow you to transform traditional callback patterns into asynchronous operations, offering detailed control over asynchronous task execution. Stay tuned to learn how to use continuations to further improve the efficiency and readability of your Swift code!</p><h3 local-id="0ac2b330-890c-32f3-a02e-d4ad15647e5b" id="Concurrency-Continuations">Continuations</h3><p local-id="9586f43c-b941-3d87-a0fe-da58c57dda41">In line with the <code>async/await</code> approach, <code>continuation</code> provides a new way to work with asynchronicity, offering a flexible manner to connect synchronous and asynchronous code, allowing them to coexist linearly. A key aspect of <code>continuations</code> in Swift is that they were a resource created to connect asynchronous APIs based on callbacks with Swift’s new <code>async/await</code> concurrency model. They allow you to transform existing asynchronous functions that use callbacks into functions compatible with async/await.</p><p local-id="85d960af-136f-360d-a502-6d5ff631eb23"><strong>Continuations Concept:</strong></p><ul local-id="0b8150cb-1ae3-343d-baa0-ea958f3e2424"><li local-id="1655d5a2-eff6-37e2-90a6-d9a60b3bf9d2"><p local-id="134fc42c-3eb8-30fd-8d25-b4a6befc59c6">Continuations are mechanisms that allow you to manually suspend and resume the execution of asynchronous functions. This is particularly useful for adapting older completion handler functions to the new <code>async/await</code>paradigm.</p></li><li local-id="ad5198ce-1546-3263-a42e-e208ba396108"><p local-id="056ff0c5-0ace-3c53-b102-3237c501bc3f"><strong>Example:</strong></p><p local-id="f016259c-5d0f-3ea2-b55e-50e36e94494c">Consider the following function:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchImageListUrl(completion: @escaping (ImageListUrl) -&gt; Void) {
+    DispatchQueue.global().async {
+        // Results store the answer of our request
+        // that will return a list with the URL of each image
+        let APIResult: ImageListUrl = (1...5).map {_ in UUID().uuidString}
+        sleep(2) // Simulate the wait time
+        completion(APIResult)
+    }
+}
+</pre>
+</div></div><p local-id="4aa1e9ee-6c89-38ec-b4e1-a3df8dc6bfa9">And we want to adapt it to the <code>async/await</code> pattern:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Adapting the function to the continuations use:
+func fetchImageListUrl() async -&gt; ImageListUrl {
+    await withCheckedContinuation { continuation in
+        fetchImageListUrl { imageListUrl in
+            continuation.resume(returning: imageListUrl)
+        }
+    }
+}
+</pre>
+</div></div><p local-id="8bff2573-468c-35e7-af07-d815fd0e26a1"><strong>Using withCheckedContinuation</strong></p><p local-id="a9930eae-4ea5-3700-8e9c-96778b99c889"><code>withCheckedContinuation</code> is a function that creates checked continuation, ensuring that the continuation resumes exactly once. This helps prevent common errors, such as memory leaks or multiple resumptions, which can cause unpredictable behavior.</p><p local-id="d675a025-6693-3735-aa37-1fb3a4894a9a">Updating the code to use continuations we’ll have:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import SwiftUI
+
+// to simplify the types during the example and aid your learning, we will use
+// a nickname to known types.
+typealias ImageUrl = String
+typealias ImageListUrl = [ImageUrl]
+typealias ImageData = String
+typealias ImageList = [ImageData]
+
+func fetchImageListUrl(completion: @escaping (ImageListUrl) -&gt; Void) {
+    DispatchQueue.global().async {
+        // Results that store the answer of our request
+        // that will return a list with the URL of each image
+        let APIResult: ImageListUrl = (1...5).map {_ in UUID().uuidString}
+        sleep(2) // Simulate the wait time
+        completion(APIResult)
+    }
+}
+
+// Adapting the function to the continuations use:
+func fetchImageListUrl() async -&gt; ImageListUrl {
+    await withCheckedContinuation { continuation in
+        fetchImageListUrl { imageListUrl in
+            continuation.resume(returning: imageListUrl)
+        }
+    }
+}
+
+func fetchImageData(for imageUrl : ImageUrl, completion: @escaping (ImageData) -&gt; Void){
+    DispatchQueue.global().async {
+        // Receives the URL of our images and simulates the request that
+        // returns the Image Data in the completion!
+        sleep(2)
+        let APIResult: ImageData = &quot;Downloaded Image Url!! -&gt; \\(imageUrl)&quot;
+        completion(APIResult)
+    }
+}
+
+func fetchImageData(for imageUrl: ImageUrl) async -&gt; ImageData {
+    await withCheckedContinuation { continuation in
+        fetchImageData(for: imageUrl) { imageData in
+            continuation.resume(returning: imageData)
+        }
+    }
+}
+
+Task {
+    let imageUrlList = await fetchImageListUrl()
+    imageUrlList.forEach { imageUrl in
+        Task {
+            let imageData = await fetchImageData(for: imageUrl)
+            print(&quot;Response: \\(imageData)&quot;)
+        }
+    }
+}
+
+</pre>
+</div></div></li></ul><p local-id="2d4c51da-05ee-3e84-a271-63dbb8742226"><strong>Continuations Errors</strong></p><ul local-id="3550d2c2-0c9a-3231-8982-8feb9405e49b"><li local-id="b13a6a29-9532-3a34-8468-1990f5b9e732"><p local-id="31295819-ee1e-3a07-af76-9725e7e51f9a">Continuations handle errors using <code>withCheckedThrowingContinuation</code>, which allows asynchronous functions to throw exceptions. This is crucial for conveying failures in the asynchronous flow in a clear and concise manner.</p></li><li local-id="3624b8d5-ea41-3bfe-939b-6dcaee2049d7"><p local-id="4b638b8b-8776-3fe8-a755-be9ea9ef1da3"><strong>Example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchData() async throws -&gt; Data {
+    try await withCheckedThrowingContinuation { continuation in
+        fetchNetworkData { data, error in
+            if let data = data {
+                continuation.resume(returning: data)
+            } else if let error = error {
+                continuation.resume(throwing: error)
+            }
+        }
+    }
+}
+</pre>
+</div></div></li></ul><p local-id="ed497967-9d35-3e54-a6d8-f7b189708bc2"><strong>Security and Performance Considerations</strong></p><ul local-id="ebe3f608-a4f1-3021-9890-28cd89fa2f88"><li local-id="c273844b-841e-3191-bc55-d20f24414dac"><p local-id="894a3260-bd13-3fdb-a238-9e148b9d2ad1">Swift also provides <code>withUnsafeContinuation</code> for cases where runtime checking might add significant overhead. However, this feature should be used with caution, as the responsibility to avoid issues like multiple resumptions falls entirely on the developer.</p></li><li local-id="e1bb4ed6-dc61-31ca-8c9c-15d145b20316"><p local-id="aa23432d-0810-34f9-9a43-06f00131c037"><strong>Example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchData() async -&gt; Data {
+    await withUnsafeContinuation { continuation in
+        fetchNetworkData { data in
+            continuation.resume(returning: data)
+        }
+    }
+}
+</pre>
+</div></div></li></ul><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="56d85cb7-c781-3ea9-a2f2-d1c96d4d3b36">Swift issues warnings in the debug log if a continuation is not resumed. Messages like <code>&quot;SWIFT TASK CONTINUATION MISUSE: fetchMessages() leaked its continuation!&quot;</code> help developers to quickly identify and fix issues.</p>
+</div></div><p local-id="00aa31a5-2e96-3a6d-9aa8-d1db0fa21565">Continuations are a tool that provides a robust way to integrate old APIs with new asynchronous practices.</p><h3 local-id="ed848109-f443-372e-aee8-337e69d1e2a4" id="Concurrency-AsyncLet">Async Let</h3><p local-id="0e82dcfb-90e2-3fca-be67-c665282adcc4">In the same context of the discussion on <code>async/await</code>, there is <code>async let</code>, which allows you to create asynchronous tasks and wait for their results afterwards. This is especially useful when multiple independent asynchronous operations need to be performed in parallel, maximizing system resources and improving application efficiency.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="9d379fc9-c8f1-3346-8a78-fe122d795f61">In the Structured Concurrency topic, at the beginning of the chapter, Async let and its benefits for concurrent programming are mentioned.</p>
+</div></div><h3 local-id="496db01c-5087-3aa6-b0d7-65fcdb90e694" id="Concurrency-Theconceptofasynclet">The concept of<code>async let</code></h3><p local-id="00291a3f-9684-3a5c-9bc9-2cffc78cf408"><code>async let</code> is used to declare variables that will be filled with the results of asynchronous functions. Unlike <code>await</code>, which waits for an operation to complete before proceeding, <code>async let</code> allows you to start several asynchronous operations simultaneously and only await them when the results are needed.</p><p local-id="d5198bf2-4f22-378d-b95b-944b36fbde79"><strong>Example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchUserProfile() async -&gt; UserProfile {
+    // made-up Methods that return user data
+    async let userDetails = fetchUserDetails()
+    async let userPosts = fetchUserPosts()
+    async let userFriends = fetchUserFriends()
+
+    return await UserProfile(details: userDetails, posts: userPosts, friends: userFriends)
+}
+
+</pre>
+</div></div><p local-id="ca097993-187b-3cdf-a7d1-0c518b561c10">In this example, three asynchronous functions (<code>fetchUserDetails</code>, <code>fetchUserPosts</code> e <code>fetchUserFriends</code>) are started simultaneously. The results are awaited only when they are needed to create the <code>UserProfile</code> instance.</p><h3 local-id="fb129229-1cdb-3a11-b457-ed371eba6e7a" id="Concurrency-Differencesbetweenawaitandasynclet">Differences between <code>await</code> and <code>async let</code></h3><p local-id="e6d0a80b-4e98-3932-b4e0-bac617dd792a">While <code>await</code> waits for a task to complete before proceeding, <code>async let</code> allows multiple tasks to be initiated and run in parallel, awaiting their results only when necessary.</p><p local-id="a9270f26-5e41-36e0-aef6-e049e22a47ea"><strong>Example:</strong></p><p local-id="8f02cd31-307d-35fd-b9a7-ea304a10486d">Without <code>async let</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">//... we are using the functions from the previous example
+
+func loadImagesSequentially() async -&gt; [ImageData] {
+    let firstImage = await fetchImageData(for: &quot;url 1&quot;)
+    let secondImage = await fetchImageData(for: &quot;url 2&quot;)
+    let thirdImage = await fetchImageData(for: &quot;url 3&quot;)
+    return [firstImage, secondImage, thirdImage]
+}
+
+Task {
+    await loadImagesSequentially()
+}
+</pre>
+</div></div><p local-id="9d683470-c01b-378f-873a-4b60a7334e94">With <code>async let</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func loadImagesConcurrently() async -&gt; [ImageData] {
+    async let firstImage = await fetchImageData(for: &quot;url 1&quot;)
+    async let secondImage = await fetchImageData(for: &quot;url 2&quot;)
+    async let thirdImage = await fetchImageData(for: &quot;url 3&quot;)
+    return await [firstImage, secondImage, thirdImage]
+}
+
+Task {
+    await loadImages()
+}
+</pre>
+</div></div><p local-id="e6b72a67-832c-3981-b261-9ce74d08c2f9">In the first example, the images are loaded sequentially. In the second one, all images are loaded simultaneously, making better use of system resources. The image below shows the order in which the execution was completed in the example using <code>async let</code>.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="423" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534372/Captura%20de%20Tela%202024-07-23%20a%CC%80s%2020.59.33.png?api=v2"></span><p local-id="cf9d0976-4a83-340f-93bb-b5fddb787923"><strong>Working with Functions That Throw Errors:</strong></p><p local-id="6ccb4c82-931b-3e25-b557-b57251a856a1"><code>async let</code> can also be used with functions that throw errors. In this case, error handling is done in the moment the results are being waited, allowing for a cleaner and more organized approach.</p><p local-id="7fc90078-5c17-3118-aa69-58c8108537a6"><strong>Example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">
+enum ImageDataError: Error {
+    case invalidData // abstract error case
+}
+
+func fetchData(url: ImageUrl)  async throws -&gt; ImageData {
+    // Function that can throw an error
+    sleep(2)
+    if( (1...5).randomElement() == 1){
+        throw ImageDataError.invalidData // we create an abstract condition to  validate how we deal with the errors
+    }
+    print(&quot;Image Data: \\(url)&quot;)
+    return &quot;Image Data: \\(url)&quot;
+}
+
+func fetchAllData() async throws -&gt; (ImageData,ImageData) {
+    // made-up Methods that can throw an error
+    async let data1 = fetchData(url: &quot;Url 1&quot;)
+    async let data2 = fetchData(url: &quot;Url 2&quot;)
+    
+    do {
+        return try await (data1,data2)
+    } catch {
+        print(&quot;Error on downloading the images: \\(error)&quot;)
+        throw error
+    }
+}
+Task {
+    try await fetchAllData()
+}
+</pre>
+</div></div><p local-id="43637bed-304e-36ea-ad29-45b8dd2d8127">In this example, <code>data1</code> and <code>data2</code> are asynchronous functions that can throw errors. Error handling is done when the results are awaited with <code>try await</code>.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="d80cd0e3-4f5f-3bd2-80a5-f0ebf6ff1b08">Task execution begins as soon as the <code>async let</code> declaration is meet, not when the results are awaited. This means that operations can start executing immediately, potentially improving the code’s efficiency even further.</p>
+</div></div><p local-id="ed16a0c5-81bd-35be-9bc5-249ea311394a"><code>async let</code> is a powerful addition to Swift, enabling developers to fully leverage the language’s asynchronous capabilities. It makes it easier to run multiple operations in parallel, enhancing the efficiency and performance of applications.</p><h1 local-id="c52a115f-82c3-3373-9412-2ba32f42135a" id="Concurrency-Recap">Recap</h1><p local-id="386d7e9e-76f4-3096-a1be-0b352ecff233">In this chapter, we gained a broader understanding of how Swift organizes its processes and tasks and learned how to view this management within Xcode. We also covered the concepts and structures present in a system’s concurrency, such as single-thread, multi-thread, single-core, and multi-core systems. We explored the differences between processes and threads, which are the fundamental units of execution and smaller fractions within a process, respectively. Additionally, they share and compete for memory space and other resources. We also defined what concurrency and concurrent programming are, in addition to comparing them with parallel programming.</p><p local-id="4caffc0f-4f65-303b-9c59-d9c734a3f10b">Moreover, we explored the latest concurrency features in Swift 5.5, such as <code>async</code> and <code>await</code>, which simplify asynchronous programming, making code more readable and linear. We demonstrated how functions like <code>fetchImageListUrl</code> and <code>fetchImageData</code> can replace the complex closure usage with simpler, clearer syntax.</p><p local-id="bee58178-8a8e-3f76-a7f0-0b84455a8030">We examined error handling with <code>do-catch</code> in asynchronous functions, in addition to introducing <em>continuations</em> to integrate callback APIs with the new concurrency standard using <code>withCheckedContinuation</code>. Likewise, we discussed the concept of <code>async let</code>, which enables multiple tasks to start in parallel, improving application efficiency.</p><p local-id="bf55c920-9d1d-3254-aaea-f6dd05e8897f">Additionally, we discussed the importance of <strong>tasks</strong> as asynchronous work units through the <code>Task</code>struct.</p><p local-id="783029d8-463b-3adf-a83d-2ea9ded396f8">We highlighted how structured concurrency is a preferable approach, offering a predictable and secure approach to task management, therefore reducing the chances of race conditions and making the flow of control easier to understand. This contrasts with unstructured concurrency, which, although flexible, can increase complexity and make debugging harder. In summary, <code>async</code> and <code>await</code>, along with continuations, <code>async let</code>, and the use of tasks, have completely transformed asynchronous coding in Swift, making code more readable and easier to maintain</p><h2>Attachments</h2><ul><li><a href="attachments/att1035534382_Captura_20de_20Tela_202024-07-23_20a_CC_80s_2020.59.33.png">Captura%20de%20Tela%202024-07-23%20a%CC%80s%2020.59.33.png</a></li><li><a href="attachments/att1035534385_Captura_20de_20Tela_202024-10-30_20a_CC_80s_2009.38.24.png">Captura%20de%20Tela%202024-10-30%20a%CC%80s%2009.38.24.png</a></li><li><a href="attachments/att1035534388_Captura%20de%20Tela%202024-11-11%20a_s%2015.10.45.png">Captura de Tela 2024-11-11 às 15.10.45.png</a></li><li><a href="attachments/att1035534391_Untitled.png">Untitled.png</a></li><li><a href="attachments/att1035534394_Captura_20de_20Tela_202024-07-16_20a_CC_80s_2020.54.10.png">Captura%20de%20Tela%202024-07-16%20a%CC%80s%2020.54.10.png</a></li><li><a href="attachments/att1035534397_Captura_20de_20Tela_202024-07-12_20a_CC_80s_2021.08.40.png">Captura%20de%20Tela%202024-07-12%20a%CC%80s%2021.08.40.png</a></li><li><a href="attachments/att1035534400_Captura_20de_20Tela_202024-06-26_20a_CC_80s_2021.38.02.png">Captura%20de%20Tela%202024-06-26%20a%CC%80s%2021.38.02.png</a></li><li><a href="attachments/att1035534403_Captura_20de_20Tela_202024-06-26_20a_CC_80s_2019.25.48.png">Captura%20de%20Tela%202024-06-26%20a%CC%80s%2019.25.48.png</a></li><li><a href="attachments/att1035534406_Captura_20de_20Tela_202024-06-27_20a_CC_80s_2020.57.53.png">Captura%20de%20Tela%202024-06-27%20a%CC%80s%2020.57.53.png</a></li><li><a href="attachments/att1035534409_Captura_20de_20Tela_202024-10-30_20a_CC_80s_2009.30.24.png">Captura%20de%20Tela%202024-10-30%20a%CC%80s%2009.30.24.png</a></li><li><a href="attachments/att1035534412_Captura_20de_20Tela_202024-11-08_20a_CC_80s_2014.14.18.png">Captura%20de%20Tela%202024-11-08%20a%CC%80s%2014.14.18.png</a></li><li><a href="attachments/att1035534415_Captura_20de_20Tela_202024-11-08_20a_CC_80s_2014.11.57.png">Captura%20de%20Tela%202024-11-08%20a%CC%80s%2014.11.57.png</a></li><li><a href="attachments/att1035534418_Group_20150.png">Group%20150.png</a></li><li><a href="attachments/att1035534421_Captura_20de_20Tela_202024-10-30_20a_CC_80s_2008.12.51.png">Captura%20de%20Tela%202024-10-30%20a%CC%80s%2008.12.51.png</a></li><li><a href="attachments/att1035534424_Captura_20de_20Tela_202024-10-30_20a_CC_80s_2008.12.01.png">Captura%20de%20Tela%202024-10-30%20a%CC%80s%2008.12.01.png</a></li><li><a href="attachments/att1035534427_Captura_20de_20Tela_202024-10-30_20a_CC_80s_2008.11.08.png">Captura%20de%20Tela%202024-10-30%20a%CC%80s%2008.11.08.png</a></li><li><a href="attachments/att1035534430_Frame_2091.png">Frame%2091.png</a></li><li><a href="attachments/att1035534433_Frame_2090.png">Frame%2090.png</a></li><li><a href="attachments/att1035534436_Untitled_20-_20Frame_202.jpg">Untitled%20-%20Frame%202.jpg</a></li><li><a href="attachments/att1035534439_Frame_2089.png">Frame%2089.png</a></li><li><a href="attachments/att1035534442_Frame_2088.png">Frame%2088.png</a></li><li><a href="attachments/att1035534445_Untitled_20-_20Frame_207.jpg">Untitled%20-%20Frame%207.jpg</a></li><li><a href="attachments/att1035534448_Untitled_20-_20Frame_206.jpg">Untitled%20-%20Frame%206.jpg</a></li><li><a href="attachments/att1035534451_Group_20149.png">Group%20149.png</a></li></ul>

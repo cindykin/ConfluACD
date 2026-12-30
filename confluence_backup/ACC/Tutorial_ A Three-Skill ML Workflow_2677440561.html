@@ -1,0 +1,447 @@
+<meta charset="utf-8"><h1>Tutorial: A Three-Skill ML Workflow</h1>
+<p local-id="6fa8b53ad96c">This tutorial splits the work of taking an on-device AI/ML feature from a vague idea to a concrete, justified plan into <strong>three skills you run in sequence by hand</strong>: deciding, measuring, and documenting how to ship.</p><p local-id="cd1d97722ab0">This workflow is <strong>not LLM-specific</strong>. The same three skills handle a regression, a classification, a clustering problem, or an LLM. The problem type is just a variable. Two Apple runtimes cover the ground: <strong>MLX</strong> (LLMs and neural nets on Apple Silicon) and <strong>Core ML</strong> (classical ML for regression and classification, trained with scikit-learn and converted with <code>coremltools</code>). The example we ship runs on the Mac; nothing here assumes an iPhone is on hand to test.</p><p local-id="0b6287337303">One idea runs through the whole tutorial and is worth stating up front: <strong>the skills stay general, and the specifics live in companion files.</strong> Each skill carries a <code>references/</code> folder, short documents that explain a concept or a step in depth, and the workflow points to a shared <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2678128654/Appendix+Worked+Use+Cases+With+Prompts" data-linked-resource-id="2678128654" data-linked-resource-version="2" data-linked-resource-type="page">Appendix</a> that holds fully worked examples (with prints) for each kind of problem. These files serve two readers at once: a human who wants to understand, and the AI agent itself, which opens them mid-task to ground a decision. It is a skill that knows where to look things up.</p><h2 local-id="1812460ac16b" id="Tutorial:AThree-SkillMLWorkflow-ThePipelineataGlance">The Pipeline at a Glance</h2><p local-id="f79f6a678190">The three skill names follow a simple <strong>scout → bench → implement</strong> metaphor: an <em>explorer</em> who finds options, a <em>test bench</em> that measures them, and a <em>writer</em> who documents the chosen one. The English names are also the slash commands you type, so we keep them, but here is what each one means in plain terms:</p><ul local-id="22343877-499c-4958-b01a-f44b72da4250"><li local-id="1379d8d4-2b3c-4b8c-818f-6b3755703842"><p local-id="bcdfe7652783"><strong>Skill 1, </strong><code>ml-model-scout</code><strong>:</strong> a <em>scout</em> is an explorer who researches and lists options without choosing (understand + recommend). It interviews you, decides supervised vs unsupervised and the technique family, researches external evidence (benchmarks, leaderboards, papers, model cards and implementation notes), and writes a <strong>shortlist</strong> of 3-5 candidates to <code>candidates.md</code>. It does not pick a winner.</p></li><li local-id="9c7ef219-e3eb-45bd-8b98-21f1b399fc4f"><p local-id="8ff7dc2438bb"><strong>Skill 2, </strong><code>ml-bench</code><strong>:</strong> a <em>bench</em> is a test bench that measures each option (measure Apple-native artifacts on the Mac). It converts or prepares <em>every</em> candidate for its Apple runtime first (Core ML, MLX, or native Swift logic), then benchmarks that artifact with the right metrics for the case (plus CPU and memory). If you do not have real data yet, it creates a small mock dataset shaped to your problem. It reports a <strong>table</strong> with the native numbers, artifact path/model id, conversion settings, data source, and assumptions, and <strong>suggests</strong> the best with the trade-offs, but it does <strong>not</strong> choose. It writes everything to <code>bench.md</code>.</p></li><li local-id="83d77131-21d7-43c4-86ed-5c8573952f3e"><p local-id="969da042c987"><strong>Skill 3, </strong><code>ml-implement</code><strong>:</strong> a <em>writer</em> who documents how to implement the chosen option (choose + document, don't deploy). It reads <code>bench.md</code>, helps you <strong>choose</strong> a candidate by goal (faster, more accurate, less memory, more interpretable, or best balance), then produces a <strong>&quot;how to implement&quot; document</strong>: the chosen Apple-native artifact's benefits, conversion/provenance, and integration steps. It deliberately does <strong>not</strong> deploy anything on the machine.</p></li></ul><p local-id="86b45e3e9fa7">The <code>bench.md</code> handoff between Skill 2 and Skill 3 is the reviewable contract: one document with every candidate's native numbers and trade-offs, so the choice you make in Skill 3 is grounded in measurements instead of guesswork.</p><hr local-id="25250119-e432-45e1-bec7-e6b96146cab0"/><h2 local-id="729a2fc6778d" id="Tutorial:AThree-SkillMLWorkflow-Step1:SetUptheThreeSkills">Step 1: Set Up the Three Skills</h2><p local-id="d5b52ad8cccb">Each skill has a <code>references/</code> folder (and the bench skill also has a <code>scripts/</code> folder), mirroring how a well-built skill keeps its deep detail out of the main instructions:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">.claude/skills/
+├── ml-model-scout/
+│   ├── SKILL.md
+│   └── references/
+├── ml-bench/
+│   ├── SKILL.md
+│   ├── scripts/
+│   └── references/
+└── ml-implement/
+    ├── SKILL.md
+    └── references/
+</pre>
+</div></div><p local-id="43fbb254de30"><strong>Obs.:</strong> The folder name (not the <code>name:</code> field) is what Claude Code uses to identify the skill.</p><h4 local-id="42658fcb82df" id="Tutorial:AThree-SkillMLWorkflow-Installingtheskills">Installing the skills</h4><p local-id="41e1335c2de9">The skills are in <a href="/wiki/spaces/ACC/pages/2677440561/Tutorial+A+Three-Skill+ML+Workflow?preview=%2F2677440561%2F2678882318%2Fskills.zip"><span style="background: url('/wiki/s/-1837279859/6452/e2c815aeeb95c2ef95f9c1f02af6490cb996c466/1000.0.0-e2c815aeeb95/_/download/resources/com.atlassian.confluence.plugins.confluence-view-file-macro:view-file-macro-resources/images/placeholder-medium-zip.png'); width: 250px; height: 95px; display: inline-block; padding-top: 155px; margin: 2px; border: 1px solid #ddd; text-align: center; vertical-align: text-bottom; text-decoration: none; font-size: 12px; color: #000;">skills.zip</span></a>, in the <code>skills/</code> folder. It holds the full structure above (all three <code>SKILL.md</code> files, all reference files, and all four bench scripts), along with the other skills used in the SDD tutorials. Download the file to your Mac, unzip it and copy the three skills into your project's <code>.claude/skills/</code> directory:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">mkdir -p ~/ml-demo &amp;&amp; cd ~/ml-demo
+mkdir -p .claude/skills
+unzip -q ~/Downloads/skills.zip -d /tmp/ca-skills
+cp -R /tmp/ca-skills/skills/skills/ml-model-scout /tmp/ca-skills/skills/skills/ml-bench /tmp/ca-skills/skills/skills/ml-implement .claude/skills/</pre>
+</div></div><p local-id="63392fae65ba">Verify the result:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">ls -R .claude/skills</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">ml-bench
+ml-implement
+ml-model-scout
+
+.claude/skills/ml-bench:
+references
+scripts
+SKILL.md
+
+.claude/skills/ml-bench/references:
+clustering-text-embeddings.md
+converting-models-reliably.md
+cpu-and-memory.md
+datasets-per-case.md
+metrics-per-case.md
+
+.claude/skills/ml-bench/scripts:
+bench_classification.py
+bench_clustering.py
+bench_llm.py
+bench_regression.py
+
+.claude/skills/ml-implement:
+references
+SKILL.md
+
+.claude/skills/ml-implement/references:
+convert-vs-quantize.md
+coreml-model-support.md
+pytorch-to-coreml-or-mlx.md
+sklearn-to-coreml.md
+
+.claude/skills/ml-model-scout:
+references
+SKILL.md
+
+.claude/skills/ml-model-scout/references:
+coreml-model-support.md
+supervised-vs-unsupervised.md
+technique-families.md</pre>
+</div></div><p local-id="37d9b443f4f5">Once the files are in place, (re)launch Claude Code from your project root so it picks up the new <code>.claude/skills/</code> directory. Install the Python dependencies the Apple-native bench workflow needs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">pip install scikit-learn coremltools mlx-lm psutil numpy pandas
+</pre>
+</div></div><h4 local-id="9696c1d7ea8c" id="Tutorial:AThree-SkillMLWorkflow-Whateachfiledoes(forreference)">What each file does (for reference)</h4><p local-id="8d1c0017e385">We cover the anatomy of a <code>SKILL.md</code> in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2577235978/Write+Skills+for+Claude" data-linked-resource-id="2577235978" data-linked-resource-version="1" data-linked-resource-type="page">Write Skills for Claude</a>, so we won't repeat it here. The blueprints below show the full content of each file. Read them to understand how the skill works, or skip straight to Step 2 if you're running the workflow now.</p><p local-id="8f41ed22072f">The blueprints are intentionally <strong>general</strong>. Where a step needs depth, it points to a file in <code>references/</code> rather than inlining it, which is the &quot;skill that knows where to look&quot; pattern.</p><hr local-id="eb8903f1-bafc-4f5f-8c3b-ff9aa8162180"/><h2 local-id="6af029e51c75" id="Tutorial:AThree-SkillMLWorkflow-Step2:Skill1,ml-model-scout(Understand+Recommend)">Step 2: Skill 1, <code>ml-model-scout</code> (Understand + Recommend)</h2><p local-id="53227ea3f01c">The scout turns a vague request into a researched shortlist. Its very first move is to find out whether the problem is <strong>supervised or unsupervised</strong>, because that single answer routes everything that follows.</p><p local-id="4ce51410a82f">Here is the blueprint for <code>ml-model-scout/SKILL.md</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">---
+name: ml-model-scout
+description: Scouts and shortlists on-device ML approaches and models for an AI feature on Apple
+  platforms (Mac, iPhone, iPad), across classical ML and local neural/generative models. Use when
+  the user wants to add an on-device or offline AI/ML capability and asks
+  &quot;which model or approach should I use&quot;, &quot;what fits on my Mac&quot;, &quot;is this supervised or unsupervised&quot;,
+  &quot;is this a regression or a classification&quot;, or describes data and tasks they want to predict,
+  classify, group, forecast, or generate. Frames the user&#39;s real problem first, infers the ML setup
+  from the desired output and available data, auto-detects local Apple hardware when tools are
+  available, asks only for missing information, researches external evidence (benchmarks,
+  leaderboards, papers, model cards and implementation notes), maps the choice to an Apple runtime,
+  and writes a shortlist of 3-5 candidates to candidates.md. It does NOT pick a
+  single winner — that is decided after benchmarking.
+---
+
+# ML Model Scout
+
+## Overview
+You turn a vague on-device ML request into a researched shortlist of candidate approaches and models,
+sized for Apple hardware. Never jump to one answer: produce 3-5 candidates for the bench skill to
+measure.
+
+This skill must not hard-code or suggest specific algorithms, model names, or technique recipes. Let
+the user&#39;s problem, fresh research, official docs, and model cards determine the candidates. The skill
+may name task categories, Apple runtimes, constraints, and evaluation requirements, but the actual
+techniques/models must come from the research performed during the run.
+
+Every shortlisted candidate must have a benchmarkable Apple-native artifact or result: MLX, Core ML,
+or native Swift logic. Non-native tools may be used for research, training, conversion, or build-time
+analysis, but they are not valid final runtimes for the shortlist unless the candidate also names the
+Apple-native artifact/result that `ml-bench` will actually measure.
+
+## Workflow
+
+### Step 1: Frame the user&#39;s problem
+Read the user&#39;s prompt as a real workflow or product need before naming an ML category. Extract:
+
+- What decision, action, or user experience they want to improve.
+- What data they have or can provide, including format and rough volume if mentioned.
+- What output the app should produce: a number, category, group, similar item, recommendation,
+  summary, generated text, or another action.
+- Whether they already have examples of the correct answer, labels, outcomes, or ratings.
+- Constraints already stated: offline/private data, Apple device, latency, or app integration.
+
+If the prompt gives enough information, summarize the frame in one sentence and continue. If a
+critical piece is missing, ask one plain-language question about the desired output or the available
+data. Do not ask the user &quot;is this supervised or unsupervised?&quot; and do not choose candidates before
+the frame is clear.
+
+The first visible response after loading the skill should be this problem frame or the one
+plain-language clarification needed to create it. Do not start by announcing hardware detection,
+research, or model selection before framing the user&#39;s need.
+
+### Step 2: Infer the ML setup from the frame
+Use the problem frame to decide the learning setup and task family:
+
+- Historical examples of the answer exist -&gt; supervised. A number -&gt; regression; a known category -&gt;
+  classification.
+- The user wants unknown patterns, groups, or themes -&gt; unsupervised discovery.
+- The user wants related items, recommendations, or search -&gt; retrieval or similarity-style workflow.
+- The user wants new text, summaries, extraction, or conversational answers -&gt; generative or
+  document-understanding workflow.
+- More than one family can be valid. Record hybrids explicitly instead of forcing a single label too
+  early.
+
+If the setup is ambiguous, ask a practical question such as &quot;Do you already have examples of the
+result you consider correct?&quot; or &quot;Should the app return a number, a category, groups, similar items,
+or written text?&quot; Avoid jargon unless the user uses it first. If the user is unsure what the terms
+mean, read references/supervised-vs-unsupervised.md and explain it in their terms.
+
+### Step 3: Detect local hardware before asking
+If the target is &quot;my Mac&quot;, &quot;this Mac&quot;, or is not specified, assume the current machine is the target
+and inspect it with tools before asking the user. When terminal/tools are available, running at least
+one hardware-detection command is mandatory before any hardware question. Use the available
+terminal/tooling to collect:
+
+- macOS version: `sw_vers`
+- chip / CPU: `sysctl -n machdep.cpu.brand_string` or `system_profiler SPHardwareDataType`
+- architecture: `uname -m`
+- RAM: `sysctl -n hw.memsize` or `system_profiler SPHardwareDataType`
+- optional GPU / Metal context when available: `system_profiler SPDisplaysDataType`
+
+Do not ask &quot;what Mac do you have?&quot; or &quot;how much RAM?&quot; as the first follow-up when tools are available.
+Do not present a menu of Mac/RAM tiers as the default hardware question.
+Do this after Step 1 and Step 2 have framed the problem and inferred the ML setup; hardware sizes the
+candidate list, but it does not define the user&#39;s problem.
+
+Ask only if hardware detection fails, the agent has no terminal/tool access, or the user is targeting
+a different device than the one running the workflow. If you must ask, ask for a strategy, not for a
+spec sheet. Use these options:
+
+1. **Use my current machine** — treat this Mac as the target; inspect it with tools if possible, or let
+   `ml-bench` measure it later.
+2. **You decide** — continue with conservative Apple-native candidates and record the hardware
+   assumption in `candidates.md`.
+3. **Different device** — only if the final app targets another Mac, iPhone, or iPad.
+
+If hardware is still unknown, continue with conservative memory tiers instead of blocking the
+shortlist.
+
+### Step 4: Interview, one question at a time
+Ask the highest-leverage missing question, wait, then ask the next. Cover: target device only if it is
+not the current Mac; the data (type, volume, labeled or not, where it lives); acceptable latency;
+offline requirement; and what &quot;good enough&quot; means (the success metric). Do not dump all questions at
+once. Prefer making a reasonable assumption and recording it in `candidates.md` over stopping for
+details that can be measured later by `ml-bench`.
+
+### Step 5: Plan the research
+Using the frame and inferred setup, decide what evidence must be gathered before shortlisting. Do not
+name or prefer any specific technique from this skill body. Search for candidates that match the
+problem type, data shape, privacy/offline constraints, target Apple runtime, and success metric. See
+references/technique-families.md only for task-family vocabulary, not for a pre-selected answer.
+
+Plan for methodological diversity before researching. The shortlist should compare different ways to
+solve the user&#39;s problem, not only different sizes or brands inside one approach family. Search for
+evidence across distinct candidate families that could plausibly satisfy the user goal.
+
+### Step 6: Research external evidence
+Do not rely on memory. Before shortlisting, web-search for evidence that already exists for this
+problem family: benchmarks or leaderboards, papers or surveys, model cards, evaluation reports, and
+implementation notes. For generative or document-understanding candidates, task evals, leaderboards,
+quantization, latency and memory usually matter most; for structured prediction or discovery
+candidates, papers, empirical comparisons, preprocessing strategy, calibration and robustness usually
+matter more. Record the source, metric/setup, date or hardware if relevant, and a short caveat. If
+evidence is weak, include a simple baseline.
+
+### Step 7: Map each researched candidate to an Apple runtime
+For each candidate discovered through research, identify the Apple-native artifact/result that can be
+benchmarked. Non-native training, conversion, or analysis steps are allowed only as preparation. The
+final measured artifact/result must be MLX, Core ML, or native Swift logic.
+
+Before listing a candidate, check whether the proposed final artifact is actually representable in
+the chosen Apple runtime. See references/coreml-model-support.md for runtime constraints.
+
+Apply an eligibility gate before shortlisting:
+
+- Valid shortlist runtimes: `MLX`, `Core ML`, or `native Swift logic`.
+- Invalid as final benchmark runtimes: any unconverted training framework, research framework,
+  notebook-only pipeline, hosted API, or Python-only analysis object without a defined Apple-native
+  artifact/result.
+- If strong research evidence points to a candidate that has no Apple-native path yet, put it in a
+  separate &quot;researched but not benchmarkable yet&quot; note, or include it only after defining a concrete
+  Apple-native deployment path.
+- For discovery, grouping, retrieval, and recommendation workflows, name the deployed result
+  explicitly. If the deployable result is a surrogate for a richer build-time analysis, include a
+  fidelity metric for `ml-bench` so the bench can measure whether the deployable artifact preserves
+  the useful behavior.
+
+Apply a concreteness gate before writing the shortlist:
+
+- Each candidate must be a concrete benchmark target, not a broad family, size range, or placeholder.
+- Include the exact model/package/artifact identifier or a precise native-logic specification that
+  `ml-bench` can implement.
+- Include runtime evidence: a model card, official doc, conversion note, or repository proving the
+  Apple-native runtime or conversion path.
+- If research finds several sizes or variants, pick the one or two justified variants as separate
+  concrete candidates, or explain why the bench should choose the exact variant before measuring.
+- Do not add speculative larger options, future options, or &quot;if needed&quot; models unless they are part of
+  the shortlist with an exact artifact and evidence.
+
+Apply a diversity gate before writing the shortlist:
+
+- Prefer 3-5 candidates that differ in problem-solving strategy, required data, build-time process,
+  final Apple artifact, and failure mode.
+- Cover distinct strategy axes when the problem allows it: at least one simple/interpretable baseline,
+  at least one higher-capacity approach, and other credible families that attack the problem in a
+  genuinely different way. Two variants of the same family (for example two models of the same type)
+  count as one axis, not two.
+- Do not fill all slots with variants of the same approach family unless research shows that no other
+  family is credible for the user&#39;s goal.
+- Include at least one simple or interpretable baseline when research supports one and it can be
+  represented as an Apple-native artifact/result.
+- Every candidate must be measurable by the matching `ml-bench` metric for this task family. If an
+  approach cannot be scored by that metric (for example a generative helper that only names, labels, or
+  explains results), list it separately as an auxiliary layer, not as a competing benchmark candidate.
+- If the final shortlist is intentionally homogeneous, add a short &quot;why not more variety&quot; note with
+  the evidence or constraints that ruled out other families.
+
+### Step 8: Write the shortlist to candidates.md
+3-5 candidates. For each: the problem-solving approach/model found through research, any
+build-time/training/conversion step, the Apple runtime/artifact to be benchmarked (MLX / Core ML /
+native Swift logic), size or parameters, estimated memory, why it is a candidate, diversity role in
+the comparison, runtime evidence, and the external-evidence note with source, metric, date/setup, and
+caveat. If useful research options were excluded because they are not Apple-native benchable, mention
+them in a short separate note, not in the candidate table. List any auxiliary helper (for example a
+generative step that only labels or explains results) in a separate &quot;auxiliary layer&quot; note, not as a
+benchmark candidate.
+
+## Common Pitfalls
+- Starting with ML taxonomy before understanding the user&#39;s real need, data, and desired output.
+- Asking for Mac model/RAM before trying to detect it locally.
+- Asking the supervised/unsupervised question when the prompt already answers it.
+- Recommending a model before supervised vs unsupervised is settled.
+- Listing any unconverted training/research runtime as the Apple runtime for a benchmark candidate.
+- Rejecting a useful researched approach entirely instead of checking whether it can be paired with a
+  concrete Apple-native deployed result.
+- Letting examples in the skill body choose the technique; the candidate choice must come from the
+  user&#39;s problem and fresh research.
+- Returning several variants of the same method family without explaining why other families were not
+  credible.
+- Writing a candidate as a range or family instead of a concrete artifact `ml-bench` can measure.
+- Claiming an Apple runtime without a source that proves the runtime or conversion path.
+- Defaulting to a large generative model when a simpler researched candidate meets the goal.
+- Trusting memory instead of researching current external evidence.
+- Treating a generic leaderboard as proof that a model fits the user&#39;s exact task, data, or hardware.
+</pre>
+</div></div><p local-id="53e25a6c0420">When you run it, the scout first frames the user's goal, data, desired output, and constraints. Then it infers the ML setup from that frame, detects the local Mac hardware before asking, and asks only for missing information one item at a time. After that it researches and writes a <code>candidates.md</code> shortlist, without choosing. The exact run differs by problem type, so the tutorial keeps this general: <strong>for full worked runs with prints, see </strong><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2678128654/Appendix+Worked+Use+Cases+With+Prompts" data-linked-resource-id="2678128654" data-linked-resource-version="2" data-linked-resource-type="page">Appendix</a>, which covers clustering, regression, and classification examples.</p><hr local-id="5ec9f2aa-cc92-484a-bc50-f98c51a91a4e"/><h2 local-id="b7925a806c38" id="Tutorial:AThree-SkillMLWorkflow-Step3:Skill2,ml-bench(MeasureontheMac,thenSuggest)">Step 3: Skill 2, <code>ml-bench</code> (Measure on the Mac, then Suggest)</h2><p local-id="b050c08f35d1">The bench skill measures every candidate <strong>on this Mac</strong> and reports the numbers so you can choose. It does not impose a winner, and it is not LLM-shaped; the metrics it records depend on the case.</p><p local-id="e8e4db6a60e7">Here is the blueprint for <code>ml-bench/SKILL.md</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">---
+name: ml-bench
+description: Benchmarks the candidate approaches/models from candidates.md on THIS Mac, across
+  classical ML (regression, classification, clustering) and LLMs. Use after ml-model-scout, when the
+  user wants to measure the candidates and decide. Measures the right metrics per case (accuracy / F1,
+  R2 / RMSE, silhouette, plus inference latency, CPU usage and memory; tokens/sec for LLMs), converts
+  or prepares ALL candidates for their Apple-native runtime first (Core ML or MLX), benchmarks only
+  those native artifacts, and SUGGESTS the best with trade-offs — but does NOT make the choice. Writes
+  the full results and the suggestion to bench.md; choosing the candidate happens later, in ml-implement.
+---
+
+# ML Bench
+
+## Overview
+You measure every candidate on this Mac and present the numbers. You suggest a winner with reasons and
+trade-offs; you do not impose one, and you do not ask the user to choose here — the candidate decision
+is the first step of ml-implement. Your deliverable is `bench.md`. The step-by-step for each kind of
+problem lives in references/ and scripts/ — read the file that matches the case rather than guessing.
+
+Benchmark scope: convert or prepare every candidate for an Apple-native runtime before measuring.
+Classical regression/classification candidates train in scikit-learn only as a build step, then convert
+to Core ML and are benchmarked as Core ML artifacts. LLMs must run as MLX artifacts, either already
+converted or converted before the bench. Do not report scikit-learn, PyTorch, or Hugging Face baseline
+numbers as the final bench.
+
+## Workflow
+
+### Step 0: Check candidate diversity
+Read `candidates.md` before preparing any artifact. The shortlist should compare different
+problem-solving strategies when the user&#39;s problem allows it, not only several variants of the same
+approach family. If all candidates are effectively the same family, continue only if
+`candidates.md` explains why other families were ruled out. Otherwise, tell the user that the scout
+shortlist is too homogeneous and ask to rerun or revise `ml-model-scout` before benchmarking.
+
+Also check candidate concreteness. Each row must name an exact benchmark target: a model/package
+identifier, conversion path, artifact path, or precise native-logic specification. If a candidate is a
+range, family, placeholder, or runtime claim without evidence, stop and ask to revise
+`candidates.md`; benchmarking cannot be reproducible without concrete Apple-native targets.
+
+### Step 1: Before benchmarking — choose the evaluation data (ask first)
+Ask the user whether they have a real dataset or a small sample for this case. If they provide a path,
+load from there. If they do not have data yet, create a small mock dataset that matches the user&#39;s
+problem shape: target type, expected features, row count, label balance or cluster count, noise,
+missingness and ranges. Save it under bench-data/mock_&lt;case&gt;.csv and state the assumptions before
+running. See references/datasets-per-case.md.
+
+### Step 2: Choose the metrics for this case
+Read references/metrics-per-case.md and measure the right things:
+- Regression -&gt; R2, RMSE, MAE.
+- Classification -&gt; accuracy, F1, ROC-AUC, confusion matrix.
+- Clustering -&gt; silhouette, Calinski-Harabasz, Davies-Bouldin.
+- LLM -&gt; a quality spot-check + tokens/sec.
+For every case also record inference latency, **CPU usage**, and peak memory
+(see references/cpu-and-memory.md).
+
+### Step 3: Convert/prepare Apple-native artifacts, then run the bench
+For each candidate, create the deployable Apple artifact first: scikit-learn regression/classification
+-&gt; Core ML with coremltools; PyTorch/small neural net -&gt; Core ML or MLX as appropriate; LLM -&gt; MLX.
+If a conversion fails on the current stack (a new transformers/torch/coremltools often cannot trace or
+convert a model yet), do not fall back to source-runtime numbers: convert in an isolated env with a
+pin you derive at run time, verify output parity, and record the working pin. See
+references/converting-models-reliably.md.
+For clustering, benchmark only a deployable result (for example a converted classifier trained on
+cluster labels, or native centroid assignment), not the analysis-time clustering algorithm itself. Warm
+up the native artifact once, then measure it. For text-clustering candidates, do not add a new script
+per embedding model: turn each candidate&#39;s output into a numeric vector CSV with small candidate-specific
+glue, then reuse the generic `scripts/bench_clustering.py`. See
+references/clustering-text-embeddings.md.
+
+### Step 4: Test ALL candidates and build the table
+One row per candidate, with the case metrics, the parameters used, the data source (real / mock), the
+Apple runtime measured (Core ML / MLX / native Swift logic), artifact path or model id, conversion or
+quantization settings, and any mock-data assumptions. Keep the units explicit.
+
+### Step 5: Write bench.md (suggest, do not choose)
+Write the full results to `bench.md`: the metrics table, per-candidate notes, the dataset/assumptions,
+and a suggested strongest candidate with a one-line reason plus the explicit trade-offs (fastest, most
+accurate, smallest, most interpretable, best balance). Include enough per-candidate detail (artifact,
+runtime, conversion/quantization settings, parameters, measured numbers) that ml-implement can act on
+the chosen row without re-running the bench.
+
+Do NOT ask the user to choose here, and do NOT write spec.md — choosing the candidate is the first step
+of ml-implement. End explicitly, for example:
+
+&gt; &quot;Benchmark complete. `bench.md` written. Next: run `ml-implement` to choose a candidate (by goal —
+&gt; faster, more accurate, less memory, more interpretable…) and get the implementation guide.&quot;
+
+## Common Pitfalls
+- Benchmarking several variants of the same method family when `candidates.md` did not justify why
+  other families were excluded.
+- Benchmarking vague candidates such as model families, size ranges, or runtime claims without an
+  exact artifact/conversion path.
+- Measuring a single metric (e.g. only tokens/sec) instead of the per-case set.
+- Reporting scikit-learn, PyTorch, or unconverted Hugging Face numbers as the final bench.
+- Skipping conversion because a candidate is easier to test before it is Apple-native.
+- Presenting mock-data results as production validation instead of a quick first-pass comparison.
+- Forgetting CPU usage and memory.
+- Choosing for the user instead of suggesting.
+- Forcing the choice or writing spec.md inside the bench — the candidate decision belongs to ml-implement.
+- Ending without clearly stating that bench.md was written and that ml-implement is the next step.
+</pre>
+</div></div><p local-id="bfbb70c8e9a1"><strong>Obs.:</strong> The bench measures on the Mac, which is the development machine. When a candidate is meant for a smaller device, note that in the table as a separate column rather than disqualifying it outright; the user decides what fits their target.</p><p local-id="54d017f9d325">Run on the example, the bench installs what it needs, asks whether there is real data, and either loads it or creates a quick mock dataset from the user's described problem. It converts or prepares each candidate for Core ML, MLX, or native Swift logic, measures only that Apple-native artifact, prints a table, suggests a winner with its trade-offs, and writes everything to <code>bench.md</code>. It does <strong>not</strong> choose; the decision happens in Skill 3. Again, the concrete numbers depend on the case, so see <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2678128654/Appendix+Worked+Use+Cases+With+Prompts" data-linked-resource-id="2678128654" data-linked-resource-version="2" data-linked-resource-type="page">Appendix</a> for worked runs.</p><hr local-id="5f1669e5-7374-45c0-86f5-1c54d38297bb"/><h2 local-id="9e1dc03a62b8" id="Tutorial:AThree-SkillMLWorkflow-Step4:Skill3,ml-implement(DocumentHowtoImplement)">Step 4: Skill 3, <code>ml-implement</code> (Document How to Implement)</h2><p local-id="8b890e8c26e7">This skill changed the most: it <strong>does not deploy anything on the machine</strong>. It reads <code>bench.md</code>, first <strong>helps you choose</strong> a candidate by goal (faster, more accurate, less memory, more interpretable, or best balance), and then writes an implementation document a developer can follow: what the artifact gives you, how it was produced, and how to wire it in.</p><p local-id="979635353052">Here is the blueprint for <code>ml-implement/SKILL.md</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">---
+name: ml-implement
+description: Helps the user CHOOSE a candidate from bench.md (by goal — faster, more accurate, less
+  memory, more interpretable, or best overall balance), then produces a &quot;how to implement&quot; DOCUMENT for
+  the chosen model — it does NOT deploy or run anything on the machine. Use after ml-bench. Explains the
+  chosen artifact&#39;s benefits, the Apple-native artifact produced by ml-bench (Core ML, MLX, or native
+  Swift logic), and the integration steps, and writes it all to implement.md. References explain convert
+  vs quantize and the per-framework conversion so the document can explain provenance without rerunning it.
+---
+
+# ML Implement (a document, not a deployment)
+
+## Overview
+First you help the user choose a candidate from `bench.md`; then you produce a clear, hand-off-ready
+document. You do NOT run a deployment on the machine: the document explains why the chosen Apple-native
+artifact fits, how it was produced and measured by ml-bench, and how to integrate it. Pseudocode and
+exact commands are fine; actually building or running the app is out of scope.
+
+## Workflow
+
+### Step 0: Help the user choose a candidate from bench.md
+Read `bench.md` first. Do not assume a winner or pick silently. Ask the user how they want to decide —
+either name a candidate directly, or tell you the priority that matters most for their product:
+
+- fastest inference / lowest latency,
+- highest quality or accuracy,
+- smallest size / least memory,
+- most interpretable or zero-dependency,
+- best overall balance.
+
+Map their stated priority to the bench.md numbers, recommend the candidate that best fits with a short
+reason and the trade-off they are accepting, and surface any caveat bench.md flagged for that candidate
+(e.g. an outlier rate to tune, a conversion pin required). Confirm the choice before continuing. Only
+after the user has chosen do you move on.
+
+### Step 1: Restate the chosen candidate (from bench.md)
+Chosen artifact, Apple runtime, conversion/quantization settings, parameters, measured numbers, and
+acceptance criteria — in a few lines, taken from the chosen candidate&#39;s row and notes in `bench.md`.
+
+### Step 2: Benefits of the chosen model
+Why it fits, grounded in the Apple-native bench numbers and the spec (accuracy/latency/size/CPU). Keep
+it honest.
+
+### Step 3: Artifact provenance
+Explain the conversion/preparation path already used by ml-bench:
+- Classical (scikit-learn) -&gt; Core ML with coremltools (ct.converters.sklearn.convert).
+  See references/sklearn-to-coreml.md.
+- PyTorch -&gt; Core ML (ct.convert) or -&gt; MLX. See references/pytorch-to-coreml-or-mlx.md.
+- Convert vs quantize — when each applies. See references/convert-vs-quantize.md.
+- Clustering caveat: clustering runs at analysis time; what deploys is the result (cluster labels, a
+  classifier trained on them, or the centroids). See references/coreml-model-support.md.
+
+### Step 4: Integration steps
+How to load and call the converted model on Apple (a Core ML model in Swift, or an MLX model).
+Pseudocode only — no built app, no on-machine run.
+
+### Step 5: Write implement.md
+Benefits + artifact provenance + integration steps + risks/notes. A complete document, ready to hand
+off. Do not deploy.
+
+## Common Pitfalls
+- Picking a candidate for the user without asking their goal, or skipping the choice step entirely.
+- Actually deploying or running instead of documenting.
+- Skipping the convert-vs-quantize distinction.
+- Treating bench.md as if it contained source-runtime numbers; ml-bench should have measured Apple-native artifacts.
+- Leaving the conversion path vague (no commands, no file formats).
+
+## Note on references shared with other skills
+The clustering caveat (references/coreml-model-support.md) lives in the ml-model-scout skill; read it
+there if it is not duplicated here.
+</pre>
+</div></div><p local-id="bf6a1c14f228">Run on the example, the implement skill first helps you choose a candidate from <code>bench.md</code> by goal, restates the chosen candidate, lists its benefits, explains the conversion/provenance already used in the native bench, and writes <code>implement.md</code>: a document, not a running app.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="image-20260622-045954.png" width="760" src="attachments/att2677637234_image-20260622-045954.png"></span><hr local-id="01be6cb6-29cf-4352-91f2-1f724cec742e"/><h2 local-id="a217e36d5607" id="Tutorial:AThree-SkillMLWorkflow-Step5:WhyThreeSkills,andtheReferences/AppendixPattern">Step 5: Why Three Skills, and the References/Appendix Pattern</h2><p local-id="b2aa738a7ce6">Splitting the work into three skills keeps each one focused and <strong>reviewable</strong>: you read the shortlist before anything is measured, the numbers before anything is chosen, and the plan before anything is built. You run them in sequence by hand (one, review, the next), so you stay in control at each handoff. You can invoke each by name with its slash command (<code>/ml-model-scout</code>, <code>/ml-bench</code>, <code>/ml-implement</code>), and add <code>disable-model-invocation: true</code> to a skill's frontmatter if you want it to load only when you call it explicitly.</p><p local-id="2005d92478ed">The part worth keeping is the <strong>references/appendix pattern</strong>, which is what makes a general skill stay both small and precise:</p><ul local-id="3198b5ad-2281-4289-bae4-a5d82928756b"><li local-id="9fb8e067-eef4-49f8-889f-83732424a34e"><p local-id="d68698f2353c"><code>references/*.md</code><strong> inside each skill</strong>: short documents that explain one concept or one step (supervised vs unsupervised, convert vs quantize, what Core ML can deploy, the metrics per case). The skill body stays general and says &quot;for this step, see references/X.md&quot;. The agent opens the file mid-task to ground its decision, and a human can read the same file to understand. This is the &quot;skill that knows where to look things up.&quot;</p></li><li local-id="83d21466-2662-44e2-80a7-5657e1add32b"><p local-id="0918e38ad585"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2678128654/Appendix+Worked+Use+Cases+With+Prompts" data-linked-resource-id="2678128654" data-linked-resource-version="2" data-linked-resource-type="page">Appendix</a>: a shared appendix with a fully worked example for each kind of problem (clustering, regression, classification), each with its prints. The skills point here (&quot;for this case, see <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2678128654/Appendix+Worked+Use+Cases+With+Prompts" data-linked-resource-id="2678128654" data-linked-resource-version="2" data-linked-resource-type="page">Appendix</a>&quot;) so the main flow never has to inline a specific case.</p></li></ul><p local-id="404001bf1970">That division is the whole idea: describe the <em>general</em> method in the skills, and keep the <em>specific</em> cases and the deeper explanations in files that both you and the agent can open when a particular situation comes up.</p><h2 local-id="67cd2a1c55e7" id="Tutorial:AThree-SkillMLWorkflow-TheCompanionFiles">The Companion Files</h2><p local-id="e0f9f33f25e8">This tutorial ships with two kinds of companion files, modeled on a well-structured reference skill:</p><ul local-id="859820f2-339f-40c4-a85c-7e6841e54ed1"><li local-id="11c11cc5-5a44-4251-8fdc-ca273cd9e6f1"><p local-id="4966ed8918be">The <strong>reference files</strong> (<code>references/…</code> in each skill) are concept and how-to documents: <code>supervised-vs-unsupervised.md</code>, <code>technique-families.md</code>, <code>coreml-model-support.md</code>, <code>metrics-per-case.md</code>, <code>cpu-and-memory.md</code>, <code>datasets-per-case.md</code>, <code>clustering-text-embeddings.md</code>, <code>converting-models-reliably.md</code>, <code>convert-vs-quantize.md</code>, <code>sklearn-to-coreml.md</code>, <code>pytorch-to-coreml-or-mlx.md</code>.</p></li><li local-id="d36af66a-f113-4828-83b7-45afe09b0d60"><p local-id="8dd4315cb8a5">The <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2678128654/Appendix+Worked+Use+Cases+With+Prompts" data-linked-resource-id="2678128654" data-linked-resource-version="2" data-linked-resource-type="page">Appendix</a> holds three worked cases end to end, with prints: <strong>clustering</strong>, <strong>regression</strong>, and <strong>classification</strong> examples.</p></li></ul><h2 local-id="6a55295b34a9" id="Tutorial:AThree-SkillMLWorkflow-References">References</h2><ul local-id="6ae39ef4-1ddd-4d05-90c2-08682ffd4d00"><li local-id="bb68ce25-4e1c-486a-a1ec-eb9e0c019dda"><p local-id="1e49ced150d5"><a class="external-link" href="https://code.claude.com/docs/en/skills" rel="nofollow">Extend Claude with skills — Claude Code Docs</a></p></li><li local-id="641f1bbd-ae1d-41b2-b14d-09e3eb0965cd"><p local-id="50ac79a9c67c"><a class="external-link" href="https://scikit-learn.org/stable/user_guide.html" rel="nofollow">scikit-learn User Guide</a></p></li><li local-id="04ee261c-965b-4537-b8f1-d9dbc3213fdb"><p local-id="8dce8d6c1f22"><a class="external-link" href="https://apple.github.io/coremltools/docs-guides/" rel="nofollow">Core ML Tools (coremltools) — converting models for Apple</a></p></li><li local-id="842fd912-e2b0-4e1f-96d2-0fe774d7f32d"><p local-id="9570d710d5d4"><a class="external-link" href="https://apple.github.io/coremltools/docs-guides/source/sci-kit-learn-conversion.html" rel="nofollow">Converting scikit-learn models to Core ML</a></p></li><li local-id="3aabfd5b-46e9-497f-8035-dc6291e8560f"><p local-id="0e5ac1516528"><a class="external-link" href="https://huggingface.co/docs/hub/en/mlx" rel="nofollow">Using MLX at Hugging Face</a></p></li></ul><h2>Attachments</h2><ul><li><a href="attachments/att2677637234_image-20260622-045954.png">image-20260622-045954.png</a></li><li><a href="attachments/att2678882318_skills.zip">skills.zip</a></li></ul>

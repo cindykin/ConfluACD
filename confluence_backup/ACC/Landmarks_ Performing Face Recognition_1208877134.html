@@ -1,0 +1,127 @@
+<meta charset="utf-8"><h1>Landmarks: Performing Face Recognition</h1>
+<p local-id="65f2c557-f8b9-329a-af90-6395a009cbef">Alongside the core features of Vision Framework, we’ve got something called Landmarks, which lets us detect faces in images using machine learning models trained to recognize facial patterns. When processing an image, it looks for typical face features like eyes, nose, and mouth, and returns the coordinates that mark where the face is located.</p><p local-id="84738286-175a-3405-a464-531d440fec32">There are two main types of face detection requests:</p><ul local-id="9350fcc5-2371-32e8-bed3-feaf3ea16eff"><li local-id="1c4a67f3-6905-3d3e-a219-91570b8e2127"><p local-id="af0f0814-6158-39a2-89b4-cc2dfc412168"><strong>VNDetectFaceRectanglesRequest</strong>: This one only finds the bounding boxes around the faces. It doesn’t give you any details about the face’s inner structure.</p></li><li local-id="1f36d508-fc71-35a9-ac7f-8449182881f4"><p local-id="c148b9e0-5d2e-36f2-a166-428c13078a52"><strong>VNDetectFaceLandmarksRequest</strong>: This one not only detects faces but also identifies facial landmarks like eyes, eyebrows, nose, mouth, and face contours. It lets you get a more detailed look at the expression and structure of the face.</p></li></ul><p local-id="53d839ce-0ccf-300b-9a8d-98792afa7912">And that’s what we’re gonna talk about here: how to use <code>VNDetectFaceLandmarksRequest</code> to detect the main points on a face, like the eyes, eyebrows, nose, mouth, and contours.</p><h2 local-id="0330af8f-a0b6-3595-a50b-17c14ee9d987" id="Landmarks:PerformingFaceRecognition-UnderstandingVNDetectFaceLandmarksRequest">Understanding VNDetectFaceLandmarksRequest</h2><p local-id="77e59d62-50ab-3916-8bbf-959a0aab5f92"><strong>VNDetectFaceLandmarksRequest</strong> is a class in the Vision Framework that fits into the face detection pipeline by giving a detailed analysis of the landmarks on a face.</p><h3 local-id="8825b21b-ae03-3cc2-b647-fd9a3d604f15" id="Landmarks:PerformingFaceRecognition-WhatexactlyisVNDetectFaceLandmarksRequestandhowdoesitfitintofacedetection?">What exactly is <code>VNDetectFaceLandmarksRequest</code> and how does it fit into face detection?</h3><ul local-id="694cb8d7-50ae-3cbd-b5e3-b4a57ce119b7"><li local-id="cb50942d-a67a-3a1e-84fa-d3aa16f4ebcb"><p local-id="35fe24a2-c2da-3061-a87d-90e4a1b40d74"><strong>Definition:</strong></p><p local-id="046808a4-dcac-3aff-a375-28ca5e1e8392"><code>VNDetectFaceLandmarksRequest</code> is a request that, once faces are found in an image (either by another request or as part of this one), processes each face to identify its landmarks like the eyes, eyebrows, nose, mouth, and face contours.</p></li><li local-id="cc9f28e7-6099-389a-a5f3-fbdb76ef735c"><p local-id="f0a0db59-9d7c-3edd-aff6-453083e75143"><strong>Pipeline Integration:</strong> Usually, the face detection flow starts by identifying the rough area of the face using <code>VNDetectFaceRectanglesRequest</code>. Then, you use <code>VNDetectFaceLandmarksRequest</code> to zoom in on the details and get precise info about the structure of the face. That allows for more advanced stuff, like analyzing expressions or mapping the face for augmented reality.</p></li></ul><h3 local-id="6501eed8-90e8-317c-aea7-0aff524f4383" id="Landmarks:PerformingFaceRecognition-Whatkindsoffaciallandmarkscanthisclassdetect?">What kinds of facial landmarks can this class detect?</h3><p local-id="edf2f6df-1925-3ec7-bcd8-6a7800447f17"><code>VNDetectFaceLandmarksRequest</code> can spot a bunch of different facial reference points, including:</p><ul local-id="9b6914a9-078e-3f53-803d-eb9b8595a1aa"><li local-id="cc52203e-b9bb-35fa-b10c-bd78c215cf38"><p local-id="e8eca2a1-0849-3473-849d-9ef8f580c506"><strong>Face contour</strong>: Shows the outer edges of the face.</p></li><li local-id="a8874e4a-7e2d-3eec-be50-7413318378ff"><p local-id="36a02cd8-689f-3d08-b6ea-90112e82e42b"><strong>Eyes</strong>: Detects the position and shape of the eyes (both left and right).</p></li><li local-id="ac8d99f5-a5a6-3251-87d8-99cb61afc316"><p local-id="4675560b-4848-3907-a405-f2c8bff1099d"><strong>Eyebrows</strong>: Identifies the shape and position of the eyebrows and can sometimes even tell apart the upper and lower parts.</p></li><li local-id="9733cdd8-2173-3684-b922-f4a9852b99c9"><p local-id="c9a02fbd-2f66-307b-9f94-5cca045ef13e"><strong>Nose</strong>: Maps out the bridge of the nose and its side contours.</p></li><li local-id="7c80eba5-ecaf-32f1-8001-153eb22b7924"><p local-id="fdcf9b5e-5515-393c-8161-41ba62415fad"><strong>Mouth</strong>: Detects the lip line and can include both upper and lower lip contours.</p></li><li local-id="cc576399-5c75-323d-a4a4-5339951a91f8"><p local-id="ac1eeb3d-2ef9-3a77-aa03-ab50eaf1b09b"><strong>Other details</strong>: Depending on how it’s implemented and how good the image is, it might also pick up on smaller features like the corners of the eyes or specific areas of the face contour.</p></li></ul><h3 local-id="2193c68f-d501-3094-8d69-71386c50663f" id="Landmarks:PerformingFaceRecognition-WhatarethemainpropertiesandmethodsofVNDetectFaceLandmarksRequest?">What are the main properties and methods of <code>VNDetectFaceLandmarksRequest</code>?</h3><p local-id="d5e79fb5-f094-3630-b3c5-99e63bf98a4d">Here are some of the most important ones:</p><ul local-id="36423256-3e9a-33a4-8e8f-458144180bdc"><li local-id="28f8531c-e3b6-3a14-a6ef-fff040c68a8a"><p local-id="4e647720-59bb-3e8f-83ff-a58a4ac5771c"><strong>regionOfInterest:</strong> Lets you define a specific part of the image to analyze, so you can focus only on areas that matter.</p></li><li local-id="6f28a069-a933-359e-a8fa-38086237287a"><p local-id="5d1f2998-c828-33bd-b32a-e91553f44626"><strong>inputFaceObservations:</strong> Lets you pass in faces that were already detected (like from <code>VNDetectFaceRectanglesRequest</code>) to make processing faster by focusing on pre-identified areas.</p></li><li local-id="faa1e4e1-5372-3732-b005-fe33be1ad9ba"><p local-id="073d72e8-7d50-3b2e-bca7-c7888ea8531b"><strong>completionHandler:</strong> This is a block of code that runs when the request finishes and gives you the results (the detected landmarks) so you can use them in your app.</p></li><li local-id="a538b26b-e1f4-3bfe-8ec4-37c0c3e10783"><p local-id="9f3bf8f9-eecb-3f46-b508-06964ad82f09"><strong>Inherited Properties:</strong> Like with other Vision Framework requests, you’ve got options to tweak the accuracy, performance, and other important stuff when processing the image.</p></li></ul><hr local-id="15a31092-87ea-3160-a46c-71b19a3a5099"/><h3 local-id="038bf935-376f-39e2-9031-f20f81e9013d" id="Landmarks:PerformingFaceRecognition-Howarewegonnauseit?">How are we gonna use it?</h3><p local-id="78e64e6f-f50f-3d1b-b9cf-635019ba9056">We're gonna use the Vision, AppKit and Foundation libraries to build an app that detects the main points of a face in an image, and in the end we'll return the image with those points marked.</p><p local-id="abce0b01-f254-375a-a191-91ff9f6b70e3">In the flow below, you can see how our app’s structure is gonna look:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="image.png" width="700" src="attachments/att1208877146_image.png"></span><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="90fa193b-8056-3d0b-b322-21b111497b10">Just like we mentioned in the Vision Framework Introduction, we’ve got a base structure we follow when using the framework.</p>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="4b087742-042e-3766-9a04-04c1668f1dc9">We actually used a similar setup in the Rectangle Recognition example. The examples are pretty close and so’s the implementation.</p>
+</div></div><h1 local-id="88fe80f6-3836-3f30-888c-9e5b382fd5bf" id="Landmarks:PerformingFaceRecognition-Development">Development</h1><p local-id="919c3adf-7734-37d9-b244-da0439e973e5">We're gonna build a command-line app (Command Line Tool) on macOS that does the following steps:</p><ol start="1" local-id="88daa1e0-ba5b-3cb3-9839-783e8f1f3999"><li local-id="3bbe1301-2357-32fe-a28d-b0e66895993f"><p local-id="79b2789f-02ba-3154-ab7d-19cb656ae044"><strong>Load the image</strong>: Reads an image from a file</p></li><li local-id="334c4d87-ddc0-38e9-a498-d6a530158f2b"><p local-id="1d54d2cf-a202-36e2-b47f-613a183ce819"><strong>Process the image</strong>: Detects face landmarks using the Vision Framework</p></li><li local-id="da4a511d-13fe-3c7d-a780-d3e029a5a784"><p local-id="1e9830d8-c2a2-3c56-80d8-45250db3b920"><strong>Draw and export</strong>: Draws the detected points over the image and saves the result as a new file</p></li></ol><p local-id="30ca1dad-eed5-31e5-b76e-5a2570a16550">Let’s break down each step of the code.</p><h3 local-id="47ded2a8-2eff-3bdd-a8f1-ce322b97bfe9" id="Landmarks:PerformingFaceRecognition-Firststep:Loadingtheimage">First step: Loading the image</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func loadImage(at path: String) -&gt; NSImage? {
+    let fileURL = URL(fileURLWithPath: path)
+    guard let image = NSImage(contentsOf: fileURL) else {
+        print(&quot;Error: Couldn&#39;t load the image.&quot;)
+        return nil
+    }
+    return image
+}</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="762590fb-e03b-3243-a007-4989550be3f6">We’re converting <code>NSImage</code> to <code>CGImage</code> so we can use <code>VNImageRequestHandler</code>, which requires that format.</p>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func nsImageToCGImage(_ image: NSImage) -&gt; CGImage? {
+    guard let imageData = image.tiffRepresentation,
+          let bitmap = NSBitmapImageRep(data: imageData) else { return nil }
+    return bitmap.cgImage
+}</pre>
+</div></div><h3 local-id="01b28d8b-bb5a-374b-b60a-6b4a3c391fd0" id="Landmarks:PerformingFaceRecognition-DetectingLandmarks">Detecting Landmarks</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func detectFaceLandmarks(in image: CGImage, completion: @escaping ([VNFaceObservation]?) -&gt; Void) {
+    let request = VNDetectFaceLandmarksRequest { request, error in
+        if let error = error {
+            print(&quot;Landmark detection error: \\(error.localizedDescription)&quot;)
+            completion(nil)
+            return
+        }
+        let results = request.results as? [VNFaceObservation]
+        completion(results)
+    }
+    
+    let handler = VNImageRequestHandler(cgImage: image, options: [:])
+    try? handler.perform([request])
+}</pre>
+</div></div><p local-id="1045229a-cdd5-33e1-b45f-0d25ef82572a">Here we’re connecting the <code>VNDetectFaceLandmarksRequest</code> to our <code>VNImageRequestHandler</code>.</p><h3 local-id="5020b274-b2da-3604-bbfc-30252a32464a" id="Landmarks:PerformingFaceRecognition-What’sVNFaceObservation?">What’s <code>VNFaceObservation</code> ?</h3><p local-id="64df0215-c06c-3de0-9c4e-24d95a2b37e6">The result of this function gives us an object of type <code>VNFaceObservation</code>, which is a class that represents the detected facial landmarks. In other words, when the system spots a face in an image, it wraps that info in a <code>VNFaceObservation</code>object. This object can also hold detailed data about facial landmarks when used with <code>VNDetectFaceLandmarksRequest</code>.</p><h3 local-id="90b8c332-0ac1-382f-8b25-31f2574dbfb7" id="Landmarks:PerformingFaceRecognition-MainPropertiesofVNFaceObservation">Main Properties of <code>VNFaceObservation</code></h3><ul local-id="e98b9fd5-f38d-3e08-b01a-88ae8bc83b8b"><li local-id="fcec78bb-fa86-3ed3-be6c-e45f426f8bd1"><p local-id="8d1f5886-ca21-3918-a171-68680453046b"><strong>boundingBox:</strong></p><p local-id="b0bfc1c1-c0f5-363e-bac2-6dde09a52f37">A <code>CGRect</code> structure that shows the face’s position and size in normalized coordinates (values between 0 and 1), relative to the image’s size. This is essential to know where the face is.</p></li><li local-id="c1201794-83be-3e12-b15f-6fc6e911cf6b"><p local-id="767cde9f-5ed9-3444-a029-30a8ff7618cd"><strong>landmarks:</strong> A <code>VNFaceLandmarks2D</code> object that contains the facial landmarks found, like the eyes, eyebrows, nose, mouth, face contour and more. This is what gives us the detailed facial structure.</p></li><li local-id="3537e1bc-dd63-32fb-9b4d-a8975b3fff63"><p local-id="6b1e0e59-1b43-3dfa-bd98-dce1e8737625"><strong>roll:</strong></p><p local-id="68fecdee-65b2-3874-8514-6b9da03fe214">This value shows the tilt (rotation on the z-axis) of the face, usually in radians. It helps understand the face’s orientation in the image.</p></li><li local-id="fa276776-7008-3db6-b009-9fb727cfbde5"><p local-id="f6c5e7e6-b7f1-3b30-90ad-4e457b11a0f6"><strong>yaw:</strong></p><p local-id="6bc57eca-e634-369a-aad4-b5ae4ccc0575">This value shows the face’s side rotation (y-axis), also in radians. It tells us if the face is turned a bit to one side.</p></li></ul><p local-id="8c98bcc9-2e71-343d-a324-0090cffdf7f0"><strong>Behavior:</strong></p><p local-id="89dfd76c-0b80-3e64-9729-39f42eb169ee">Even though <code>VNFaceObservation</code> is mainly used to store detection results, it inherits methods and properties from the base class <code>VNObservation</code>. The class doesn’t really offer methods to manipulate the data directly, it's more like a data container you use to draw landmarks on the image or run further analysis. In short, <code>VNFaceObservation</code> gives you a structured way to access both the location and the landmark details of faces, making it easier to build advanced facial recognition or analysis features.</p><h3 local-id="2024eab7-db6c-3933-8a12-68d9d693956e" id="Landmarks:PerformingFaceRecognition-Drawingthepoints:">Drawing the points:</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func drawFaceLandmarks(on image: CGImage, faceObservations: [VNFaceObservation], outputPath: String) {
+    let size = CGSize(width: image.width, height: image.height)
+    
+    guard let colorSpace = image.colorSpace else {
+        print(&quot;Error: Color space not found.&quot;)
+        return
+    }
+    
+    guard let context = CGContext(
+        data: nil,
+        width: image.width,
+        height: image.height,
+        bitsPerComponent: image.bitsPerComponent,
+        bytesPerRow: 0,
+        space: colorSpace,
+        bitmapInfo: image.bitmapInfo.rawValue
+    ) else {
+        print(&quot;Error creating CGContext.&quot;)
+        return
+    }
+
+    context.draw(image, in: CGRect(origin: .zero, size: size))
+    context.setFillColor(NSColor.green.cgColor)
+    
+    // Helper function to draw the points of a landmark
+    func drawPoints(for landmark: VNFaceLandmarkRegion2D?, in face: VNFaceObservation) {
+        guard let landmark = landmark else { return }
+        for i in 0..&lt;landmark.pointCount {
+            let normalizedPoint = landmark.normalizedPoints[i]
+            // Converts the normalized point (relative to the face&#39;s boundingBox) to absolute image coordinates.
+            let faceBoundingBox = face.boundingBox
+            let absoluteX = faceBoundingBox.origin.x * CGFloat(image.width) + normalizedPoint.x * faceBoundingBox.size.width * CGFloat(image.width)
+            let absoluteY = faceBoundingBox.origin.y * CGFloat(image.height) + normalizedPoint.y * faceBoundingBox.size.height * CGFloat(image.height)
+            
+            // Draws a small circle at the detected point
+            let circleRect = CGRect(x: absoluteX - 2, y: absoluteY - 2, width: 4, height: 4)
+            context.fillEllipse(in: circleRect)
+        }
+    }
+    
+    // Loops through each detected face and draws its landmarks
+    for face in faceObservations {
+        guard let landmarks = face.landmarks else { continue }
+        
+        drawPoints(for: landmarks.leftEye, in: face)
+        drawPoints(for: landmarks.rightEye, in: face)
+        drawPoints(for: landmarks.leftEyebrow, in: face)
+        drawPoints(for: landmarks.rightEyebrow, in: face)
+        drawPoints(for: landmarks.nose, in: face)
+        drawPoints(for: landmarks.noseCrest, in: face)
+        drawPoints(for: landmarks.medianLine, in: face)
+        drawPoints(for: landmarks.outerLips, in: face)
+        drawPoints(for: landmarks.innerLips, in: face)
+        drawPoints(for: landmarks.faceContour, in: face)
+    }
+    
+    if let newCGImage = context.makeImage() {
+        let outputNSImage = NSImage(cgImage: newCGImage, size: size)
+        if let tiffData = outputNSImage.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: tiffData),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            do {
+                try pngData.write(to: URL(fileURLWithPath: outputPath))
+                print(&quot;Image saved successfully at \\(outputPath)&quot;)
+            } catch {
+                print(&quot;Error saving image: \\(error.localizedDescription)&quot;)
+            }
+        }
+    } else {
+        print(&quot;Error creating image with landmarks.&quot;)
+    }
+}</pre>
+</div></div><p local-id="cd9c44ce-2ca7-3e50-8ddf-5abf755f4d46">The <code>drawFaceLandmarks</code> function is a utility that reproduces the result we got and draws the points on the image. Here's what we use:</p><ol start="1" local-id="833b4212-995e-35f8-94f1-655bcaa256b5"><li local-id="a924d99f-f385-3af3-addb-c4eda164cddd"><p local-id="03e03353-327d-3fd0-985a-94f6f8da4eae"><code>CGContext</code>:</p><ul local-id="a4a4691b-c356-353e-90ed-21109eacbcbd"><li local-id="884c670f-b424-3e57-8c3b-5f5940d14639"><p local-id="8e0f1ab7-0d67-3eb5-89b1-75375ce4159e">This is the graphics context where all the drawing happens. You can think of it like a blank canvas where you draw shapes, images, and text.</p></li><li local-id="a5a81a08-6766-3eb7-925d-f614c7b13890"><p local-id="2d4a0a29-916e-3739-97dd-d0304d574e9f">In the function, we create a <code>CGContext</code> with the same properties as the original image. If that fails, we show an error.</p></li></ul></li><li local-id="83924b1e-8fa0-38d8-a975-7b6ff505c0b2"><p local-id="b10bd99c-474e-38ca-adf5-c7a6a887ddbc"><code>VNImageRectForNormalizedRect</code>:</p><ul local-id="5a851ddf-ec3b-38da-baf8-129e479c37de"><li local-id="90f6909e-8b7c-3308-94fd-29b23313c75e"><p local-id="026dadf6-406e-3d9f-80d2-e87a3be8a3bd">This function converts normalized rectangles (values between 0 and 1) into actual pixel coordinates.</p></li><li local-id="5ec822e3-a206-3a90-89bf-2bd3d8010dc1"><p local-id="b7534815-11c6-3e4c-8d9c-57c922f408dc">Since Vision Framework gives us normalized values, we need this conversion to draw things properly on the image.</p></li></ul></li></ol><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="443a4897-650d-3aca-9a05-b556ef1969b3">We also used a structure very similar to the one in the rectangle detection code.</p>
+</div></div><p local-id="3a44ea8c-b374-304d-814a-6255f6e874c5">And to use all the functions we built in the project, here’s how it goes:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Main flow: Load image, detect landmarks and draw points
+if let nsImage = loadImage(at: inputImagePath), let cgImage = nsImageToCGImage(nsImage) {
+    detectFaceLandmarks(in: cgImage) { faceObservations in
+        guard let faceObservations = faceObservations, !faceObservations.isEmpty else {
+            print(&quot;No face detected.&quot;)
+            return
+        }
+        drawFaceLandmarks(on: cgImage, faceObservations: faceObservations, outputPath: outputImagePath)
+    }
+} else {
+    print(&quot;Error loading image.&quot;)
+}
+</pre>
+</div></div><p local-id="c65551b5-d2ae-3296-b6ff-84fc11ebfbb6">And just like that, we generate a new image from the updated context. Then we convert that image to <code>NSImage</code> and finally into PNG data.</p><h3 local-id="e5460da2-988f-3a9f-b6b6-6106ba3e38ec" id="Landmarks:PerformingFaceRecognition-Results">Results</h3><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Untitled - Frame 2 (3).jpg" width="650" src="attachments/att1208877149_Untitled%20-%20Frame%202%20_3_.jpg"></span><p local-id="f0767688-475d-38a1-81e6-73471639ad63">You can see the contour points of the face, mouth, nose, eyes and eyebrows were all marked by the points our algorithm found.</p><h1 local-id="54b844ea-3a75-3d3b-b958-1eb92dc0737c" id="Landmarks:PerformingFaceRecognition-Conclusion">Conclusion</h1><p local-id="416e2412-414f-305c-9c7b-3f058962b016">In this article, we explored how to use the Vision Framework to detect key points on a face. We went through:</p><ul local-id="7f490f55-0406-3f62-bbb3-79d12defad17"><li local-id="961efadf-ab9e-38f3-abe8-7542564e104f"><p local-id="6d6f4795-9281-3844-aa80-803dc8938c53"><strong>How to set up and use</strong> <code>VNDetectFaceLandmarksRequest</code>, and what its parameters mean.</p></li><li local-id="a5c39994-5f67-34aa-9a48-f2e9703456d8"><p local-id="2a3d0015-cc9a-320d-ae85-28ab0c6c6534"><strong>How to draw the detected rectangles</strong> on the image using <code>CGContext</code> and convert coordinates with <code>VNImageRectForNormalizedRect</code></p></li></ul><p local-id="93da15dd-8d33-3f85-ab42-a3d6175b3c6d">Notice how the flow Request → Handler → Response is super similar to the previous examples. It shows how modular the Vision Framework is and how easy it’s to use once you've got the pattern down.</p><p local-id="2c3f2af1-379c-3b90-8d30-694b6021cb44">You can go ahead and download this code, test it out, try it on different scenarios and even tweak it to display landmarks from a live camera feed.</p><h2>Attachments</h2><ul><li><a href="attachments/att1208877146_image.png">image.png</a></li><li><a href="attachments/att1208877149_Untitled%20-%20Frame%202%20_3_.jpg">Untitled - Frame 2 (3).jpg</a></li></ul>

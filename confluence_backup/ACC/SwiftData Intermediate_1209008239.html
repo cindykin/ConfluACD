@@ -1,0 +1,393 @@
+<meta charset="utf-8"><h1>SwiftData Intermediate</h1>
+<p local-id="18e61347-6bf2-35fe-92a5-c255330a6e18">In this chapter, we’ll explore SwiftData techniques that will elevate your data management skills to a professional level. Unlike introductory materials that cover basic CRUD operations and simple model definitions, this chapter is designed to stand on its own. We’ll delve into separating SwiftData Layer from SwiftUI, creating some structures and understanding storage patterns such as Active Record and Repository.</p><p local-id="cf2db60f-105c-30c3-a8e1-a94574b566ea">After that, we’ll analyze how SwiftData and CoreData can work together. In addition, we’ll discuss migration strategies for moving from a legacy CoreData implementation to a modern, code-centric SwiftData approach.</p><h2 local-id="c505dc6b-8d4d-3085-b699-ef64561a31ec" id="SwiftDataIntermediate-StorageStructures">Storage Structures</h2><p local-id="f321adac-5004-35fa-9c8a-62d276a2ea24">We’ll look into various strategies to manage and organize your data, each tailored to meet specific objectives. By leveraging these distinct structures, you can design your application with clear separation of concerns, enabling both robust data handling and simplified interactions. The key approaches we’ll focus on are:</p><ul local-id="6ffcdeb6-1544-34cc-bda0-ac7c20511f91"><li local-id="2b2f7fa6-5453-3aee-819f-70403b613357"><p local-id="6bf17c35-4845-382b-8bda-8acaab82c809"><strong>Repository</strong></p><ul local-id="e9c1c59a-f2ae-3b6f-ab07-8372400ad5af"><li local-id="244ac8aa-a29b-3119-8aec-f015cd185bd4"><p local-id="40b82393-daf2-3a1b-8c18-0edb6d68ef47"><strong>Robust Data Layer:</strong> This approach encapsulates data access logic in a dedicated layer, ensuring that your data is managed reliably and securely.</p></li><li local-id="2c67c55b-b8cb-3d0e-a129-b88c7ef56e9d"><p local-id="a39439bd-a6a2-39a3-818e-8e55e2413b06"><strong>High Testability &amp; Modularity:</strong> By isolating data operations, repositories promote modular design, making unit testing more straightforward and maintainable.</p></li></ul></li><li local-id="50cda024-8123-3eff-8b7f-e8b336dd74dc"><p local-id="b479e77f-649a-387b-95bb-7f9ae3cf8324"><strong>SwiftData Active Record</strong></p><ul local-id="dbfa2ca7-c838-3451-9a88-d17076030bdd"><li local-id="516ddf11-6037-3f51-9edb-abd90b962afb"><p local-id="b75f1b5c-c403-3558-99d7-f0b9170d5a64"><strong>Ease of Use:</strong> With a more direct and intuitive API, the Active Record pattern reduces boilerplate code and streamlines data manipulation.</p></li><li local-id="015cedde-76e8-3b30-8aa1-f6405c8a436b"><p local-id="0f332985-4432-3414-87aa-d55629b77b26"><strong>Generic Approach:</strong> This method encourages a flexible, generic design that simplifies CRUD operations, making it a solid choice for rapid development.</p></li></ul></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="66cdc078-4ec5-34b6-8504-9656d2aa5ea6">You can achieve a great result by merging them to make use of both methods for analysis. That’s the approach we’ll take in this chapter.</p>
+</div></div><h1 local-id="843ca53f-0357-3320-9d98-7f9f6cc613f2" id="SwiftDataIntermediate-RepositoryPattern">Repository Pattern</h1><p local-id="ee73cf01-02a7-3f20-873e-5e87cf510e9f">Modern iOS applications often need to handle data persistence in a robust, modular, and testable manner. In this section, we’ll explore an advanced repository pattern designed with SwiftData in mind. Our repository will manage persistent models, encapsulate the complexity of the storage layer, and provide a clear API for common operations like create, read, update, and delete (CRUD).</p><p local-id="ee530ad3-7ae9-33e0-860b-d5e9ec60f4a3">We’ll start by laying out the basic structure of our repository and persistence stack, then gradually enhance the code while explaining each component in detail. This process not only builds up a fully functional data layer but also sheds light on the underlying design decisions.</p><hr local-id="0fd84149-e43b-374d-a8a2-14aa730d0d13"/><h3 local-id="28a2b261-d7ff-3a84-8585-381aa89eea37" id="SwiftDataIntermediate-RepositoryPatternAdvantages">Repository Pattern Advantages</h3><p local-id="dd44b0a0-a041-3def-ab78-7f42b78e483a">Before diving into the code, it’s important to understand the motivations behind using a repository pattern with SwiftData:</p><ul local-id="cd62de7c-8f59-3df8-9160-38bf01fd9260"><li local-id="b767058f-5203-397b-b308-5056e12d67ed"><p local-id="0c8f4761-0a81-3ae6-94a3-99b78e96a7e2"><strong>Separation of Concerns:</strong></p><p local-id="7c8e67a7-45c2-38c5-8e06-03b1ba557658">The repository pattern helps separate business logic from data access code. This makes the code easier to maintain, test, and extend.</p></li><li local-id="d8b5b2c8-e0bc-3e63-9b81-ac3dca2627d1"><p local-id="b0e9bd4d-35c6-377d-97fb-bbea1cb43aea"><strong>Generic and Reusable:</strong></p><p local-id="3185045d-3e3c-3e76-a455-aaeda87e6075">By leveraging generics, our repository can operate on any model conforming to SwiftData protocol (here, <code>PersistentModel</code>). This approach reduces duplication and increases type safety.</p></li><li local-id="e3310c13-d3cf-30a8-bc17-5ad17b17c724"><p local-id="1bb39e77-0c57-3460-a0be-2b89e0ee7e81"><strong>Error Handling:</strong></p><p local-id="cacdecd9-a940-30fa-abbe-73f00f65ba76">Robust error handling is essential in a persistence layer. Defining specific error cases helps in diagnosing issues quickly.</p></li><li local-id="4c99c42d-9c30-3303-b885-2697b29e3425"><p local-id="448611ef-cd96-38cb-bcc2-3c5216c19f03"><strong>SwiftData Integration:</strong></p><p local-id="922c7ee8-3002-3291-83a9-a52a48b84702">SwiftData provides powerful primitives like <code>ModelContainer</code> and <code>ModelContext</code> to manage the storage and state of your models. We encapsulate these in a dedicated persistence stack for cleaner code.</p></li><li local-id="fac8b973-2aa7-3de6-a8f8-a75bf3bd18ba"><p local-id="ae6a6b6c-738c-30ab-9229-a84f477c9366"><strong>Future Scalability:</strong></p><p local-id="03590556-1f6c-3d5d-8106-7fb7f9b971ef">The architecture should support additional features (such as caching, offline support, or synchronization) without major refactoring.</p></li></ul><p local-id="de837aa9-6526-3070-918a-fd7d6d4e2000">With these objectives in mind, we start by designing two core components:</p><ol start="1" local-id="06d8da45-1adb-39eb-9cc4-0fd62b4cd38e"><li local-id="92d800d3-731d-31c0-aac9-1dc6baf2e9b7"><p local-id="5a29ffb9-fc48-3fe0-8eb3-26b8afca6074"><strong>StoreRepository:</strong> A generic repository responsible for performing CRUD operations on persistent models.</p></li><li local-id="338d911f-b95e-326b-8ece-eb701bbd43cb"><p local-id="679d99f2-35a8-3771-ad6c-766ac243c6d4"><strong>PersistenceStack:</strong> A dedicated component that sets up and manages the SwiftData container and context.</p></li></ol><p local-id="5325b243-1993-31d4-889b-3f90c38a4d79">We'll also define two key helper structures:</p><ol start="1" local-id="26c5d05e-8485-3d94-a17d-c0c46436411d"><li local-id="0a965dff-3085-3363-a6e0-327153557c2c"><p local-id="a3e05abc-9a03-3b48-b654-b4fa65ec2241"><strong>StoreRepositoryError:</strong> An error enumeration that defines all the error cases.</p></li><li local-id="d4167861-38db-31a9-b439-e760aac6fbc1"><p local-id="ac409560-90c5-3c88-99ca-b0e6e9081795"><strong>StoreRepositoryProtocol:</strong> A protocol responsible for defining the main CRUD operations.</p></li></ol><hr local-id="47d78da1-bb0f-3cf7-a7af-9bcd1c607600"/><h3 local-id="00236b41-1635-33e3-a78b-78cf8569d822" id="SwiftDataIntermediate-ErrorHandling:DataLayerError">Error Handling: DataLayerError</h3><p local-id="637f0414-0422-3b87-9211-908d8b27a162">Robust error handling is crucial in any data layer. We’ll define a specific set of errors for our repository operations:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+/// Errors specific to the `StoreRepository`.
+public enum DataLayerError: Error, LocalizedError {
+
+    /// Failure to add the model.
+    case addFailed(Error)
+
+    /// Failure to fetch models.
+    case fetchFailed(Error)
+
+    /// Failure to delete the model.
+    case deleteFailed(Error)
+
+    /// Failure to save the context.
+    case saveFailed(Error)
+
+    /// Model not found.
+    case modelNotFound
+
+    /// Invalid model type.
+    case invalidModelType
+
+    /// Provides a localized description for the error.
+    public var errorDescription: String? {
+        switch self {
+        case .addFailed(let error):
+            return &quot;Failed to add the model: \\(error.localizedDescription)&quot;
+        case .fetchFailed(let error):
+            return &quot;Failed to fetch models: \\(error.localizedDescription)&quot;
+        case .deleteFailed(let error):
+            return &quot;Failed to delete the model: \\(error.localizedDescription)&quot;
+        case .saveFailed(let error):
+            return &quot;Failed to save the context: \\(error.localizedDescription)&quot;
+        case .modelNotFound:
+            return &quot;Model not found.&quot;
+        case .invalidModelType:
+            return &quot;Invalid model type.&quot;
+        }
+    }
+}</pre>
+</div></div><ul local-id="f29ff991-7e45-3527-9de7-a43e6e9f610c"><li local-id="72f0f5b7-f87c-38d5-9151-1a72b29ddcda"><p local-id="8ef4ae86-1501-3f6d-b038-f9e03f6babfd"><strong>Specific Error Cases:</strong></p><p local-id="aa134a65-0f70-30c6-8a08-50c9db60ddb0">Each error case provides clear feedback on whichever operation failed—be it adding, fetching, deleting, or saving.</p></li><li local-id="d57ca45d-4d7c-3423-a82b-f2f2deb4eb3f"><p local-id="8cdacb19-ca4d-38b1-8447-0e910490be77"><strong>Localized Descriptions:</strong></p><p local-id="d7ec2009-03cd-3e71-b608-caf69dcc90a7">By implementing <code>LocalizedError</code>, each error produces a human-readable description. This is especially useful for debugging and for displaying errors in the user interface.</p></li><li local-id="54abe382-4be1-3668-a730-981dbb09b3ee"><p local-id="d635228c-13d9-3fe0-bf99-effcdfd9aebd"><strong>Granularity:</strong></p><p local-id="53fe1ae6-71c1-3fd7-8b12-723041415f3b">Distinguishing between different error types allows client code to implement fine-grained error recovery strategies.</p></li></ul><blockquote local-id="448dc30d-c2f7-3abf-a73e-f60e1730871d"><p local-id="d71ac7ea-d0f4-3fbd-bf7a-c179bcb68427">Detailed error handling improves both developer experience and application stability. Knowing precisely where a failure occurred simplifies the troubleshooting process and helps keep operations running smoothly.</p></blockquote><hr local-id="66f9a9f0-a50a-30f6-b914-da713e1d5a02"/><h3 local-id="ee43cdb2-c959-3d32-a0a2-9d6dd6a2a6bf" id="SwiftDataIntermediate-CreatingthePersistenceStack">Creating the PersistenceStack</h3><p local-id="f7a5912c-c11c-3468-8a86-058fd53ca438">The persistence stack is a key component that sets up the environment for our data operations. It encapsulates the creation of the <code>ModelContainer</code> and the <code>ModelContext</code>, the core components of SwiftData’s persistence.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftData
+
+/// Persistence stack responsible for configuring and managing the model container and context.
+@MainActor
+public class PersistenceStack {
+
+    /// The model container used to manage persistent data types.
+    public let container: ModelContainer?
+
+    /// The main context used for persistence operations.
+    public let context: ModelContext?
+
+    /// The array of persistent model types that will be managed.
+    private let modelTypes: [any PersistentModel.Type]
+
+    /// Initializes a new instance of `PersistenceStack`.
+    ///
+    /// - Parameters:
+    ///   - modelTypes: Array of persistent model types to be managed.
+    ///   - isMemoryOnly: Indicates whether the data should be stored in memory only.
+    /// - Throws: An error if the initialization fails.
+    public init(modelTypes: [any PersistentModel.Type], isMemoryOnly: Bool) throws {
+        self.modelTypes = modelTypes
+        let schema = Schema(modelTypes)
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: isMemoryOnly)
+        do {
+            self.container = try ModelContainer(for: schema, configurations: [configuration])
+            self.context = container?.mainContext
+        } catch {
+            throw DataLayerError.addFailed(error)
+        }
+    }
+}</pre>
+</div></div><ul local-id="b1887ca4-a298-3c96-9540-819531dc1dc9"><li local-id="83738192-3156-33c4-91b4-32b93679440a"><p local-id="0a6955d7-e4da-3a97-b82b-4f34e052b35e"><strong>Model Container and Context:</strong></p><p local-id="5addc260-45d8-38c2-84b1-68b615448345">The <code>ModelContainer</code> manages the overall persistence layer, while the <code>ModelContext</code> serves as the working area for executing operations. Separating these two simplifies both configuration and usage.</p></li><li local-id="1d19253e-b5af-329b-bc09-1a47500b34f2"><p local-id="0324a0cf-ae7c-35bf-bbc1-49798157e40a"><strong>Memory-Only Option:</strong></p><p local-id="1f398c23-b628-3114-80ee-40e0c8c43246">By providing an <code>isMemoryOnly</code> flag, the persistence stack allows you to choose between in-memory storage (useful for testing or temporary data) and persistent storage on disk.</p></li><li local-id="01d7e153-2381-31ac-b40b-384a37bcdf4a"><p local-id="68163865-6994-3323-9a6e-4eb69ea43a43"><strong>Error Propagation:</strong></p><p local-id="b21ae432-4b1e-3d58-9f45-4d6ed4283466">If the initialization of the container or context fails, we throw an error that will be handled by the repository. This keeps the persistence layer robust and predictable.</p></li></ul><blockquote local-id="3239c515-7358-3184-bd40-8c9264066e08"><p local-id="797144db-7923-3110-ad76-fcfaf895ba1c">Encapsulating these configuration details in a dedicated class helps isolate changes. For example, if Apple updates SwiftData’s initialization process, you’d likely only need to modify the <code>PersistenceStack</code> rather than all parts of your data access layer.</p></blockquote><hr local-id="76cd1734-df59-3bef-8a0c-10eb0efe165f"/><h3 local-id="368edb7b-115c-3e38-bdb1-a171460a5829" id="SwiftDataIntermediate-RepositoryScheme">Repository Scheme</h3><p local-id="b9a5ccc8-110d-3725-984a-3668ce61a074">Both Repository and Active Record will deal with the same CRUD operations, so we’ll create a Protocol to serve as a blueprint for all the main operations we need:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">/// Protocol defining basic operations for data repository.
+@MainActor
+public protocol Repository {
+
+    associatedtype Model: PersistentModel
+    
+    var persistenceStack: PersistenceStack { get }
+
+    /// Adds a persistent model to the repository.
+    func add(_ model: Model) throws
+
+    /// Fetches all persistent models of a given type.
+    func fetchAll() throws -&gt; Set&lt;Model&gt;
+
+    /// Fetches a persistent model by its identifier.
+    func fetch(byID id: Model.ID) throws -&gt; Model?
+
+    /// Saves an array of models.
+    func saveAll(_ models: [Model]) throws
+
+    /// Deletes a specific persistent model.
+    func delete(_ model: Model) throws
+
+    /// Deletes all persistent models of a given type.
+    func deleteAll(_ modelType: Model.Type) throws
+}</pre>
+</div></div><h3 local-id="b23fed4e-f2e2-3c3f-a626-bd31a21647e0" id="SwiftDataIntermediate-ExtendingtheProtocol">Extending the Protocol</h3><p local-id="29c7a28d-986c-3508-ada8-4f85e4604a48">All models show the same behavior regarding CRUD Operations. So, it’s possible to extend and define the default behavior expected, such as:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension Repository {
+    public func add(_ model: Model) throws {
+            guard let context = persistenceStack.context else {
+                throw DataLayerError.invalidModelType
+            }
+            context.insert(model)
+            do {
+                try context.save()
+            } catch {
+                throw DataLayerError.addFailed(error)
+            }
+        }
+
+        public func fetchAll() throws -&gt; Set&lt;Model&gt; {
+            guard let context = persistenceStack.context else {
+                throw DataLayerError.invalidModelType
+            }
+            do {
+                let results = try context.fetch(FetchDescriptor&lt;Model&gt;())
+                return Set(results)
+            } catch {
+                throw DataLayerError.fetchFailed(error)
+            }
+        }
+
+        public func fetch(byID id: Model.ID) throws -&gt; Model? {
+            let allModels = try fetchAll()
+            return allModels.first { $0.id == id }
+        }
+
+        public func saveAll(_ models: [Model]) throws {
+            for model in models {
+                do {
+                    try add(model)
+                } catch {
+                    throw DataLayerError.saveFailed(error)
+                }
+            }
+        }
+
+        public func delete(_ model: Model) throws {
+            guard let context = persistenceStack.context else {
+                throw DataLayerError.invalidModelType
+            }
+            context.delete(model)
+            do {
+                try context.save()
+            } catch {
+                throw DataLayerError.deleteFailed(error)
+            }
+        }
+
+        public func deleteAll(_ modelType: Model.Type) throws {
+            guard let context = persistenceStack.context else {
+                throw DataLayerError.invalidModelType
+            }
+            do {
+                let fetchDescriptor = FetchDescriptor&lt;Model&gt;()
+                let results = try context.fetch(fetchDescriptor)
+                for model in results {
+                    context.delete(model)
+                }
+                try context.save()
+            } catch {
+                throw DataLayerError.deleteFailed(error)
+            }
+        }
+}</pre>
+</div></div><h3 local-id="f48c633b-a25b-30c1-a2db-d947e118fc7c" id="SwiftDataIntermediate-CRUDMethods">CRUD Methods</h3><ol start="1" local-id="9302b177-6726-3594-ba8e-73b01d5ef148"><li local-id="40377083-f0d7-36c3-bea3-75474c812909"><p local-id="ad243a25-52a1-3d7c-bc1f-2dabe3ad3276"><strong>add(_ model: Model) throws:</strong></p><ul local-id="2a16a4b9-4d2a-35ca-b341-631dd7570899"><li local-id="6785b04f-6896-3caf-8d46-3408f69437d1"><p local-id="eb66c1c4-1bb6-3791-9492-73d5bcb87003"><strong>Context Validation:</strong> We ensure that the <code>ModelContext</code> is available. If not, an <code>invalidModelType</code> error is thrown.</p></li><li local-id="9d200715-7e83-3a3d-9ac4-1d18fd50cd2e"><p local-id="ee4cc127-0035-3032-b759-1e8e7737ce6d"><strong>Insertion and Save:</strong> The model is inserted into the context, and we attempt to save. If saving fails, we capture the underlying error with <code>addFailed</code>.</p></li></ul></li><li local-id="106db1f8-af6c-3013-b550-5588e340203d"><p local-id="dd9c8a51-105e-3e4c-9462-e4c2e7be6307"><strong>fetchAll() throws -&gt; Set&lt;Model&gt;:</strong></p><ul local-id="418533a0-a8bb-37c2-a875-521d78ddacef"><li local-id="10d24ea4-43e7-36f7-93d4-850abc946845"><p local-id="679e6b08-0204-3791-8e3c-e53fab6a4769"><strong>Fetching Data:</strong> Uses a <code>FetchDescriptor</code> to retrieve all instances of the model.</p></li><li local-id="ad5eaf11-8f80-39dc-af18-cd1da5413e50"><p local-id="c589ed32-799e-3ab4-9e75-03a5696f0161"><strong>Error Handling:</strong> Any error in fetching is re-thrown as <code>fetchFailed</code>.</p></li></ul></li><li local-id="b403bb24-eb1a-3731-a4c3-f5f01c0adeb5"><p local-id="8d87e859-2268-3835-8741-260b702c5ef6"><strong>fetch(byID id: <a class="external-link" href="http://model.id/" rel="nofollow">Model.ID</a>) throws -&gt; Model?:</strong></p><ul local-id="4dc88ba6-f6a8-32ce-b597-b6fe0492ace2"><li local-id="4239f077-1ff5-320b-b229-1bf5acc9e51c"><p local-id="92c154bb-f1b1-364a-9a00-5eab20985d54"><strong>Filtering:</strong> After fetching all models, we filter by the unique identifier (<code>id</code>) to return the specific model.</p></li></ul></li><li local-id="4131e63b-7776-3a20-ba00-f77585b6f572"><p local-id="63794810-a7f7-333e-a887-2d7fe459e4cd"><strong>saveAll(_ models: [Model]) throws:</strong></p><ul local-id="e67be37a-b131-3041-91f3-9e63108a83e6"><li local-id="f0d0742d-74e2-3303-b90c-3c496d56b823"><p local-id="5ab0a196-fe28-3490-94db-55fa2a0afaf0"><strong>Iterative Saving:</strong> Iterates through an array of models and attempts to add each one. If any model fails to add, the error is propagated.</p></li></ul></li><li local-id="293f7b0c-1be3-3c69-aaf3-10b661fea450"><p local-id="dd20076a-f521-3028-a6ed-81e620b99b3d"><strong>delete(_ model: Model) throws:</strong></p><ul local-id="be915eab-7e08-3da6-be64-c7a3df65bcf3"><li local-id="d96ad50a-7cff-3588-b360-91e1e1544696"><p local-id="06ffe5c0-6387-37ed-b968-f06dd28e0ad7"><strong>Deletion:</strong> Removes a model from the context and saves the changes. Errors during save are caught and re-thrown as <code>deleteFailed</code>.</p></li></ul></li><li local-id="13c295a2-0746-3b6a-b30c-1f50430636b1"><p local-id="70ff2685-d4b7-3d0e-8e52-c52b3e441a60"><strong>deleteAll(_ modelType: Model.Type) throws:</strong></p><ul local-id="9a30759c-5e99-3580-bf59-67ca9b78b96e"><li local-id="e5c504fe-164d-39dd-b205-6581bbb7f38a"><p local-id="02255636-3bce-3022-8860-4cd472d36239"><strong>Bulk Deletion:</strong> Fetches all models of the type, iterates over them, deletes each one, and then commits the changes to the context.</p></li></ul></li></ol><blockquote local-id="4c520096-23d7-33ce-b158-3c0ccfa3682e"><p local-id="2495580b-47a4-3b74-9a3b-f9bea66048cf">Centralizing these operations in a repository pattern standardizes error handling and data manipulation across your application. Uniformity reduces bugs and simplifies future modifications.</p></blockquote><hr local-id="27279421-c38d-3fb7-a1be-c8f0c035367c"/><h3 local-id="37e0cf89-c636-3295-927b-787b9cda6cb9" id="SwiftDataIntermediate-BuildingtheRepository">Building the Repository</h3><p local-id="474cc3f0-fc23-3a78-b8c9-adc5bc0adac7">Let’s start by writing the  <code>StoreRepository</code> class. This class will encapsulate basic operations such as adding, fetching, saving, and deleting persistent models by just assigning the <code>Repository</code> protocol. Below is the first version of our repository code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftData
+
+/// Repository responsible for managing persistent models storage.
+///
+/// This class manages the persistence stack and provides methods to add, fetch,
+/// save, and delete persistent models.
+@MainActor
+open class StoreRepository&lt;Model: PersistentModel&gt;: Repository {
+
+    /// Persistence stack used to store models.
+    public let persistenceStack: PersistenceStack
+
+    /// Initializes a new instance of `StoreRepository`.
+    ///
+    /// - Parameter stack: An instance of PersistenceStack.
+    /// - Throws: An error if the persistence stack initialization fails.
+    public init(stack: PersistenceStack) throws {
+        self.persistenceStack = stack
+    }
+}</pre>
+</div></div><ul local-id="773d8fdb-9a9f-3c2d-837b-7795e597a550"><li local-id="7b303510-5c87-383d-b8fe-2aa5e43a5baf"><p local-id="334e60b5-fca6-3278-acd1-24a5eabd9ffb"><strong>Generic Repository:</strong></p><p local-id="2eb259aa-7882-3998-a1e9-2d873076409f">By making the class generic over <code>Model: PersistentModel</code>, we ensure that it can manage any model that conforms to the <code>PersistentModel</code> protocol. This provides flexibility and type safety.</p></li><li local-id="483a670a-fb25-3a5d-bd45-96957d3cef6b"><p local-id="542686f3-62b7-3295-bf15-cafe8446c635"><strong>Dependency Injection:</strong></p><p local-id="4cbb7957-05f5-3f44-ba19-3a5b51ea981c">The repository is initialized with a <code>PersistenceStack</code> instance. This design promotes separation of concerns and makes it easier to substitute or mock the persistence layer during testing.</p></li><li local-id="9abddeb9-6987-3759-bfa4-7e0c16f24979"><p local-id="0d29835a-f2a6-3c04-9510-d015d3ab0a07"><strong>@MainActor Annotation:</strong></p><p local-id="772bc473-5680-3f06-b154-71b3b73b1ba6">Since persistence operations in SwiftData (especially when tied to UI updates) are often performed on the main thread, we mark the class with <code>@MainActor</code> to ensure thread safety.</p></li></ul><hr local-id="95f9464f-27e7-3995-bae6-119aaf74862e"/><h3 local-id="69b45b6b-0d52-3130-bf41-ac8937a2027f" id="SwiftDataIntermediate-Example">Example</h3><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="374f60f1-4626-348a-bf0f-36508f90b139">If you had read the SwiftData Basic, we will just recycle some of the examples used there</p>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+final class Note {
+    var title: String
+    var content: String
+    var creationDate: Date
+
+    init(title: String,
+         content: String,
+         creationDate: Date = Date()) {
+        self.title = title
+        self.content = content
+        self.creationDate = creationDate
+    }
+}</pre>
+</div></div><p local-id="92e5da61-e180-3ad5-a1a9-7e34abc707a5">This is the Model we will be using during all the examples.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@MainActor
+@Observable
+class ViewModel {
+    var notes: [Note] = []
+    
+    var noteRepository: StoreRepository&lt;Note&gt;?
+    
+    init() {
+        do {
+            self.noteRepository = try .init(stack: .init(modelTypes: [Note.self], isMemoryOnly: true))
+            update()
+        } catch {
+            print(error)
+        }
+    }
+    
+    func update() {
+        guard let noteRepository else { return }
+        do {
+            self.notes = Array(try noteRepository.fetchAll())
+        } catch {
+            print(error)
+        }
+    }
+    
+    func addNote() {
+        guard let noteRepository else { return }
+        let note = Note(title: &quot;New Note&quot;, content: &quot;New Content&quot;)
+        do {
+            try noteRepository.add(note)
+            update()
+        } catch {
+            print(error)
+        }
+    }
+    
+    func deleteNote(at offsets: IndexSet) {
+        offsets.forEach {
+            do {
+                try noteRepository?.delete(self.notes[$0])
+            } catch {
+                print(error)
+            }
+        }
+    }
+}</pre>
+</div></div><ul local-id="47ac22bd-819b-31b6-a38e-2cf81b75e5a1"><li local-id="12d58863-bb1f-3505-a437-2ec2c6986cf3"><p local-id="5138b149-6c1f-3bb1-ba09-ec654ba7f555">Our ViewModel will have 3 main methods to Update, Add and Remove Notes:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    var viewModel: ViewModel = .init()
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(viewModel.notes) { note in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(note.title)
+                            .font(.headline)
+                    }
+                }
+                .onDelete(perform: viewModel.deleteNote)
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: viewModel.addNote) {
+                        Label(&quot;New note&quot;, systemImage: &quot;plus&quot;)
+                    }
+                }
+            }
+            .navigationTitle(&quot;Notes&quot;)
+        }
+    }
+}</pre>
+</div></div><ul local-id="9964760d-c23e-3b8a-9355-1e089be3cc95"><li local-id="c531e6fc-446a-3bdd-bc7c-6401a0060ffd"><p local-id="37c748cf-d48c-3ef1-9ddf-3a8a609fc232">Our View is just a simple list:</p></li></ul><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="sdi.png" width="289" src="attachments/att1209008249_sdi.png"></span><h3 local-id="c03d0bb2-57e2-3bbe-88e1-ff19bffbf628" id="SwiftDataIntermediate-Considerations">Considerations</h3><p local-id="6f5a8576-2701-3620-bd59-965172e5c5a0"><strong>Concurrency</strong></p><p local-id="e94d8d8a-abe5-3300-b0f0-8be9b887689d">Although our current implementation uses the <code>@MainActor</code> attribute to ensure thread safety (especially important for UI updates in SwiftUI), you may want to consider offloading heavy operations to background queues in a production app. Swift’s concurrency features (e.g., async/await) allow you to perform background fetches or save operations without blocking the UI. For instance, you could refactor fetch operations to use asynchronous APIs if SwiftData provides them.</p><p local-id="c7aa6599-5256-30e2-b5ed-85b533244cf5"><strong>Testing and Mocking</strong></p><p local-id="4c03b270-0bbb-3736-afa0-bd712bcbaaba">One major benefit of this design is its testability. By abstracting the persistence layer behind a protocol and using dependency injection (via <code>PersistenceStack</code>), you can create mock implementations for unit tests. For example, a mock persistence stack could simulate the behavior of <code>ModelContainer</code> and <code>ModelContext</code> without accessing an actual database. This allows you to write tests that verify the business logic of your repository without relying on real data storage.</p><p local-id="c2e6a0aa-0650-3084-9a55-6f4e09d67182"><strong>Further Extensibility</strong></p><p local-id="0003d8c3-a84b-3cd5-a12f-097152e2b26e">Depending on your application’s requirements, you may extend this architecture further:</p><ul local-id="d9b687a5-d0a6-3fc0-aad2-6a60431b0ce8"><li local-id="aa3989e6-2331-367c-a34f-edfaff446c62"><p local-id="2709ad2b-78cd-3abb-8165-ccf553a795d4"><strong>Caching:</strong> Introduce a caching layer (perhaps a <code>DataStore</code> component) that temporarily holds frequently accessed models, reducing the need to fetch repeatedly from persistent storage.</p></li><li local-id="e0bcaf80-2868-3ebe-b839-f98fe877ca41"><p local-id="db276926-3240-3a90-baf0-e9fca986eb75"><strong>Synchronization:</strong> If your app requires offline support or background synchronization with a remote server, you can add synchronization logic on top of the repository pattern.</p></li><li local-id="1ecb9cd8-8500-3736-80e2-17d64d90f21f"><p local-id="5965c6a1-67f8-309d-a12f-e9dca03877ff"><strong>Event Observers:</strong> Implement observers or delegates that notify parts of your application when changes occur in the repository. This is especially useful in applications with real-time data updates.</p></li></ul><blockquote local-id="5df2d6e3-6318-386d-8e5f-d62690c8712d"><p local-id="677c0a7b-03a3-36dd-b613-69074301c872">The modularity of this design ensures that additional features—such as caching or synchronization—can be integrated with minimal changes to existing code.</p></blockquote><hr local-id="ed53b824-3e29-3045-97b6-78c8a2bb3b94"/><h3 local-id="43c30e84-285f-3c83-8900-1becc78ce9d3" id="SwiftDataIntermediate-ProsandConsRevisited">Pros and Cons Revisited</h3><p local-id="56d0fb20-9461-39b4-8e5b-41d4e1b1378b">After exploring our advanced repository architecture, let’s summarize the strengths and potential drawbacks.</p><h3 local-id="2e55bea5-d2de-3265-a908-f8f13786c459" id="SwiftDataIntermediate-Pros">Pros</h3><ul local-id="d16f3f23-909e-34af-bf48-678beb2a7068"><li local-id="a4816441-f6d1-343f-a913-cb70fbff25d1"><p local-id="a652fecf-28f7-3a7f-959a-1f360a4c762c"><strong>Modularity:</strong></p><p local-id="c6782c94-11e8-388a-8f5f-6280ce665a48">The repository and persistence stack are clearly separated, making the code easier to manage and extend.</p></li><li local-id="ec1b2c08-b443-3258-bede-57aa6f516fac"><p local-id="9f19a570-f8d2-336b-bcbd-71bb818f9481"><strong>Reusability:</strong></p><p local-id="4becdb63-c2f2-3f31-ad52-1a182fa0b123">Thanks to generics and protocol conformance, the same repository logic can handle different model types.</p></li><li local-id="788906cc-b01b-38fc-a2a8-8021a6842386"><p local-id="e008a2ae-07f6-3a7b-a5d3-bba72889a3d5"><strong>Testability:</strong></p><p local-id="a17479d2-02b9-323b-bb82-73260b488224">Dependency injection and abstracted error handling facilitate unit testing and mocking of the data layer.</p></li><li local-id="8a3b1497-738e-318e-9522-596ade86a006"><p local-id="47470658-ef60-3b6e-9740-0997cf707c50"><strong>Error Handling:</strong></p><p local-id="998dd0b0-10f7-3ef0-808b-c915340bcb77">Detailed and granular error cases improve debugging and provide a clear path for recovery.</p></li><li local-id="5e2baf08-5f69-391a-8126-e3faa3147f73"><p local-id="ea769942-5518-3902-80e7-4a9a8828b612"><strong>Scalability:</strong></p><p local-id="ab0ad989-529a-3ce2-9be2-144f9b542a8d">The architecture can be incrementally improved (e.g., caching, background operations) without disrupting existing functionalities.</p></li></ul><h3 local-id="5a4a100a-e250-3092-977b-6b0f309fd51f" id="SwiftDataIntermediate-Cons">Cons</h3><ul local-id="ac6d6ac5-01a7-3b71-9e32-3dc5998c0888"><li local-id="d93f5840-6bbb-3ed6-bf4a-526ccc31760c"><p local-id="198cff17-c8dd-325c-b009-c6c2ea72ed16"><strong>Boilerplate:</strong></p><p local-id="7d4d30d0-5983-3916-babe-6fea6459547e">The initial setup and explicit error handling can introduce extra lines of code. While this is a trade-off for robustness, it may seem overwhelming at first.</p></li><li local-id="3acf0bad-e8f3-3867-9544-e551928d5acc"><p local-id="edf9c900-533f-3512-a2b1-18944009b012"><strong>Complexity for Newcomers:</strong></p><p local-id="4245276f-fe64-3e20-8cfb-0829261f215a">Developers unfamiliar with the repository pattern, dependency injection, or Swift’s generics might find the architecture complex at first glance.</p></li><li local-id="5b1d59f7-d299-3b07-b341-256ecf56839b"><p local-id="63f5955f-90b9-38aa-8e72-da503b3439da"><strong>Performance Overhead:</strong></p><p local-id="8ea38b98-3510-3992-a18d-2228b07dd124">The additional layers (helper functions, protocol abstractions) could introduce minor overhead. However, in most real-world scenarios, this overhead is negligible compared to the benefits of maintainability and scalability.</p></li></ul><blockquote local-id="8527d040-7386-34a4-a07e-578e34616de0"><p local-id="082731e3-06cb-34d9-97c9-78a7f983b025">Although the architecture might seem complex initially, the long-term benefits in maintainability, testability, and scalability typically outweigh the initial development effort.</p></blockquote><hr local-id="94727eac-cc2e-3fbb-90bb-f8870ef0468d"/><h1 local-id="7839ff05-806e-3f05-97ad-b9cda9fe4793" id="SwiftDataIntermediate-ActiveRecord">Active Record</h1><p local-id="30692b50-8afc-3056-b7bb-0374ddddfd8b">SwiftData offers a powerful and flexible framework that, when combined with design patterns like Active Record, can greatly simplify data management.</p><p local-id="1c75b00c-3187-3a3f-b693-f0ef25055ce5">Before any data operations can occur, you must set up the database. At the heart of SwiftData is the <strong>Model Container</strong>, which manages the persistence of your models. In our design, we encapsulate this configuration within a singleton class named <code>DataBase</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@MainActor
+class DataBase {
+    // A shared singleton instance to ensure a single, consistent persistence configuration.
+    static var shared: DataBase = .init()
+
+    // The persistence stack that holds the ModelContainer and ModelContext.
+    var persistenceStack: PersistenceStack
+
+    // Private initializer to prevent multiple instances.
+    private init() {
+        // Initialize the persistence stack with a list of model types.
+        // Replace `Note.self` and `Tag.self` with your actual PersistentModel types.
+        self.persistenceStack = try! PersistenceStack(
+            modelTypes: [Note.self, Tag.self],
+            isMemoryOnly: false
+        )
+    }
+}</pre>
+</div></div><ul local-id="de84224f-7323-3d48-815c-9bba068fa8a8"><li local-id="92ebc3bc-a1f2-3e14-a908-b3a854f17e7a"><p local-id="0f93fc0e-476e-35c5-9498-c1472faec34d"><strong>Singleton Pattern:</strong></p><p local-id="a1bd3df9-b375-361c-9957-fdca975bd33d">The <code>DataBase</code> class uses the singleton pattern to ensure that all parts of your application share the same persistence configuration. This guarantees consistency and simplifies resource management.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="74f32479-0e45-3e31-ae09-be10567092a3">Using a singleton here centralizes configuration, making it easier to update or debug persistence-related issues, because it becomes your single source of truth.</p>
+</div></div><ul local-id="d09a5542-01c4-3320-a363-10a3786af7db"><li local-id="eb59e1aa-bce0-3d51-911e-31ee06fb0a57"><p local-id="937c3c84-a8ec-354d-b31b-aa9fb4c01f08"><strong>PersistenceStack Initialization:</strong></p><p local-id="766ce005-c1d3-3a1d-939d-e90d507db7ad">The <code>PersistenceStack</code> is initialized with an array of model types. This stack sets up the <code>ModelContainer</code> and its associated <code>ModelContext</code>, which are the workhorses for performing CRUD operations.</p></li></ul><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="51c8246e-0260-365e-9a59-28c1aa7bc548">Remember to set up all the models you want to use with the Active Record Pattern beforehand.</p></div></div><hr local-id="d50bee9f-78e3-328e-acf9-7e6cca868805"/><h3 local-id="ff4a1dae-e592-3270-8395-efd7648f5c45" id="SwiftDataIntermediate-GenericRepository">GenericRepository</h3><p local-id="27494b18-8895-34df-b787-80886f916ddf">Once the database is configured, the next step is to create an abstraction over the persistence operations. The <strong>GenericRepository</strong> class is designed to encapsulate the core CRUD methods for any model that conforms to the <code>PersistentModel</code> protocol.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class GenericRepository&lt;Model: PersistentModel&gt;: Repository {
+    // The repository uses a shared persistence stack from the DataBase singleton.
+    var persistenceStack: PersistenceStack = DataBase.shared.persistenceStack
+}</pre>
+</div></div><ul local-id="a7024aa6-50f3-3e04-9b2d-067a0be1fc99"><li local-id="183a9afa-a3e0-3ddc-9b30-6b500781c206"><p local-id="7a094324-003c-30df-804a-0f37807b0b1c"><strong>Generic Design:</strong></p><p local-id="5b2bf01e-560f-35ed-9f3a-1fe818dfc925">The <code>GenericRepository</code> class is generic over <code>Model</code>, constrained to <code>PersistentModel</code>. This design ensures that the repository is reusable for any persistent model without code duplication.</p></li><li local-id="6bf35cee-212d-31b7-987c-cf2c36e8426e"><p local-id="ab598063-33da-3e93-9646-4ed3c20bc2bc"><strong>Conformance to Repository Protocol:</strong></p><p local-id="6ebd4113-2363-357d-ba4c-6ed825c9c3b8">This abstraction hides the complexity of the underlying persistence operations from the rest of your application.</p></li><li local-id="3158c266-1dad-3eae-a5ca-9a777d732dbe"><p local-id="2573b1b1-1344-3b11-b236-0d87454891a0"><strong>Shared PersistenceStack:</strong></p><p local-id="22d1cb1e-92dc-3f73-9e3e-741f85f898fe">By accessing <code>DataBase.shared.persistenceStack</code>, every repository instance uses the same configuration. This ensures consistency across all data operations and reduces the chance of misconfiguration.</p></li></ul><hr local-id="345278ff-8359-358c-a3e6-950ab7717c07"/><h3 local-id="105d2323-81ab-3ada-8bbe-3648e0d5c9da" id="SwiftDataIntermediate-TheActiveRecordProtocol">The Active Record Protocol</h3><p local-id="9aefcfae-b812-3735-8a97-84e98a4451ed">The Active Record pattern blurs the line between data and behavior by letting models manage their own persistence. Instead of relying on an external repository for every operation, models can “save themselves,” “delete themselves,” or even query the database directly. To achieve this, we define an <code>ActiveRecord</code> protocol that extends the <code>PersistentModel</code>protocol and provides default implementations for CRUD operations via a protocol extension.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@MainActor
+protocol ActiveRecord: PersistentModel {
+    // Instance-level CRUD operations.
+    func save() throws
+    func delete() throws
+
+    // Static fetch operations.
+    static func fetchAll() throws -&gt; Set&lt;Self&gt;
+    static func find(byID id: Self.ID) throws -&gt; Self?
+}
+
+extension ActiveRecord {
+
+    func save() throws {
+        let repository = GenericRepository&lt;Self&gt;()
+        try repository.add(self)
+    }
+
+    func delete() throws {
+        let repository = GenericRepository&lt;Self&gt;()
+        if let model = try? repository.fetch(byID: self.id) {
+            try repository.delete(model)
+        }
+    }
+
+    static func fetchAll() throws -&gt; Set&lt;Self&gt; {
+        let repository = GenericRepository&lt;Self&gt;()
+        return try repository.fetchAll()
+    }
+
+    static func find(byID id: Self.ID) throws -&gt; Self? {
+        let repository = GenericRepository&lt;Self&gt;()
+        return try repository.fetch(byID: id)
+    }
+}</pre>
+</div></div><h3 local-id="87a2076b-85cf-3209-be2c-f7cae37dab27" id="SwiftDataIntermediate-ProtocolDefinition">Protocol Definition</h3><ul local-id="6638f06f-96dc-3915-bfef-e8c0c9d2ef69"><li local-id="d396df59-6853-398d-b56a-fd7c6ed98320"><p local-id="85d7a241-2a98-3574-ab2c-51838d15884f"><strong>ActiveRecord Protocol:</strong></p><p local-id="d692f158-4b54-3ad8-8fad-119da749b842">The protocol requires that any model conforming to <code>ActiveRecord</code> implement instance methods for saving and deleting, along with static methods for fetching data.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="71dcd5a3-ec49-3f10-ab3a-a9572817f2dc">This design encapsulates persistence within the model, leading to an intuitive and object-oriented way of handling data.</p>
+</div></div><ul local-id="201cee9c-ecc0-39b5-a42c-968c69a1739d"><li local-id="fb33f454-0dc3-325a-bd57-f29302c5014f"><p local-id="bb74cad5-7ae5-3684-90c6-88d566db0a72"><strong>Instance Methods:</strong></p><ul local-id="a944a825-2b46-3c53-b97f-567e17aff0cd"><li local-id="b642d5b4-dcae-3d79-904d-0895b657950b"><p local-id="6a8e1e4c-82f6-3c2b-840b-a31cba8e9114"><code>save() throws</code>: This method enables a model instance to persist itself.</p></li><li local-id="0fe55bc5-5661-37b5-8201-b293329df36e"><p local-id="7e817537-381d-30b5-a48e-13aa4eebaa1d"><code>delete() throws</code>: This method allows a model to remove itself from the database.</p></li></ul></li><li local-id="42c864da-f348-3d79-a250-7c5eefeb15d8"><p local-id="26f95961-b0ae-3868-931e-2da86d626da2"><strong>Static Methods:</strong></p><ul local-id="fb4bfd93-91b0-3ead-b02a-230ec60b51bf"><li local-id="dcc469e5-331e-30ba-8f07-9c8d81b7a1b2"><p local-id="fb98ccdc-c5a7-3e40-9112-6691b9057bbe"><code>fetchAll() throws -&gt; Set&lt;Self&gt;</code>: Fetches all instances of the model type from the database.</p></li><li local-id="5540798a-b093-3e16-9ee7-e0fe60119d54"><p local-id="6e59cf60-643a-3c81-b8b6-dca8969eaea3"><code>find(byID id: Self.ID) throws -&gt; Self?</code>: Retrieves a single instance by its unique identifier.</p></li></ul></li></ul><blockquote local-id="0925dc2a-7f2d-3608-9472-ee0b46e8f498"><p local-id="42fd0ea9-73ad-3f1b-814f-627a7a33dc83">Embedding static methods in the protocol makes it possible to query the database without needing an existing instance, thereby aligning with how you might naturally think about data retrieval.</p></blockquote><h3 local-id="7cf9903f-e428-3c77-82d9-f837f93b55a3" id="SwiftDataIntermediate-ProtocolExtensionImplementation">Protocol Extension Implementation</h3><ul local-id="cf4b13e7-5d13-3764-826e-9e4eff3716c0"><li local-id="69a00e98-9aa1-3a0d-8e6e-f5ed016f4005"><p local-id="1337b76f-7abb-34db-8fad-09a978c66551"><strong>Instance Method – </strong><code>save()</code><strong>:</strong></p><p local-id="aa290a98-71ba-303f-b4e6-f99444937db3">The implementation creates an instance of <code>GenericRepository&lt;Self&gt;</code> (with <code>Self</code> referring to the current model type) and calls <code>add(self)</code> to persist the model.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="a63883e8-cd66-320d-86e0-d64a1e41770f">Delegating to the repository keeps the model “dumb” regarding the specifics of data storage, while still offering a convenient API.</p>
+</div></div><ul local-id="d90972c3-30b2-3325-a2b6-c026dbc2eede"><li local-id="c139997f-2405-3514-b36e-4f5bf2599264"><p local-id="7b756464-511e-3e91-9af0-f1eec2fb92d4"><strong>Instance Method – </strong><code>delete()</code><strong>:</strong></p><p local-id="b9be4e71-fd79-3308-bc0e-655f599bd5e9">Similarly, the <code>delete()</code> method uses the repository to locate the current model (by its <code>id</code>) and then delete it. This ensures that the correct instance is targeted for removal, even if the current object is outdated.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="23a2fb01-baaf-3a64-9f9e-7175d74ce0fd">It’s important to verify that the model exists in the persistence layer before deletion, which is why a fetch is performed.</p>
+</div></div><ul local-id="3767bd5b-2355-3c38-b8c2-829c81dafa1a"><li local-id="6002303d-c849-3e3d-bfde-035470a5917a"><p local-id="07e54471-dff8-3b80-b977-ed059ea2f331"><strong>Static Methods – </strong><code>fetchAll()</code><strong> and </strong><code>find(byID:)</code><strong>:</strong></p><p local-id="210ea800-0d56-3337-a66d-1385c31614f6">Both static methods create a repository instance and delegate the fetching logic to it.</p><ul local-id="0b91b453-1f3a-3402-bcf4-906f28713798"><li local-id="3d31a2c5-2f2f-3d3d-862f-f8a1cf4cfb81"><p local-id="292558ab-5afc-3d54-b811-e0a5c48d6ecb"><code>fetchAll()</code> returns a set of all model instances, ensuring no duplicates.</p></li><li local-id="4a69994c-fc39-3cb0-a842-2d19552f943f"><p local-id="8bcddcb7-cec9-3cdc-a703-bf2b905a6da5"><code>find(byID:)</code> returns the specific model if it exists.<em>Callout:</em> Using static methods streamlines the process of retrieving data without having to instantiate a model object first.</p></li></ul></li></ul><hr local-id="37d7706d-b088-3bdc-97fa-545d4ef31d36"/><h3 local-id="1f60de8e-cece-3b66-b7f4-9eabe9673406" id="SwiftDataIntermediate-Exampleofusage">Example of usage</h3><p local-id="682d6f6c-e741-3d10-a667-f2a24a5031b8">Let’s take the same example we used in the Repository Pattern section, but adapting the ViewModel to use the Active Record pattern:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@MainActor
+@Observable
+class ViewModel {
+    var notes: [Note] = []
+    
+    init() {
+        update()
+    }
+    
+    func update() {
+        do {
+            self.notes = Array(try Note.fetchAll())
+        } catch {
+            print(error)
+        }
+    }
+    
+    func addNote() {
+        let note = Note(title: &quot;New Note&quot;, content: &quot;New Content&quot;)
+        do {
+            try note.save()
+            update()
+        } catch {
+            print(error)
+        }
+    }
+    
+    func deleteNote(at offsets: IndexSet) {
+        offsets.forEach {
+            do {
+                try self.notes[$0].delete()
+            } catch {
+                print(error)
+            }
+        }
+    }
+}</pre>
+</div></div><p local-id="a8fe5771-d925-3559-b717-6c959156fb08">Notice how this approach is way more direct, making your code shorter and easier to write, which can be really powerful in some occasions.</p><h3 local-id="e3fbbcb1-ee57-39df-a77c-e1379cd27215" id="SwiftDataIntermediate-OverallFlowandKeyTakeaways">Overall Flow and Key Takeaways</h3><h3 local-id="c8965e9a-1689-368f-8ae9-fb2c1ca4ebf0" id="SwiftDataIntermediate-HowtheComponentsWorkTogether">How the Components Work Together</h3><ol start="1" local-id="d064ac38-37b3-394d-9e87-1824c618ffe1"><li local-id="9a985bd7-33b8-3ff5-924b-0d7883492d00"><p local-id="b503f0b2-34ba-379e-a5e7-a0de8549338f"><strong>Database Initialization:</strong></p><p local-id="191b77f3-bb72-3c1d-8080-2732503c8d0a">The <code>DataBase</code> singleton is created at application startup. It sets up the <code>PersistenceStack</code>, which configures the <code>ModelContainer</code> and <code>ModelContext</code> based on your model types (e.g., <code>Note</code>, <code>Tag</code>).</p></li><li local-id="1e353b0e-7ebd-3e83-a98a-3d9b220898f0"><p local-id="a86a8be0-ef0b-3671-9346-125a4a06e4b7"><strong>GenericRepository:</strong></p><p local-id="8b14b53f-8218-3e65-89a8-b5e931aed9de">The <code>GenericRepository</code> abstracts the low-level CRUD operations and relies on the shared persistence stack from <code>DataBase.shared</code>. This ensures all models are persisted consistently and according to the same configuration.</p></li><li local-id="517bd571-29c7-3c63-aafe-1f864504ef4f"><p local-id="b982980c-f0d9-36c2-99e1-4e3a997ec4ba"><strong>ActiveRecord Protocol:</strong></p><p local-id="9591e803-69a9-35ed-8335-7ded45ff701e">By conforming to the <code>ActiveRecord</code> protocol, your models inherit default implementations for saving, deleting, and fetching data. These implementations use the generic repository, thus centralizing the persistence logic while keeping your models self-sufficient.</p></li></ol><h3 local-id="e2e3a5d5-5f2c-3455-92c9-d41160947b26" id="SwiftDataIntermediate-BenefitsandTrade-Offs">Benefits and Trade-Offs</h3><h3 local-id="6e7568b6-e311-3b05-b513-1acd86ff063b" id="SwiftDataIntermediate-Benefits">Benefits</h3><ul local-id="fda38664-9a20-38d1-bb8a-a3d6c84300d9"><li local-id="11548f1b-bfec-3118-988e-fb8ab1bf82f4"><p local-id="f7145fe4-90a8-308d-adfc-f6f64a2629c6"><strong>Simplified Data Management:</strong></p><p local-id="623cf802-f201-3c4c-93ca-16eef8567f26">Models can manage their own persistence, reducing boilerplate code and making it easier to understand how data is handled across the application.</p></li><li local-id="541aff05-0763-32d7-b425-34353350b9d3"><p local-id="86e5c0d1-7cf4-355c-ba0d-90f1e2d46b35"><strong>Consistency:</strong></p><p local-id="c29bcacd-eb10-3fbf-91db-1dbe497eefb4">A shared <code>PersistenceStack</code> via the <code>DataBase</code> singleton ensures that all CRUD operations use the same configuration, minimizing discrepancies.</p></li><li local-id="d3bbd261-bcff-3e9f-b613-bdb22048a060"><p local-id="3a065db0-85d9-38a8-8ffd-62a7061fed31"><strong>Modularity and Reusability:</strong></p><p local-id="6a516f49-ac8c-382c-abaf-96323e6f0d8e">The generic repository and protocol extensions promote code reuse and improve maintainability. Any change in the persistence logic needs to be updated in only one place.</p></li><li local-id="2d042aa5-1db3-390a-8358-de39f19c3df4"><p local-id="ed45f770-d976-3ece-8b2c-5e7d9ef1488e"><strong>Intuitive API:</strong></p><p local-id="13d1cabc-d41c-371b-be59-308aa371c60c">Developers can work with familiar, object-oriented operations like <code>save()</code>, <code>delete()</code>, and <code>fetchAll()</code> directly on the model, leading to a more natural coding style.</p></li></ul><h3 local-id="0584a987-7f5a-3c53-8731-77bd23150c78" id="SwiftDataIntermediate-Trade-Offs">Trade-Offs</h3><ul local-id="a86a6402-21c7-3bf9-8618-efd60cf71962"><li local-id="b6d3ca7a-52d7-36d1-a401-fb47bce09d75"><p local-id="605a549f-1b97-339b-83fb-6e7cce01fab7"><strong>Coupling of Data and Behavior:</strong></p><p local-id="5c476b72-da68-36c5-93a8-230a56317474">The Active Record pattern couples the persistence logic with the model, which can be limiting in very complex applications where a separation between business logic and data access might be preferable.</p></li><li local-id="4e5f79a8-dd26-32ec-938a-0376e5fee65a"><p local-id="5b276088-30dd-32bd-b6ca-64572ccbdd38"><strong>Scalability Considerations:</strong></p><p local-id="2938644b-a18b-30c4-a136-aceebd6d9f92">For applications with advanced querying needs or intricate business rules, the simplicity of Active Record might need to be augmented with additional layers (like service layers or repositories that decouple business logic from persistence).</p></li><li local-id="2a6a7fb2-bd6b-3168-923f-b55c80ab8745"><p local-id="36df0160-a802-3afa-96ea-40f5a1fed1a3"><strong>Error Propagation:</strong></p><p local-id="96057f8d-359e-3cc7-a611-ed489c888522">While the current implementation handles errors by propagating them using custom error types (e.g., <code>StoreRepositoryError</code>), more complex applications might require sophisticated error logging or recovery strategies.</p></li></ul><p local-id="7b6ac7d0-4093-3fde-94de-3bac8d80a22c">Organizing your code around these patterns makes your codebase more flexible, readable, and testable, some of the main qualities any codebase should have. Also, using them makes it easier to refactor when needed, like during migrations or when integrating with Core Data.</p><p local-id="1039aded-f45d-39ad-b80d-6a4ea54943a4">We’ve seen how powerful SwiftData is, but it’s not the only database used in iOS development. So how would you safely integrate or migrate an existing Core Data project? If you’re interested in this topic, read the Advanced chapter about SwiftData. There, we explain the best advanced Migration, Integrations, and Complex Querying techniques.</p><hr local-id="553fb293-948a-3c6a-b141-feb575d0f21c"/><h1 local-id="0647d353-e68a-381d-bb1e-61ec00dd72de" id="SwiftDataIntermediate-Challenge">Challenge</h1><p local-id="7bd23d43-13eb-3838-b716-7346361bccf6">Using the patterns and techniques discussed in this chapter, try implementing your own persistent model that adopts the Active Record approach. Here’s your challenge:</p><ul local-id="b24dff36-5288-3a86-90cb-68a8b6b71019"><li local-id="30b0905a-dd52-3e40-a985-222bd6b125ae"><p local-id="a3c57aef-22d2-3157-89cd-60e88756a157"><strong>Create a Model:</strong></p><p local-id="e66a98f1-84b3-3114-8e75-e4e0a2ea25c9">Define a new model (for example, <code>Task</code>) that conforms to <code>PersistentModel</code>, adopts the <code>ActiveRecord</code> protocol, and has a <code>name</code> Variable.</p></li><li local-id="424ee4dd-a830-3f1e-a366-a34dbbead294"><p local-id="fba673ab-be6d-3a85-befd-0fb83b2a3281"><strong>Implement Operation:</strong></p><p local-id="f6dc8878-01ad-3e3b-a13d-7ee464f31ef1">Ensure your model can save itself, delete itself, fetch all instances, and find a specific instance by its ID using the default implementations provided in the Active Record protocol extension, but enhance it by adding a new <code>FetchByName</code> operation.</p></li><li local-id="d9c7ee3d-fa63-33fb-bffa-970080a2146b"><p local-id="5fa70818-2cb8-3aeb-86ea-203cc5168e60"><strong>Integrate with the Persistence Stack:</strong></p><p local-id="f245fae0-a1b6-399a-bdb1-ffe4a1dbf27e">Configure your <code>DataBase</code> singleton to include your new model type in the <code>PersistenceStack</code>.</p></li><li local-id="b122efc8-03d1-30ca-9b00-d73928d2e2e9"><p local-id="fbb1000f-09a4-3b51-972d-8f995f294adf"><strong>Test Your Implementation:</strong></p><p local-id="d28bade3-a31e-36ac-b18d-cecffacec75a">Write a few test cases to verify that your model can be persisted, retrieved, and deleted correctly.</p></li></ul><h1 local-id="27ef21bf-ad7d-3518-87e8-d4944865f799" id="SwiftDataIntermediate-Recap">Recap</h1><p local-id="f80f7cf3-5872-3d18-801a-9a0584afda53">This chapter has guided us through the journey of building a robust persistence layer with SwiftData, emphasizing two key architectural patterns: the Repository Pattern and the Active Record Pattern.</p><ul local-id="aa6eeb94-75ed-3996-b058-afd73d8eb3fe"><li local-id="aa1a91df-6e9b-317d-8eb4-72f7a4e5287d"><p local-id="3713a902-24cb-3e08-9173-16a7172ecf66"><strong>Repository Pattern Recap:</strong></p><p local-id="0d622a3f-f2c4-3152-bc9e-1899893f4a9c">We started by setting up our persistence environment using a singleton <code>DataBase</code> class that holds a shared <code>PersistenceStack</code>. This stack is responsible for initializing the <code>ModelContainer</code> and <code>ModelContext</code>, ensuring that the persistence configuration remains consistent throughout the application. We then introduced the <code>GenericRepository</code> class—a generic abstraction over CRUD operations. By centralizing data access logic in this repository, we achieved a modular design that not only promotes reusability but also simplifies error handling and testing. This approach provides a solid foundation for managing persistent data while leaving room for future enhancements like caching, background synchronization, or even real-time updates.</p></li><li local-id="eb9a0eca-f28c-311c-ae44-b46cc564e9fe"><p local-id="3f5dab75-867e-33e7-bee0-4fab47aa29ea"><strong>Active Record Pattern Recap:</strong></p><p local-id="6a82cf60-b822-3622-ac01-4ccd89cdf9d9">Building on the repository foundation, we implemented the Active Record pattern by defining an <code>ActiveRecord</code>protocol that extends the <code>PersistentModel</code> protocol. This protocol requires models to support instance methods (<code>save()</code> and <code>delete()</code>) and static methods (<code>fetchAll()</code> and <code>find(byID:)</code>) for data operations. The power of Swift’s protocol extensions allowed us to provide default implementations for these methods. Each method internally creates an instance of <code>GenericRepository</code> to perform the actual CRUD operation, thus keeping the persistence logic centralized while offering a more intuitive, object-oriented API. This design empowers models to “save themselves” and handle their own persistence, making the code cleaner and reducing boilerplate.</p></li></ul><blockquote local-id="8b00cbdf-67f9-35c5-8df9-9565cf2a12c5"><p local-id="3e125247-07c6-3c34-893a-b081857e93e0">Combining these two patterns delivers the best of both worlds. The Repository Pattern offers decoupled, centralized management of data access, while the Active Record Pattern delivers convenience and simplicity directly within the model. For small-to-medium projects, this blend is particularly effective, enabling rapid development with minimal redundancy. However, it’s important to consider that for highly complex applications, further separation of concerns might be necessary.</p></blockquote><p local-id="b1c659a0-8400-3ca7-ab7f-e3e86d2b38c8">In summary, by understanding and applying these patterns, you’re equipped to build scalable, maintainable, and efficient iOS applications using SwiftData. Whether you’re handling basic CRUD operations or planning to extend your app with advanced features like caching and synchronization, this architectural foundation will significantly boost both development efficiency and code quality. Use this chapter as a blueprint and feel free to adapt it to meet the unique needs of your project.</p><h2>Attachments</h2><ul><li><a href="attachments/att1209008249_sdi.png">sdi.png</a></li></ul>

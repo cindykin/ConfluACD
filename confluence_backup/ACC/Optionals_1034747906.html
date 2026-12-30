@@ -1,0 +1,127 @@
+<meta charset="utf-8"><h1>Optionals</h1>
+<p local-id="a12a2c81-fcaa-3155-9d65-7fd94454327b">In this lesson, we will explore the importance of Optionals in programming, how they work in the Swift language, and how they can improve the safety of our code.</p><p local-id="af52a0d5-021b-341d-ba0f-3fa15981cd07">Null values play a critical role in programming by representing the absence of data or an undefined state. However, many languages handle nulls in ways that can lead to unpredictable errors and compromise safety. Languages without explicit, safe handling for null values may allow developers to unintentionally access uninitialized variables, leading to potential crashes or unexpected behavior.</p><p local-id="f52dd582-8ffb-3ec8-ba80-4cb9a8b3ba4c">Swift addresses this issue by introducing <em>Optionals</em>, a special type designed to handle values that may be present or absent. By wrapping values in an <code>Optional</code>, Swift ensures that developers check whether a variable contains a value or is <code>nil</code> before using it, significantly reducing common errors associated with null handling. Declared with a question mark (<code>?</code>), such as in <code>String?</code>, an <em>Optional</em> indicates that a variable might hold a value or be empty, resulting in a safer, more predictable programming experience. This approach to null safety is a key reason why Swift is considered <em>type-safe</em>, helping to prevent issues commonly seen in languages with more lenient null handling.</p><h3 local-id="a93d6c0c-1fd4-3b59-a6e4-981748904536" id="Optionals-DeclaringanOptional">Declaring an Optional</h3><p local-id="4676d9f7-c2bc-3d6b-b67b-898ee5117e1e">When we declare a variable or constant that has an optional indicator at the end, we make it clear that the stored value can be <code>nil</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var name: String? = &quot;Carl&quot;
+var age: Int!
+
+print(name?.uppercased())*</pre>
+</div></div><p local-id="9fcbb7e4-d750-3e04-bd95-607e88eb442c">The use of <code>!</code> indicates that the variable doesn’t need to be initialized within the object constructor, but ensures that its value will be present at runtime. If the value is not present, attempting to access it will result in an execution error, causing the application to terminate immediately. They are called <code>Implicitly Unwrapped Optionals</code>. You can still check if this optional is <code>nil</code> the same way as one declared with <code>?</code>.</p><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="927a8f41-83ca-39c9-a0c3-22a9353eee1f">If you define a variable without assigning a value to it, as in the case of the variable <code>age</code>, the value will be <code>nil</code>by default.</p></div></div><p local-id="1cfadc6c-6026-3647-9c37-48a4990b7d91">It’s important to understand that we use the <code>?</code> symbol to indicate that the variable <code>name</code> is optional. In practical terms, this means that if <code>name</code> is <code>nil</code> the <code>*uppercased*</code> method will not be called. This way, the language makes it very clear when we should be concerned about a variable’s potential absence of value.</p><p local-id="83fecc34-9b38-3c26-b9cc-f1272987bc8e">Another important point to understand is the value <code>Optional(&quot;Carl&quot;)</code>, which appeared in the console. Observe that this value is wrapped in an optional, which can get in the way of development, as it’s often necessary to directly access the value. In this case, it’s necessary to unwrap it. So, let's name three ways of unwrapping optional values.</p><h1 local-id="38c7a54c-24a2-347c-b1ea-2e11651cabc6" id="Optionals-Unwrapping"><em>Unwrapping</em></h1><p local-id="83d5680e-1fb0-38a4-ab05-fccacd57da97">In Swift, unwrapping is the process of accessing the underlying value of an <em>Optional</em>, revealing the actual data (if present) that’s wrapped inside. Since <em>Optionals</em> are a way to safely handle values that could be <code>nil</code>, Swift doesn’t allow direct access to their contents without unwrapping. Unwrapping confirms that an <em>Optional</em> does contain a value, which helps to prevent runtime errors that can occur if we accidentally access a <code>nil</code> value. Swift offers several techniques for unwrapping, such as <strong>Forced Unwrapping</strong> (<code>!</code>) , <strong>Optional Binding</strong> (<code>if let</code> or <code>guard let</code>) and <strong>Nil Coalescing</strong> (<code>??</code>). Shall we learn a bit about each one in this section?</p><h3 local-id="ddb78d84-0096-3842-995a-74411e3ff7ad" id="Optionals-ForceUnwrapping"><em>Force Unwrapping</em></h3><p local-id="a07eb914-a3a0-3600-83b7-39697738e6a3">In this format, we should use the <code>!</code> symbol to unwrap the value. However, it’s necessary to be very careful, because we are taking a risk by doing this, since the existence of value is not guaranteed and no test will be done to verify it. If the value doesn’t exist, a runtime exception will be triggered, causing the application to crash.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">print(name!.uppercased())</pre>
+</div></div><h3 local-id="a41491d2-5a1e-32cd-a074-566a673a615d" id="Optionals-SafeUnwrappingwithOptionalBinding"><em>Safe Unwrapping</em> with <em>Optional Binding</em></h3><p local-id="ee4feb0a-cf83-3487-89d3-fd1ee94c913e">To unwrap our values securely and be able to act in the case of unexpected <code>nil</code> values, we can use three different approaches. The first one is the use of <code>if</code> to check whether the value is <code>nil</code> or not:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">*if name != nil {
+	print(name!.uppercased())
+} else {
+	print*(&quot;There is no name in the variable&quot;)
+}</pre>
+</div></div><p local-id="3b515c72-07f1-3a38-a7f9-abe808939b9d">The other two work through something we call <code>optional binding</code>, where we check whether there is value or not and make it available via a temporary variable or constant that will act within the defined scope.</p><p local-id="4432f704-d444-35c1-bcc2-811708176f91">If we are going to use <code>if</code>, we should use the reserved word <code>let</code> to assign the value (if it exists) to a new constant, or var to a new variable.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">if let unwrappedName = name {
+	print(unwrappedName.uppercased())
+}</pre>
+</div></div><p local-id="73a464db-29b6-3f3c-947d-bcd71afb1a06">We could read this code as: &quot;if the <code>optional</code> <code>string</code> returned by the variable <code>name</code> contains a value, create a new constant called <code>unwrappedName</code> with the value contained in <code>name</code>”.</p><p local-id="7fbd6e0f-ed78-302c-8127-339aec704fc9">If the value exists, we have access to <code>unwrappedName</code> within the scope of the <code>if</code> curly brackets, making it unnecessary to use <code>!</code> to unwrap the value.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="e7d30a93-726b-3851-bc40-26055e0dcc96">You can include multiple <code>optional bindings</code> to the same if, but if any of them fails, it will not enter the if scope.</p>
+</div></div><p local-id="cedcf221-e983-3263-a475-c578af335291">Another option we have is <code>guard</code>, which does the same thing as <code>if</code>. However, if the check fails, it will exit the function where it’s being used. If the unwrap is a success, the variable becomes free to be used throughout the function scope:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">guard let unwrappedName = name else { return }
+print(unwrappedName.uppercased())</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="f257cc03-ce3d-3bb8-9491-5ae787826019">This format is particularly useful when you need to use the value within several parts of the scope, as it avoids the need to call <code>if</code> multiple times.</p>
+</div></div><h3 local-id="cb513e82-a5c3-3e6d-a118-e9ca1b90f2e1" id="Optionals-Defaultvalueoperator">Default value operator</h3><p local-id="a7029b57-fce4-378d-b70c-a3088bb0faed">One last option we have for unwrapping our values is to assign a default value if they’re <code>nil</code>. We do this using the operator <code>??</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let unwrappedName = name ?? &quot;Default Name&quot;</pre>
+</div></div><p local-id="c7dad9af-9593-39bc-ba1f-8ef94dfd4e93">This operator is essentially a shorter version of an <code>if</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let unwrappedName = name != nil ? name! : &quot;Default Name&quot;</pre>
+</div></div><h3 local-id="ff67e9b3-8421-3cf4-a028-10dbb251b412" id="Optionals-OptionalChaining"><strong>Optional Chaining</strong></h3><p local-id="dc1b1735-781f-3524-a375-0083edd48f30">Optional chaining is the way Swift allows access to properties, methods, and subscripts on an optional object that might be <code>nil</code>. This means that if the optional contains a value, the accessed properties, methods and subscripts will succeed. However, if the optional holds a <code>nil</code> value, any chained values will also return <code>nil</code>.</p><p local-id="fb155cbc-872c-39cb-ae0b-a52302faeadd">This technique allows multiple calls to be linked in a single chain. If any part of the chain fails to return a value, the entire chain will return <code>nil</code>.</p><p local-id="d2f04025-9825-3083-84b4-c70b8ce546b6">To demonstrate the benefits of using optional chaining in the code, consider the Builder Pattern. One of the most common <em>Design Patterns</em> in the iOS Programming, it’s defined by the ability to build an object by adding each part incrementally. So, we can think about each part of the build process as being an optional.</p><p local-id="eaafc3f7-5256-3970-ad8c-0cccaf920426">To illustrate this, let’s use a pizza preparation process in which each component (like <code>Dough</code> and <code>Cheese</code>) is optional. Each part of the pizza-making process may or may not be present, so optional chaining is well-suited for this scenario.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Dough {
+    var type: String
+    var isCooked: Bool
+}
+
+struct Cheese {
+    var type: String
+    var isMelted: Bool
+}
+
+struct Pizza {
+    var dough: Dough?
+    var cheese: Cheese?
+    
+    func isReadyToServe() -&gt; Bool {
+        // Using optional chaining to check if both dough and cheese are ready
+        return (dough?.isCooked ?? false) &amp;&amp; (cheese?.isMelted ?? false)
+    }
+}</pre>
+</div></div><p local-id="2062926e-6ca0-3d33-8a58-acd1328f6dba">In this setup, <code>Pizza</code> has two optional properties: <code>dough</code> and <code>cheese</code>. The <code>isReadyToServe</code> function uses optional chaining to check if both components are prepared. If either <code>dough</code> or <code>cheese</code> is <code>nil</code>, the default value of <code>false</code> is used.</p><h3 local-id="78129193-803d-3e8c-98a2-9f236d98c054" id="Optionals-MakingaPizzawithOptionalChaining">Making a Pizza with Optional Chaining</h3><p local-id="d0420513-5374-3fe6-b6f3-708b4151f18f">Now, let’s create a simple function to make a pizza step-by-step and see how optional chaining helps in the process:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct PizzaBuilder {
+    private var pizza = Pizza()
+    
+    mutating func addDough(_ dough: Dough) -&gt; PizzaBuilder {
+        pizza.dough = dough
+        return self
+    }
+    
+    mutating func addCheese(_ cheese: Cheese) -&gt; PizzaBuilder {
+        pizza.cheese = cheese
+        return self
+    }
+    
+    func build() -&gt; Pizza {
+        return pizza
+    }
+}
+
+// Usage
+var builder = PizzaBuilder()
+let myPizza = builder
+    .addDough(Dough(type: &quot;Thin Crust&quot;, isCooked: true))
+    .addCheese(Cheese(type: &quot;Mozzarella&quot;, isMelted: true))
+    .build()
+
+if myPizza.isReadyToServe() {
+    print(&quot;Your pizza is ready to serve!&quot;)
+} else {
+    print(&quot;Your pizza needs more preparation.&quot;)
+}</pre>
+</div></div><p local-id="c3b46881-7749-3602-947f-cf6dd2503107">In this version, the <code>PizzaBuilder</code> struct allows us to add dough and cheese in a step-by-step manner. Using optional chaining in the <code>Pizza</code> struct, we can check if each component is ready without worrying about missing values causing errors. This simplifies tracking each part of the process and ensures that the pizza is only served when it’s fully ready.</p><h3 local-id="ab033d7b-daba-35ef-8fad-51d4b668591a" id="Optionals-SafeUnwrappingwithOptionalChaining">Safe Unwrapping with Optional Chaining</h3><p local-id="b488b045-a87d-3fbe-b3fc-ce6a607e52a1">It's possible to combine everything we saw up until now and unwrap the optional value by using optional chaining. To better understand how to work with it, let's take a quick tour by refactoring the Pizza model we made earlier to adapt to each possible safe unwrapping approach.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="a0b6a269-be12-3713-87b2-18c8ec01a037">We can apply the three approaches discussed in the &quot;Safe Unwrapping with Optional Binding&quot; section above.</p>
+</div></div><p local-id="a821dfd2-2b7e-30dd-bb43-5017fbe2d9c4">The first is the use of <code>if</code> to check whether the value is <code>nil</code> or not:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Pizza {
+    var dough: Dough?
+    var cheese: Cheese?
+    
+    func isReadyToServe() -&gt; Bool {
+      // Using optional chaining to safe unwrap if both dough and cheese are ready
+		    if dough?.isCooked != nil &amp;&amp; cheese?.isMelted != nil {
+				    return true
+		    } else {
+				    return false
+		    }
+    }
+}</pre>
+</div></div><p local-id="23c1ba22-94a8-39fa-a881-1eed2dcaf9ba">Just as we saw earlier, it’s possible to create an <code>optional binding</code> by using the <code>if let</code> to create a temporary variable that will check if the value exists.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Pizza {
+    var dough: Dough?
+    var cheese: Cheese?
+    
+    func isReadyToServe() -&gt; Bool {
+		    if let isCooked = dough?.isCooked,
+				   let isMelted = cheese?.isMelted {
+				    return isCooked &amp;&amp; isMelted
+		    }
+		    return false
+    }
+}</pre>
+</div></div><p local-id="195fc58a-1879-35b0-aef6-7c2a4e061d3c">We could read this code as: &quot;if the <code>optional</code> <code>Dough</code> returned by the variable <code>dough.isCooked</code> contains a value, create a new constant called <code>isCooked</code> with the value contained in <code>dough.isCooked</code>”. The same happens to the <code>isMelted</code>constant, then we check if both are ready to return the correct value. It’s also possible to use<code>guard let</code> to create a variable within the method scope.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Pizza {
+    var dough: Dough?
+    var cheese: Cheese?
+    
+    func isReadyToServe() -&gt; Bool {
+		    guard let isCooked = dough?.isCooked,
+						  let isMelted = cheese?.isMelted else {
+							 return false
+		    }
+		    return isCooked &amp;&amp; isMelted
+    }
+}</pre>
+</div></div><p local-id="af6c51c6-e56a-3406-94eb-cc38e201fe32">By using this approach, our temporary variables can be accessed throughout the <code>isReadyToServe</code> Method, having the same value as the optional value inside the variable.</p><h2 local-id="c6af177b-08d3-30b9-b894-84b42a8c46a0" id="Optionals-OptionalInitialization">Optional Initialization</h2><p local-id="9a4b74c7-3698-32f5-8b88-52fd81e4ab6e">Another case in which Optionals can be particularly useful is during the Initialization process. Since this is the moment that a new object is constructed, Swift also allows the developer to be unsure of the initialization. One of the most common failable initalizers is <code>Int</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let number = Int(&quot;5&quot;)</pre>
+</div></div><p local-id="0c865903-7398-3187-b712-4b339aa059d7">The result <code>Int(&quot;5&quot;)</code> is an optional, since it’s not possible to know what kind of String the user will pass during the initialization. Depending on the user’s input, it may not be a valid string.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="3795ed09-22eb-37c6-ba4a-e0d86929aaef">For example, in the case of <code>Int(&quot;m;&quot;)</code>, the initializer would return <code>nil</code> value.</p>
+</div></div><h2 local-id="8ff96de3-298b-3101-a5d4-b2a16dae1f8e" id="Optionals-Challenge">Challenge</h2><p local-id="7c9e599c-096a-3701-9683-fe8d86224807">Considering everything we discussed about optionals in the chapter, it’s time to get to work. Using CLI tools, create a Function that automatically unwraps the value of any String into an Integer. If the value isn’t a valid number, the function should stop the process, display the error that occurred in the Command Line, and prompt the user to enter another input.</p><h2 local-id="c786eadb-b1e4-3089-b93f-45fc7bd0021a" id="Optionals-Recap">Recap</h2><p local-id="ade89e47-4b9a-3a97-91b8-a03158b75e7d">Optionals are a core feature of Swift, designed to help developers safely handle the possibility of missing values. By using optionals, Swift explicitly indicates when a variable or constant may not have a value. This is indicated by using <code>?</code> for standard optionals and <code>!</code> for implicitly unwrapped optionals, allowing developers to control how and when optional values are accessed.</p><p local-id="7fd03645-dda1-36d6-b6a9-862a58d2b483">When declaring an optional variable (e.g., <code>var name: String?</code>), Swift requires that you &quot;unwrap&quot; it to access its value safely, ensuring that the variable is not <code>nil</code> before use. There are several ways to do this:</p><ol start="1" local-id="5a83e8ce-f6e1-361d-bcba-ea37f157ccd1"><li local-id="be45d63a-7f94-36a9-be79-bd78d3b05a2c"><p local-id="b8e5a541-13a5-3f3d-b874-504a4ba99b07"><strong>Force Unwrapping (</strong><code>!</code><strong>)</strong>: Using <code>!</code> to access an optional's value directly. This should be done carefully, as a <code>nil</code> value will cause a runtime error.</p></li><li local-id="66b2dd5c-9bb2-32aa-8d21-5a7010d19573"><p local-id="34647477-242b-36ce-8e4d-3ef0f4e46aa5"><strong>Safe Unwrapping with Optional Binding</strong>: Using <code>if let</code> or <code>guard let</code> to safely unwrap and access a value if it exists, avoiding potential crashes.</p></li><li local-id="de63233a-f5d6-3403-a260-fa7f6112b279"><p local-id="d781d8fe-210b-3fc0-8874-b852ca7eab8d"><strong>Nil-Coalescing Operator (</strong><code>??</code><strong>)</strong>: Setting a default value if the optional is <code>nil</code>, providing a safer way to handle unwrapping without conditions.</p></li></ol><p local-id="64bed800-c77b-399f-9009-77b5a850fab2">There are also other important ways to work with optionals to prevent possible errors that the code isn't able to check, such as:</p><ol start="1" local-id="10973b4f-2bd4-34e6-815c-cd100a4ac38e"><li local-id="60a9913c-c7e4-3f7f-804d-990c2931b392"><p local-id="8540dec8-a9d6-3959-a7ea-640beb428075"><strong>Optional Chaining:</strong> Returns the value as <code>nil</code> if any element in the chain is <code>nil</code>, otherwise you receive the optional value.</p></li><li local-id="20d9caf6-b0e7-3aaf-b0b5-78f844a06dc9"><p local-id="305600e9-c678-3609-93ee-369e3b3b055e"><strong>Optional Init:</strong> Attempts to create an object with the required init but returns <code>nil</code> if initialization fails..</p></li></ol><p local-id="63a97a22-33dd-3b5b-92d3-24d6f5ae9a03">Understanding and mastering optionals will enhance your ability to handle data safely and effectively in Swift.</p>

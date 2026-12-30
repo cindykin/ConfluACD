@@ -1,0 +1,398 @@
+<meta charset="utf-8"><h1>09 - Asynchronous programming, from Swift concurrency to asyncio</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="17d634489664" class="confluenceTable"><tbody><tr data-local-id="aeaf0df82be4"><td data-highlight-colour="#f4f5f7" data-local-id="6e6332608036" class="confluenceTd"><p local-id="9b24f4b92640"><strong>Block</strong></p></td><td data-local-id="cb7b6be6a56d" class="confluenceTd"><p local-id="66dee6cfffaf"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">CONCURRENCY</span>
+ Concurrency</p></td></tr><tr data-local-id="37cd8dc00d5f"><td data-highlight-colour="#f4f5f7" data-local-id="501297f8fc13" class="confluenceTd"><p local-id="e74f74754b6e"><strong>Builds on</strong></p></td><td data-local-id="e17cec97f1f6" class="confluenceTd"><p local-id="275d8f9e2a74"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+ async await, Task, TaskGroup, async let, cancellation, actors, Sendable</p></td></tr><tr data-local-id="999c4b57bf2b"><td data-highlight-colour="#f4f5f7" data-local-id="1430f33466f4" class="confluenceTd"><p local-id="e551fb0e20fd"><strong>Introduces</strong></p></td><td data-local-id="46a9e0e33c98" class="confluenceTd"><p local-id="415b11797698"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+ Coroutine objects, single-threaded event loop, asyncio task model, to_thread</p></td></tr><tr data-local-id="198c52c720c4"><td data-highlight-colour="#f4f5f7" data-local-id="10c24bd24ac1" class="confluenceTd"><p local-id="848eba2c12e5"><strong>Why it matters for AI</strong></p></td><td data-local-id="94dc8ce01ff9" class="confluenceTd"><p local-id="32be593a30e8">LLM API clients and serving frameworks are async. Downloading datasets is an async job.</p></td></tr><tr data-local-id="7f5d0be75541"><td data-highlight-colour="#f4f5f7" data-local-id="7f5a3cf1a26e" class="confluenceTd"><p local-id="5f32762b414e"><strong>Related pages</strong></p></td><td data-local-id="f364937693a1" class="confluenceTd"><p local-id="8031e334f1f5"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573991944/10+-+Threads+processes+executors+and+the+GIL" data-linked-resource-id="2573991944" data-linked-resource-version="2" data-linked-resource-type="page">10 - Threads, processes, executors, and the GIL</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573795359/E+-+Python+concurrency+cheat+sheet" data-linked-resource-id="2573795359" data-linked-resource-version="2" data-linked-resource-type="page">E - Python concurrency cheat sheet</a></p></td></tr></tbody></table></div><p local-id="627926c3ebea"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611394236 {padding: 0px;}
+div.rbtoc1798611394236 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611394236 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611394236'>
+<ul class='toc-indentation'>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-WhatyoualreadyknowfromSwift'>What you already know from Swift</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Coroutines'>Coroutines</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Onethread,oneloop'>One thread, one loop</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Startingwork:tasks,gather,andtaskgroups'>Starting work: tasks, gather, and task groups</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Cancellationisanexception'>Cancellation is an exception</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Sharedstatewithoutactors'>Shared state without actors</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Asynciterationandasynccontextmanagers'>Async iteration and async context managers</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Blockingtheloop'>Blocking the loop</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Comparingaconcurrentdownloaderinbothlanguages'>Comparing a concurrent downloader in both languages</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-WhereasyncappearsinAImodelcode'>Where async appears in AI model code</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Debuggingarunningasyncprogram'>Debugging a running async program</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-TrapsforSwiftdevelopers'>Traps for Swift developers</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Goingfurther'>Going further</a></li>
+<li><a href='#id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-References'>References</a></li>
+</ul>
+</div><p local-id="6f562d28e8cd">Python's <code>async</code> and <code>await</code> look like Swift's: one thread, one event loop, and coroutines that run only when something awaits them. A Swift developer who carries over the Swift model will write code that never starts, code that freezes the whole program, and code that swallows cancellation.</p><h2 local-id="b8a8f5072a16" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-WhatyoualreadyknowfromSwift">What you already know from Swift</h2><p local-id="721bff9c9574">Swift concurrency gives you structured concurrency, cooperative cancellation, actors for isolation, and <code>Sendable</code> checked by the compiler. Tasks run on a cooperative thread pool sized to the CPU cores, so <code>async</code> code in Swift can run in parallel across cores. Blocking a pool thread is a bug because the pool is small, but it doesn't stop the other threads.</p><p local-id="aec3ffa0498f">Python's <code>asyncio</code> shares the vocabulary and half of the ideas. The table below bridges the whole page. Read it now, and come back to it whenever a line of Python async code surprises you.</p><div class="table-wrap"><table data-layout="default" data-local-id="bd530c7bc5a2" class="confluenceTable"><tbody><tr data-local-id="e2db2f6fc47f"><th data-highlight-colour="#deebff" data-local-id="9e046b7d457f" class="confluenceTh"><p local-id="646d409cbd52">What a Swift developer expects</p></th><th data-highlight-colour="#deebff" data-local-id="7fd7c5662976" class="confluenceTh"><p local-id="5a0534c26195">What Python actually does</p></th></tr><tr data-local-id="e9ae28060127"><td data-local-id="4d579f4b8698" class="confluenceTd"><p local-id="1283331d4685">Calling an <code>async</code> function without <code>await</code> is a compile error</p></td><td data-local-id="5229a844e8da" class="confluenceTd"><p local-id="fba5debd32ee">Calling an <code>async def</code> returns a coroutine object and runs nothing. Forgetting <code>await</code> produces a runtime warning, &quot;coroutine was never awaited&quot;</p></td></tr><tr data-local-id="45db5426f7e0"><td data-local-id="94c18685351e" class="confluenceTd"><p local-id="225866d15a49"><code>Task { }</code> schedules work that may run on any thread of the cooperative pool</p></td><td data-local-id="97bb5507f159" class="confluenceTd"><p local-id="5b41bcb88e57"><code>asyncio.create_task</code> schedules work on the same single thread. Two tasks never run at the same instant</p></td></tr><tr data-local-id="470730dd4551"><td data-local-id="510ecd7f33eb" class="confluenceTd"><p local-id="16fed2d51988"><code>async let a = f()</code> and <code>async let b = g()</code> run in parallel</p></td><td data-local-id="d0440874395b" class="confluenceTd"><p local-id="ba03d9944c3a"><code>asyncio.gather(f(), g())</code> interleaves them on one thread. They overlap only while waiting</p></td></tr><tr data-local-id="968a9cde225f"><td data-local-id="b09c1b1b64d8" class="confluenceTd"><p local-id="a58e4aa851a9"><code>withTaskGroup</code> is structured: children finish before the scope exits</p></td><td data-local-id="be9b633d238c" class="confluenceTd"><p local-id="bb6fc73136c9"><code>asyncio.TaskGroup</code> (3.11+) is structured in the same way. <code>gather</code> and a bare <code>create_task</code> aren't</p></td></tr><tr data-local-id="82c05b5df9cf"><td data-local-id="cb48014b7262" class="confluenceTd"><p local-id="0c0ef4be3a4b">Cancellation is cooperative: code checks <code>Task.isCancelled</code> or calls <code>Task.checkCancellation()</code></p></td><td data-local-id="05b7be4415d0" class="confluenceTd"><p local-id="0a29017afdb4">Cancellation raises <code>CancelledError</code> inside the coroutine at its next <code>await</code>. Catching it without re-raising breaks cancellation</p></td></tr><tr data-local-id="5bda16a57341"><td data-local-id="f9863fe0ca73" class="confluenceTd"><p local-id="bfb4cde692b5">Actors serialize access to mutable state</p></td><td data-local-id="6139532aaf64" class="confluenceTd"><p local-id="c12ffc01c95b">There are no actors. One thread means no data race between two awaits, but state can change across an <code>await</code></p></td></tr><tr data-local-id="72f7634ff8d5"><td data-local-id="6d5390ac34a5" class="confluenceTd"><p local-id="bc20de22ed57"><code>Sendable</code> is checked at compile time</p></td><td data-local-id="2ace0986e2b2" class="confluenceTd"><p local-id="68f811346d75">Nothing is checked. Anything can be shared</p></td></tr><tr data-local-id="972071c2c0b7"><td data-local-id="db4d24119a3d" class="confluenceTd"><p local-id="6b2015826084">Blocking a pool thread slows the pool</p></td><td data-local-id="bb1f5e800713" class="confluenceTd"><p local-id="c596b7b8df28">Blocking the event loop thread freezes every coroutine in the program</p></td></tr><tr data-local-id="1016460ce65f"><td data-local-id="fe1808d9c69d" class="confluenceTd"><p local-id="0453101e088b">A <code>MainActor</code> exists for UI work</p></td><td data-local-id="2689d1a765f8" class="confluenceTd"><p local-id="3a971d4cf19d">The loop is the main thread by default. There is no isolation annotation</p></td></tr></tbody></table></div><h2 local-id="581df56dbc75" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Coroutines">Coroutines</h2><p local-id="8830b3502c3a">An <code>async def</code> function is a factory for coroutine objects. Calling it builds the object and returns immediately. Nothing inside the body runs until an event loop drives the object, either because a caller awaits it or because it was wrapped in a task.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="508b69f9a4ff"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchReviews(from url: URL) async throws -&gt; [Review] {
+    let (data, _) = try await URLSession.shared.data(from: url)
+    return try JSONDecoder().decode([Review].self, from: data)
+}
+
+// Inside an async context:
+let reviews = try await fetchReviews(from: url)</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="4d192382abed"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+import json
+
+import httpx
+
+async def fetch_reviews(client: httpx.AsyncClient, url: str) -&gt; list[dict]:
+    response = await client.get(url)
+    response.raise_for_status()
+    return json.loads(response.text)
+
+async def main() -&gt; None:
+    async with httpx.AsyncClient() as client:
+        reviews = await fetch_reviews(client, &quot;https://example.com/reviews.json&quot;)
+        print(len(reviews))
+
+asyncio.run(main())</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="51b078e4378b">The entry point is <code>asyncio.run(main())</code>, which creates the event loop, runs the coroutine to completion, and closes the loop. Swift gets the same effect from <code>@main</code> on an <code>async</code> entry point. The client is opened with <code>async with</code>, the asynchronous form of the <code>with</code> statement from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">page 07</a>, because closing it may itself await. And the function returns an ordinary list, with no <code>throws</code> marker, because Python exceptions propagate through <code>await</code> the same way they propagate through a normal call.</p><p local-id="b01c9164162c">The trap is calling without awaiting.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">async def fetch_reviews(client, url):
+    response = await client.get(url)
+    return response.json()
+
+async def main(client):
+    fetch_reviews(client, &quot;https://example.com/reviews.json&quot;)  # runs nothing</pre>
+</div></div><p local-id="257fdfc6f9eb">Python prints a warning at exit, <code>RuntimeWarning: coroutine 'fetch_reviews' was never awaited</code>, and the request is never sent. The reason is the object model from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a>: the call built a coroutine object and bound it to nothing, so the object was garbage collected unexecuted. Swift refuses to compile the equivalent. Python tells you at runtime, and only if the warning isn't filtered out.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="fcfb8111b571"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ A coroutine object is data, and <code>await</code> is the verb. <code>result = fetch_reviews(...)</code> gives you the coroutine, not the list. <code>result = await fetch_reviews(...)</code> gives you the list. Python treats the coroutine as a value because generators, which coroutines are built on, were values first.</p></div></div><p local-id="cdc48ab67df1"><code>await</code> is allowed only inside an <code>async def</code> body. At module level it is a <code>SyntaxError</code>, except in Jupyter and IPython, which already run an event loop and accept top-level <code>await</code> in a cell.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">&gt;&gt;&gt; reviews = await fetch_reviews(client, url)   # works in a notebook cell</pre>
+</div></div><p local-id="cd076a4f8d1b">The same notebook fails on <code>asyncio.run(main())</code> with <code>RuntimeError: asyncio.run() cannot be called from a running event loop</code>, because the notebook's loop is already running. Use <code>await main()</code> in a cell instead. Scripts do the opposite: <code>asyncio.run</code> at the bottom, never a bare <code>await</code>.</p><h2 local-id="7158bb5d921a" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Onethread,oneloop">One thread, one loop</h2><p local-id="7a4a4fd61226">The event loop is a scheduler that runs on one thread. It keeps a queue of ready tasks, runs one until it awaits something that isn't ready, then picks the next. No two coroutines execute at the same instant. Concurrency comes from interleaving at <code>await</code> points, which is why asyncio is called cooperative: a coroutine that never awaits never yields the thread.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="2352" src="attachments/att2573795350_09-async-1-941ccd39.png"></span><p local-id="48c7f24ea401"><em>The loop runs one coroutine at a time and switches only at an </em><code>await</code><em> that isn't ready.</em></p><p local-id="37ac114f2715">Swift's cooperative pool has the same switching rule, but it has one thread per core, so two suspended-and-resumed tasks can run on different cores at the same time. Python's loop has exactly one thread. For I/O this makes no difference. A socket waits the same whether the waiting thread is one of eight or one of one. For computation it makes all the difference, which <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573991944/10+-+Threads+processes+executors+and+the+GIL" data-linked-resource-id="2573991944" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> covers.</p><h2 local-id="86a7656bf7bd" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Startingwork:tasks,gather,andtaskgroups">Starting work: tasks, gather, and task groups</h2><p local-id="5cff81f2fb79">A coroutine awaited directly runs inline, like a normal call that can pause. To run two things concurrently, you have to hand them to the loop as tasks.</p><h3 local-id="1f5cf95edc92" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-create_task">create_task</h3><p local-id="ce670a15b616"><code>asyncio.create_task(coro)</code> wraps a coroutine in a <code>Task</code>, schedules it, and returns the task immediately. The task runs the next time the current coroutine awaits.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="d246d9479960"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let task = Task {
+    try await fetchReviews(from: url)
+}
+let reviews = try await task.value</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="4ab2ab4d7df0"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+async def main(client, url):
+    task = asyncio.create_task(fetch_reviews(client, url))
+    # other work here runs before the task gets its first turn
+    reviews = await task
+    return reviews</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="1090ad0b4cee">The Python task runs on the same thread, interleaved with the caller. And the loop holds only a weak reference to the task. If you create a task and drop the returned object, the task can be garbage collected mid-flight. The documentation says to keep a reference, usually in a set or by awaiting the task. <code>TaskGroup</code> below solves this for you, which is one reason to prefer it.</p><h3 local-id="d4d99cc5baa9" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-gather">gather</h3><p local-id="86f221b0cdd3"><code>asyncio.gather</code> takes several awaitables, schedules them all, and returns their results in the same order.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="99de19ad2373"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">async let bugs = fetchReviews(from: bugsURL)
+async let praise = fetchReviews(from: praiseURL)
+let (bugReviews, praiseReviews) = try await (bugs, praise)</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="dfb5c7d34088"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+async def main(client, bugs_url, praise_url):
+    bug_reviews, praise_reviews = await asyncio.gather(
+        fetch_reviews(client, bugs_url),
+        fetch_reviews(client, praise_url),
+    )
+    return bug_reviews, praise_reviews</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="7ae525762dd0">While the Swift version may run the two fetches on two threads, the Python version interleaves them, and because both spend their time waiting on a socket, the wall time is the same. By default, an exception in any child propagates out of <code>gather</code> while the other children keep running in the background. <code>gather(..., return_exceptions=True)</code> returns exceptions as values in the result list instead, which is convenient for a batch of downloads where one failure should not cancel the report.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">results = await asyncio.gather(*(fetch_reviews(client, u) for u in urls),
+                               return_exceptions=True)
+failed = [u for u, r in zip(urls, results) if isinstance(r, Exception)]</pre>
+</div></div><p local-id="deec5553b3c4">The <code>*</code> unpacks the generator of coroutines into positional arguments, the call-site splat from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a>.</p><h3 local-id="85106c5d1dba" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-TaskGroup">TaskGroup</h3><p local-id="7a2131c937cb"><code>asyncio.TaskGroup</code>, added in 3.11, is the structured option and the closest relative of Swift's <code>withThrowingTaskGroup</code>. All tasks created in the group finish before the <code>async with</code> block exits. If one task raises, the others are canceled, and the exceptions are collected into an <code>ExceptionGroup</code>.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="21a4f77a43a3"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let all = try await withThrowingTaskGroup(of: [Review].self) { group in
+    for url in urls {
+        group.addTask { try await fetchReviews(from: url) }
+    }
+    var collected: [Review] = []
+    for try await reviews in group {
+        collected += reviews
+    }
+    return collected
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="fd25f830c264"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+async def fetch_all(client, urls):
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(fetch_reviews(client, url)) for url in urls]
+    return [review for task in tasks for review in task.result()]</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="c91629333aa2">Swift returns results as they arrive through <code>for try await</code>. Python's group has no iteration protocol, so you collect the task objects and read <code>task.result()</code> after the block, or append to a shared list from inside each task. Order in the Python version follows <code>urls</code>, which is often what a data pipeline wants.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="738c3beb30e2">Prefer <code>TaskGroup</code> for new code. It keeps references to its tasks, cancels siblings on failure, and can't exit with work still running. <code>gather</code> is what most tutorials use, because it predates <code>TaskGroup</code> by a decade.</p></div></div><h3 local-id="db9ccdde9a84" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Timeouts">Timeouts</h3><p local-id="0a71739c4e03"><code>asyncio.timeout(seconds)</code> is an async context manager that cancels the block when time runs out and raises <code>TimeoutError</code>. The older <code>asyncio.wait_for(coro, timeout)</code> wraps one awaitable.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+async def fetch_with_deadline(client, url):
+    async with asyncio.timeout(10):
+        return await fetch_reviews(client, url)</pre>
+</div></div><p local-id="2695808c6b38">Swift has no built-in timeout on <code>Task</code>. You race a sleep against the work in a group. Python's timeout works through cancellation, which is the next topic.</p><h2 local-id="c7ad9196282a" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Cancellationisanexception">Cancellation is an exception</h2><p local-id="8cd33485745e">In Swift, cancellation keeps the task running until it checks <code>Task.isCancelled</code> or calls <code>Task.checkCancellation()</code>, which throws. In Python, cancellation is delivered by calling <code>task.cancel()</code>, which arranges for <code>CancelledError</code> to be raised inside the coroutine at its next <code>await</code>. Code that doesn't await can't be canceled, and code that catches <code>CancelledError</code> and doesn't re-raise it can't be canceled either.</p></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="99e525cce24e"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span></p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="8de7e9ca9f88"> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func process(_ reviews: [Review]) async throws -&gt; [Label] {
+    var labels: [Label] = []
+    for review in reviews {
+        try Task.checkCancellation()
+        labels.append(try await classify(review))
+    }
+    return labels
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="f201069c5d2e"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+async def process(reviews):
+    labels = []
+    try:
+        for review in reviews:
+            labels.append(await classify(review))
+    except asyncio.CancelledError:
+        await save_partial(labels)   # cleanup is allowed
+        raise                        # then the cancellation must continue
+    return labels</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="7baaad59f079">The <code>raise</code> with no argument re-raises the current exception, as in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">page 07</a>. Leaving it out turns a canceled task into a task that finished normally with a partial result, and <code>TaskGroup</code> and <code>timeout</code> both rely on cancellation propagating, so a swallowed <code>CancelledError</code> breaks them too.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="65cd2f9284cc"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>  A bare <code>except Exception:</code> doesn't catch <code>CancelledError</code>, because since 3.8 it subclasses <code>BaseException</code> rather than <code>Exception</code>. That is deliberate: broad handlers written for network errors should not accidentally stop cancellation. A bare <code>except:</code> with no class does catch it, which is one more reason never to write one.</p></div></div><h2 local-id="f6031a7958b0" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Sharedstatewithoutactors">Shared state without actors</h2><p local-id="154d11f79dc4">Swift needs actors because tasks run in parallel. Python's loop runs one coroutine at a time, so two coroutines can't write the same list at the same instant. That removes data races in the memory-corruption sense. In Python, any state read before an <code>await</code> may have changed by the time the coroutine resumes.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+label_counts: dict[str, int] = {}
+
+async def tally(review):
+    label = await classify(review)          # another coroutine may run here
+    label_counts[label] = label_counts.get(label, 0) + 1</pre>
+</div></div><p local-id="747c0742baf3">The read-modify-write on the last line runs without any <code>await</code> in between, so it is safe. Move the <code>get</code> above the <code>await</code> and the count can go stale. A critical section is safe if it contains no <code>await</code>. When it must contain one, <code>asyncio.Lock</code> serializes it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+lock = asyncio.Lock()
+cache: dict[str, list[dict]] = {}
+
+async def cached_fetch(client, url):
+    async with lock:
+        if url not in cache:
+            cache[url] = await fetch_reviews(client, url)
+        return cache[url]</pre>
+</div></div><p local-id="8d2760a7993f"><code>asyncio.Queue</code> connects producers and consumers the way <code>AsyncStream</code> does in Swift, and <code>asyncio.Semaphore</code> limits how many coroutines enter a block at once. A semaphore is the standard way to cap concurrent API requests.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+limit = asyncio.Semaphore(5)
+
+async def classify_remote(client, review):
+    async with limit:                        # at most five requests in flight
+        response = await client.post(&quot;https://api.example.com/classify&quot;,
+                                     json={&quot;text&quot;: review[&quot;text&quot;]})
+        return response.json()[&quot;label&quot;]
+
+async def classify_all(client, reviews):
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(classify_remote(client, r)) for r in reviews]
+    return [t.result() for t in tasks]</pre>
+</div></div><p local-id="aac18310ec4f">Every task is created at once, and the semaphore admits five at a time. In Swift, the same shape is a task group whose body awaits a limiting actor or adds tasks in slices of five.</p><h2 local-id="a96b6e5a4eb9" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Asynciterationandasynccontextmanagers">Async iteration and async context managers</h2><p local-id="1ee024f47031"><code>async for</code> iterates an asynchronous iterator, an object whose <code>__anext__</code> is a coroutine. Streaming responses from a language model API are the most common case: each chunk arrives from the network, so each step of the loop awaits.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">async def print_stream(stream):
+    async for chunk in stream:
+        print(chunk.text, end=&quot;&quot;, flush=True)</pre>
+</div></div><p local-id="0c5aa35d7388"><code>async with</code> enters and exits an asynchronous context manager, one whose <code>__aenter__</code> and <code>__aexit__</code> await. <code>httpx.AsyncClient</code>, <code>asyncio.TaskGroup</code>, <code>asyncio.timeout</code>, and <code>asyncio.Lock</code> all use it. Swift has <code>for try await</code> over an <code>AsyncSequence</code> and no direct equivalent of <code>async with</code>, and resource scoping in Swift uses <code>defer</code> and structured tasks.</p><p local-id="24114abb79c5">An async generator is an <code>async def</code> with <code>yield</code>, and it is how you write your own async iterator, the same way a generator is how you write an iterator in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450694/04+-+Collections+and+iteration" data-linked-resource-id="2574450694" data-linked-resource-version="2" data-linked-resource-type="page">page 04</a>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">async def review_pages(client, base_url, pages):
+    for page in range(pages):
+        yield await fetch_reviews(client, f&quot;{base_url}?page={page}&quot;)</pre>
+</div></div><h2 local-id="6da52ea6b7b4" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Blockingtheloop">Blocking the loop</h2><p local-id="8063a92699f5">The loop switches coroutines only at an <code>await</code> that isn't ready. A function that computes for two seconds without awaiting holds the thread for two seconds, and every other coroutine, including the ones serving a web request or feeding a progress bar, waits. <code>time.sleep</code> is the textbook offender, so is any CPU-heavy call, and so is any library that does synchronous I/O, such as <code>requests</code> or a plain <code>open()</code> on a slow disk.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+import time
+
+async def fetch_and_clean(client, url):
+    reviews = await fetch_reviews(client, url)
+    cleaned = [clean_review(r[&quot;text&quot;]) for r in reviews]   # CPU-bound, holds the loop
+    time.sleep(1)                                          # blocks everything
+    return cleaned</pre>
+</div></div><p local-id="98296356def2">For ten reviews, the list comprehension is instant, and nobody notices. For a hundred thousand reviews it holds the loop for seconds, and the other downloads in the task group make no progress even though their sockets are ready. Swift developers expect the pool to absorb this, while Python has no pool here.</p><p local-id="b3b5d652ac08">The fix is <code>asyncio.to_thread</code>, which runs a synchronous function in a worker thread and awaits its result.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+def clean_all(reviews):
+    return [clean_review(r[&quot;text&quot;]) for r in reviews]
+
+async def fetch_and_clean(client, url):
+    reviews = await fetch_reviews(client, url)
+    cleaned = await asyncio.to_thread(clean_all, reviews)
+    await asyncio.sleep(1)   # the async sleep yields the loop
+    return cleaned</pre>
+</div></div><p local-id="5130c92a003f"><code>to_thread</code> moves the call to the loop's default thread pool. The loop stays responsive because the worker thread does the waiting, and for pure-Python work the cleaning still uses one core at a time. The GIL in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573991944/10+-+Threads+processes+executors+and+the+GIL" data-linked-resource-id="2573991944" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> explains why, and when to reach for a process pool instead. <code>loop.run_in_executor(executor, fn, *args)</code> is the older spelling and the one that accepts a custom executor, which is how you plug a process pool into an async program.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="16d331286d4c"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>  <code>time.sleep</code> inside a coroutine is the most common freeze in beginner async code. It blocks because it is an ordinary function that tells the operating system to pause the thread. The loop lives on that thread. <code>await asyncio.sleep(n)</code> suspends only the coroutione.</p></div></div><h2 local-id="b53e97843135" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Comparingaconcurrentdownloaderinbothlanguages">Comparing a concurrent downloader in both languages</h2><p local-id="d5c1f1c6a8d2">In the example below, we fetch several review files with a deadline, at most four at a time, tolerating individual failures.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="544ba3645bf0"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func downloadAll(_ urls: [URL]) async -&gt; [URL: Result&lt;[Review], Error&gt;] {
+    await withTaskGroup(of: (URL, Result&lt;[Review], Error&gt;).self) { group in
+        for url in urls {
+            group.addTask {
+                do {
+                    return (url, .success(try await fetchReviews(from: url)))
+                } catch {
+                    return (url, .failure(error))
+                }
+            }
+        }
+        var results: [URL: Result&lt;[Review], Error&gt;] = [:]
+        for await (url, result) in group {
+            results[url] = result
+        }
+        return results
+    }
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="da163d12cb16"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+import json
+
+import httpx
+
+MAX_IN_FLIGHT = 4
+
+async def fetch_reviews(client: httpx.AsyncClient, url: str) -&gt; list[dict]:
+    response = await client.get(url)
+    response.raise_for_status()
+    return json.loads(response.text)
+
+async def fetch_one(client, url, limit):
+    async with limit, asyncio.timeout(15):
+        try:
+            return url, await fetch_reviews(client, url)
+        except (httpx.HTTPError, json.JSONDecodeError) as error:
+            return url, error
+
+async def download_all(urls: list[str]) -&gt; dict[str, list[dict] | Exception]:
+    limit = asyncio.Semaphore(MAX_IN_FLIGHT)
+    async with httpx.AsyncClient() as client:
+        async with asyncio.TaskGroup() as group:
+            tasks = [group.create_task(fetch_one(client, url, limit)) for url in urls]
+    return dict(task.result() for task in tasks)
+
+if __name__ == &quot;__main__&quot;:
+    urls = [f&quot;https://example.com/reviews/{n}.json&quot; for n in range(1, 9)]
+    results = asyncio.run(download_all(urls))
+    for url, result in results.items():
+        status = &quot;failed&quot; if isinstance(result, Exception) else f&quot;{len(result)} reviews&quot;
+        print(f&quot;{url}: {status}&quot;)</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="8045afdef313">The Swift group returns results as they complete, while the Python group returns in list order. Swift's <code>Result</code> becomes &quot;return the exception as a value&quot;, which is the <code>gather(return_exceptions=True)</code> idea done by hand so that one bad file doesn't cancel the group. <code>TimeoutError</code> isn't in the except block because the file that takes more than fifteen seconds cancels its own task. The group sees the exception, cancels the siblings, and raises an ExceptionGroup, which is the behavior you want when the server is down rather than when one file is malformed. The <code>async with limit, asyncio.timeout(15)</code> line enters two context managers in one statement, which the <code>with</code> statement allows in both forms.</p><h2 local-id="5b3f215dda84" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-WhereasyncappearsinAImodelcode">Where async appears in AI model code</h2><p local-id="a7be2752fb16">Async is common in the parts of AI work that talk to the network and rare in the parts that compute.</p><div class="table-wrap"><table data-layout="default" data-local-id="61ff2a30a2f4" class="confluenceTable"><tbody><tr data-local-id="4e6ba4f9d63b"><th data-highlight-colour="#deebff" data-local-id="2981ac1d16d5" class="confluenceTh"><p local-id="65d68fc8eaff">You will see async in</p></th><th data-highlight-colour="#deebff" data-local-id="4bb271265955" class="confluenceTh"><p local-id="1b14087f5604">You won't see async in</p></th></tr><tr data-local-id="bcc3366a2f0d"><td data-local-id="4a34cbeeba2a" class="confluenceTd"><p local-id="f8f6d4e0a28b">Language model API clients: the OpenAI and Anthropic Python SDKs expose <code>AsyncOpenAI</code> and <code>AsyncAnthropic</code> alongside the synchronous clients</p></td><td data-local-id="a8486410711e" class="confluenceTd"><p local-id="35009d547d20">Training loops: <code>for batch in loader:</code> with <code>loss.backward()</code> is synchronous</p></td></tr><tr data-local-id="d9600f1692f9"><td data-local-id="2aa34837dc53" class="confluenceTd"><p local-id="72e16d3a6bd5">Serving: FastAPI endpoints are <code>async def</code> and await the model call or hand it to a thread</p></td><td data-local-id="6caa0bcb5dde" class="confluenceTd"><p local-id="95940d88b93f">NumPy, PyTorch tensor operations, MLX: synchronous calls into native code</p></td></tr><tr data-local-id="9dd1e418567b"><td data-local-id="b8479b0f72de" class="confluenceTd"><p local-id="44e356f21f69">Dataset fetching and scraping: many files, mostly waiting</p></td><td data-local-id="43d798d0c582" class="confluenceTd"><p local-id="249af662e116">Data preprocessing: CPU-bound loops, comprehensions, <code>DataLoader</code> workers</p></td></tr><tr data-local-id="21bb40b1b54a"><td data-local-id="a38ba500022c" class="confluenceTd"><p local-id="7fecef41a2b1">Apple's Foundation Models Python SDK: <code>await session.respond(prompt)</code> on an <code>fm.LanguageModelSession</code></p></td><td data-local-id="c05550f769e3" class="confluenceTd"><p local-id="7924fd35dd00">Notebook experiments, which are linear and synchronous by habit</p></td></tr><tr data-local-id="0dfebb58f3c2"><td data-local-id="6211da2fbdcc" class="confluenceTd"><p local-id="eba20e2e490e">Streaming tokens: <code>async for chunk in stream</code></p></td><td data-local-id="0e66e31c5588" class="confluenceTd"><p local-id="6c3a1d790190">Command-line tools that run one job and exit</p></td></tr></tbody></table></div><p local-id="38a9a4b4b1c9">The Foundation Models SDK is the closest example to home. Its session API is asynchronous the way <code>LanguageModelSession</code> is asynchronous in Swift, so the Python that drives Apple's on-device model looks like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import asyncio
+
+import apple_fm_sdk as fm
+
+async def label_review(session: fm.LanguageModelSession, text: str) -&gt; str:
+    return await session.respond(f&quot;Label this app review as bug, feature, praise, or other: {text}&quot;)
+
+async def main(reviews: list[str]) -&gt; list[str]:
+    model = fm.SystemLanguageModel()
+    available, reason = model.is_available()
+    if not available:
+        raise RuntimeError(f&quot;Foundation Models unavailable: {reason}&quot;)
+    session = fm.LanguageModelSession(instructions=&quot;Answer with one word.&quot;)
+    return [await label_review(session, text) for text in reviews]
+
+labels = asyncio.run(main([&quot;Crashes every time I open a photo&quot;, &quot;Love the new widgets&quot;]))</pre>
+</div></div><p local-id="186966e9965c">The list comprehension awaits one review at a time. This matters because the session is a single conversation, and a language model session doesn't accept concurrent requests in Python or Swift. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483638/13+-+MLX+and+Apple+s+AI+ecosystem" data-linked-resource-id="2574483638" data-linked-resource-version="2" data-linked-resource-type="page">page 13</a> covers the SDK and the <code>fm</code> command-line tool in full.</p><h2 local-id="fac75063740c" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Debuggingarunningasyncprogram">Debugging a running async program</h2><p local-id="8c992e58fe70">Python 3.14 added two commands that show what an async program is doing from outside, the equivalent of pausing in the Xcode debugger and reading the task tree.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">python -m asyncio ps 12345        # table of running tasks for process 12345
+python -m asyncio pstree 12345    # the same as an await tree</pre>
+</div></div><p local-id="90b8822d8368">Inside the program, <code>asyncio.print_call_graph()</code> prints the current task's await chain. The most common issue is a task that never finishes because it awaits a coroutine that awaits a blocked synchronous call, which points back to <code>to_thread</code>.</p><p local-id="cb1bbae99300">Two settings help earlier. <code>asyncio.run(main(), debug=True)</code> logs coroutines that were never awaited and callbacks that took longer than a threshold, which is how you find a hidden <code>time.sleep</code>. Running with <code>python -X dev</code> turns the never-awaited warning into something you can't miss.</p><h2 local-id="61d959b82070" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-TrapsforSwiftdevelopers">Traps for Swift developers</h2><div class="table-wrap"><table data-layout="default" data-local-id="8bd00d7a4ff0" class="confluenceTable"><tbody><tr data-local-id="9087a9fd4a71"><th data-highlight-colour="#ffebe6" data-local-id="d40e91fcea7e" class="confluenceTh"><p local-id="b8a0e8e6227c">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="00f98e14b071" class="confluenceTh"><p local-id="b7aae14783f3">What Python does</p></th><th data-highlight-colour="#ffebe6" data-local-id="54e597b0eaee" class="confluenceTh"><p local-id="6141a7f204d5">How to spot it in code</p></th></tr><tr data-local-id="f7ed821c0826"><td data-highlight-colour="#f4f5f7" data-local-id="212b1b673d74" class="confluenceTd"><p local-id="5db683189676">Calling an async function starts it</p></td><td data-local-id="6b935c3a9878" class="confluenceTd"><p local-id="7ef84cd2e48a">Returns an inert coroutine object. Only <code>await</code> or <code>create_task</code> runs it. Coroutines are values because they were built on generators</p></td><td data-local-id="5da00f474bc6" class="confluenceTd"><p local-id="bb7ee01e6ef2">A call to an <code>async def</code> on a line by itself, or assigned without <code>await</code></p></td></tr><tr data-local-id="99f2708b1521"><td data-highlight-colour="#f4f5f7" data-local-id="90d9ea92a7f2" class="confluenceTd"><p local-id="b51b0fc6340d">Tasks run in parallel on a pool</p></td><td data-local-id="4b5c47d73a20" class="confluenceTd"><p local-id="ede6ddc00d09">Every task shares one thread and interleaves at <code>await</code>. The loop is a scheduler, not a pool</p></td><td data-local-id="054b2377fcd8" class="confluenceTd"><p local-id="fe9acc1338be">Two CPU-heavy tasks that take twice as long together as apart</p></td></tr><tr data-local-id="8d8bc66cdd88"><td data-highlight-colour="#f4f5f7" data-local-id="c455a74e0dac" class="confluenceTd"><p local-id="87bd26f01b12">A blocking call slows one pool thread</p></td><td data-local-id="1e5f010207d4" class="confluenceTd"><p local-id="12078f57a7f9">A blocking call stops the entire program until it returns, because the loop has no other thread</p></td><td data-local-id="e003640b3b83" class="confluenceTd"><p local-id="bceef29790fa"><code>time.sleep</code>, <code>requests.get</code>, <code>open().read()</code> on large files, or a long loop inside <code>async def</code></p></td></tr><tr data-local-id="eefc8d20a284"><td data-highlight-colour="#f4f5f7" data-local-id="3a6f7515c28f" class="confluenceTd"><p local-id="ea1b384655f9">Cancellation is a flag to check</p></td><td data-local-id="c40e99c242a6" class="confluenceTd"><p local-id="da8ac3c91b01">Cancellation is <code>CancelledError</code> raised at the next <code>await</code>. Catching it without <code>raise</code> disables it</p></td><td data-local-id="2ef5c36d5446" class="confluenceTd"><p local-id="77173054fa5a"><code>except asyncio.CancelledError:</code> or a bare <code>except:</code> with no re-raise</p></td></tr><tr data-local-id="12d52db41f6b"><td data-highlight-colour="#f4f5f7" data-local-id="9bb6f89790b1" class="confluenceTd"><p local-id="11c0c6a65c2a">Actors protect shared state</p></td><td data-local-id="b1c4d4554f2a" class="confluenceTd"><p local-id="b41097bf53fe">No actors. State is safe between awaits and unsafe across them. Use <code>asyncio.Lock</code> when a critical section contains an <code>await</code></p></td><td data-local-id="de3e5b4b8332" class="confluenceTd"><p local-id="c2704f0aadc5">A read before an <code>await</code> and a write after it on the same object</p></td></tr><tr data-local-id="d0ff0b94f1bc"><td data-highlight-colour="#f4f5f7" data-local-id="4b523e156bb9" class="confluenceTd"><p local-id="ef12803b00b3">The compiler checks <code>Sendable</code></p></td><td data-local-id="1c3474fa2bb4" class="confluenceTd"><p local-id="047b5dba9bdc">Nothing is checked, because Python has no compiler pass and one thread makes most sharing safe</p></td><td data-local-id="228392b55240" class="confluenceTd"><p local-id="14b566b124ab">Mutable objects passed into tasks freely</p></td></tr><tr data-local-id="c1b01d961a06"><td data-highlight-colour="#f4f5f7" data-local-id="5e6a7e7188b2" class="confluenceTd"><p local-id="0a2bf3ae6f48">Dropping a <code>Task</code> handle is fine</p></td><td data-local-id="2d4c7685513a" class="confluenceTd"><p local-id="314608490276">A task without a reference can be garbage collected before it finishes, because the loop holds it weakly</p></td><td data-local-id="e6929949c9c8" class="confluenceTd"><p local-id="87d79ff38ffa"><code>asyncio.create_task(...)</code> on a line by itself</p></td></tr><tr data-local-id="de534cf8d077"><td data-highlight-colour="#f4f5f7" data-local-id="4cc01f5c86b9" class="confluenceTd"><p local-id="d254e54fe973">Group results arrive in completion order</p></td><td data-local-id="f862e8a2df95" class="confluenceTd"><p local-id="7397671328f0"><code>gather</code> and <code>TaskGroup</code> results are read in creation order, which suits ordered pipelines</p></td><td data-local-id="067fd7cdf1ef" class="confluenceTd"><p local-id="3b3e1454bb57"><code>for try await</code> in Swift becomes a list comprehension over tasks</p></td></tr><tr data-local-id="d499804c70b0"><td data-highlight-colour="#f4f5f7" data-local-id="0dfa0262b0bf" class="confluenceTd"><p local-id="5b07cd3688e9"><code>asyncio.run</code> is the entry point everywhere</p></td><td data-local-id="e2694b0cae7c" class="confluenceTd"><p local-id="fe91406fb106">Notebooks already run a loop. Use top-level <code>await</code> there and <code>asyncio.run</code> only in scripts</p></td><td data-local-id="1d22ff8ac1b6" class="confluenceTd"><p local-id="8cea31cb3ebe"><code>RuntimeError: asyncio.run() cannot be called from a running event loop</code></p></td></tr></tbody></table></div><h2 local-id="21fa2974f1ae" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-Goingfurther">Going further</h2><ul local-id="5b503d22c037"><li local-id="567a23840397"><p local-id="c4092f1990dc"><code>asyncio.Runner</code> gives a reusable loop for programs that call into async code several times, such as test suites.</p></li><li local-id="b80681e068ca"><p local-id="a9f5b06477a9">Third-party loops, such as <code>uvloop</code>, replace the default loop with a faster one and are what <code>uvicorn</code> uses under FastAPI in production. The API stays the same.</p></li><li local-id="2fed82221e62"><p local-id="a233791de83c"><code>trio</code> and <code>anyio</code> are alternative libraries with structured concurrency from the start. <code>httpx</code> is built on <code>anyio</code>, which is why it works under both <code>asyncio</code> and <code>trio</code>.</p></li><li local-id="d0df6cd02eae"><p local-id="90b9db13bc9e">For CPU-bound work in an async program, plug a <code>ProcessPoolExecutor</code> into <code>loop.run_in_executor</code>. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573991944/10+-+Threads+processes+executors+and+the+GIL" data-linked-resource-id="2573991944" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> shows the pool and the constraints on what can be sent to it.</p></li></ul><h2 local-id="833d4886a57e" id="id-09-Asynchronousprogramming,fromSwiftconcurrencytoasyncio-References">References</h2><ol start="1" local-id="624a308216d5"><li local-id="1e5628f3a44b"><p local-id="1b9c010fa8e2">Python Software Foundation. &quot;Coroutines and Tasks&quot;. The reference for <code>asyncio.run</code>, <code>create_task</code>, <code>gather</code>, <code>TaskGroup</code>, <code>timeout</code>, and cancellation semantics. <a class="external-link" href="https://docs.python.org/3/library/asyncio-task.html" rel="nofollow">https://docs.python.org/3/library/asyncio-task.html</a></p></li><li local-id="6b20495b13e9"><p local-id="d1bc3d6c02bc">Python Software Foundation. &quot;Event Loop&quot;. <code>run_in_executor</code> and the loop's threading model. <a class="external-link" href="https://docs.python.org/3/library/asyncio-eventloop.html" rel="nofollow">https://docs.python.org/3/library/asyncio-eventloop.html</a></p></li><li local-id="9217aaee0013"><p local-id="31b187c36061">Python Software Foundation. &quot;Synchronization Primitives&quot;. <code>Lock</code>, <code>Semaphore</code>, and why they exist on a single thread. <a class="external-link" href="https://docs.python.org/3/library/asyncio-sync.html" rel="nofollow">https://docs.python.org/3/library/asyncio-sync.html</a></p></li><li local-id="d143dd4b36e8"><p local-id="a02bca5d56c4">Python Software Foundation. &quot;Developing with asyncio&quot;. Debug mode, the never-awaited warning, and the blocking-call detector. <a class="external-link" href="https://docs.python.org/3/library/asyncio-dev.html" rel="nofollow">https://docs.python.org/3/library/asyncio-dev.html</a></p></li><li local-id="ef494a47d545"><p local-id="290f24842540">Python Software Foundation. &quot;What's New In Python 3.14&quot;. The <code>python -m asyncio ps</code> and <code>pstree</code> tools and the call graph functions. <a class="external-link" href="https://docs.python.org/3/whatsnew/3.14.html" rel="nofollow">https://docs.python.org/3/whatsnew/3.14.html</a></p></li><li local-id="f8bb149b2cea"><p local-id="276236298953">Python Software Foundation. &quot;Call Graph Introspection&quot;. <code>asyncio.print_call_graph</code> and <code>capture_call_graph</code>. <a class="external-link" href="https://docs.python.org/3/library/asyncio-graph.html" rel="nofollow">https://docs.python.org/3/library/asyncio-graph.html</a></p></li><li local-id="4f94c0d517f3"><p local-id="5f55cf79a766">Encode. &quot;HTTPX: Async Support&quot;. <code>AsyncClient</code>, <code>async with</code>, and streaming responses used in the downloader. <a class="external-link" href="https://www.python-httpx.org/async/" rel="nofollow">https://www.python-httpx.org/async/</a></p></li><li local-id="c69c9ce51a62"><p local-id="c8b9e88be026">Apple. &quot;Concurrency&quot; in The Swift Programming Language. The Swift side of every comparison in this page: tasks, task groups, cancellation, actors. <a class="external-link" href="https://docs.swift.org/latest/documentation/the-swift-programming-language/concurrency/" rel="nofollow">https://docs.swift.org/latest/documentation/the-swift-programming-language/concurrency/</a></p></li><li local-id="694384805fed"><p local-id="690db38234a8">Apple. &quot;TaskGroup&quot;. The structured API that <code>asyncio.TaskGroup</code> is compared against. <a class="external-link" href="https://developer.apple.com/documentation/swift/taskgroup" rel="nofollow">https://developer.apple.com/documentation/swift/taskgroup</a></p></li><li local-id="1f4a772aa8ad"><p local-id="e5bf9f86a568">Apple. &quot;Foundation Models SDK for Python: Getting Started&quot;. The <code>await session.respond</code> call used in the Apple example. <a class="external-link" href="https://apple.github.io/python-apple-fm-sdk/getting_started.html" rel="nofollow">https://apple.github.io/python-apple-fm-sdk/getting_started.html</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="f1c41ed09a06"/><div class="table-wrap"><table data-layout="default" data-local-id="35a6e5a3b94c" class="confluenceTable"><tbody><tr data-local-id="7ce875b4c325"><td data-local-id="0f469a57cf0e" class="confluenceTd"><p local-id="48202513be3b">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">08</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483575/08+-+Modules+packages+and+environments" data-linked-resource-id="2574483575" data-linked-resource-version="2" data-linked-resource-type="page">08 - Modules, packages, and environments</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="7d064ab9072d" class="confluenceTd"><p local-id="f608c550a564">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">All pages</a></p></td><td data-local-id="46a0fe25dc74" class="confluenceTd"><p local-id="b3059110ffbb">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">10</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573991944/10+-+Threads+processes+executors+and+the+GIL" data-linked-resource-id="2573991944" data-linked-resource-version="2" data-linked-resource-type="page">10 - Threads, processes, executors, and the GIL</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2573795350_09-async-1-941ccd39.png">09-async-1-941ccd39.png</a></li></ul>

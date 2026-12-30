@@ -1,0 +1,314 @@
+<meta charset="utf-8"><h1>Protocols, Extensions and Generics</h1>
+<p local-id="1fb84eea-9314-3d10-a54b-acb84c321b3d">In this lesson we will explore <code>protocols</code>, <code>extensions</code>, and <code>Generics</code>. These features will bring to your code the possibility of much greater decoupling, as well as improving the overall organization and maintainability of your app. We aim to increase the reuse of parts of our code by writing flexible and reusable functions and types.</p><h2 local-id="3ee9d7b3-09c7-36cf-bedc-d1299573e100" id="Protocols,ExtensionsandGenerics-Protocols">Protocols</h2><p local-id="257cc8cc-35cc-33b7-8980-851ff721178f">Protocols define behaviors for types that adopt them, similar to Java’s interface or headers in C++. With them we can define properties, functions, and constructors. Their types can adopt one or more protocols, not having the same restrictions as class inheritance.</p><p local-id="17c5a968-e3cf-3a92-9440-de73db3ffa57">We can imagine a protocol as a design that specifies exactly what our objects must have in order to conform to that protocol. They are also considered types in Swift, which makes them a great tool for code generalization.</p><p local-id="e857dab4-7260-36bb-b4a1-b4373a626842">To adopt a protocol, we must add the symbol : after the name of the structure (<code>class</code>, <code>struct</code> or <code>enum</code>) and then add the name of the protocol. The syntax for defining a protocol is quite simple, just use the reserved word <code>protocol</code> followed by the name of the protocol and open braces, as we can see in the example below.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Payable {}
+class Player: User, Payable { }
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="ec47dead-fe8d-3293-9063-23fe73f2d367">Here we can combine the inheritance of the <code>User</code> class with the signature of one or more protocols, for example.</p>
+</div></div><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="46f77cb8-bf42-363a-b301-20e14fa7af10">If you are going to mix inheritance and protocols, inheritance should always be the first item after the <code>:</code> followed by a comma between each new protocol.</p>
+</div></div><h3 local-id="ba549333-7612-3323-8242-e20638e5a9bb" id="Protocols,ExtensionsandGenerics-PropertyRequirements"><strong>Property Requirements</strong></h3><p local-id="8ce03895-ac9a-3978-a0eb-5fc21e64942f">When declaring a protocol, we shouldn’t implement anything. Instead, we create a sort of blueprint that any adopting type must follow to implement the protocol. Within this context, when we think about properties, we shouldn’t/can’t assign any value to a property that is a requirement, just delimit its type and access mode (<code>get</code> and <code>set</code>):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Payable {    
+    var salary: Double { get set }
+    var taxes: Double { get }
+}</pre>
+</div></div><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="571ce429-31ef-3d20-a7ad-a1a3dd801270">When the variable has only <code>get</code>, we have two options when it comes to implementation:</p><ul local-id="f43a9a91-4eca-30fd-9132-c922a90af0eb"><li local-id="c658932b-013b-3712-99b5-44edc8420f05"><p local-id="280b7178-46c0-3e43-93eb-d8736b73284a">Turn this variable into computed only with <code>get</code>.</p></li><li local-id="e2bf4a5e-14ba-3d1b-9c57-9defeeb116e5"><p local-id="b74b56bc-f9e8-3937-8925-dbe7249bd08e">Create a variable with a private <code>set</code>. In this case, it would only be possible to change the value of that attribute within the object declaration. </p></li></ul>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Admin: Payable {
+    var salary: Double
+    var taxes: Double {
+		    return salary * 0.27
+		}
+}
+
+struct Janitor: Payable {
+    var salary: Double
+    private(set) var taxes: Double
+    mutating func changeTaxes(to newTaxes: Double) {
+		    taxes = newTaxes
+    }
+}</pre>
+</div></div><p local-id="117cf3da-92dd-3f35-b07e-e39c15ac3d6d">Here we have two different implementations that adopt to the same protocol: in the <code>Admin</code> Struct we implement the get-only variable <code>taxes</code> as a <code>computed</code> variable, while in the <code>Janitor</code> Struct, we implement the same <code>taxes</code> property as a variable with a <code>private set</code>, so it can only be modified within the scope of the Struct.</p><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="0751f96e-7195-3bb3-a74c-ddfc6fc4be28">If a variable is both <code>get</code> and <code>set</code>, we cannot implement it in a framework that adopts the protocol as a constant or a read-only computed variable, such as the one exemplified in Struct <code>Admin</code>.</p>
+</div></div><h3 local-id="e1408261-d800-3641-a83e-70bacba36eb1" id="Protocols,ExtensionsandGenerics-Methodrequirements"><strong>Method requirements</strong></h3><p local-id="ab4d06d6-8e29-3f41-bb7d-46c57b1ddf6a">In addition to properties, it is also possible to add methods to protocols. In this case, we only need to declare the method signature, instead of needing the implementation to be explicit. The implementation is the responsibility of the framework that signs the protocol.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Payable {
+    var salary: Double { get set }
+    var taxes: Double { get }
+    func calculateFinalSalary(with deductions: Float) -&gt; Float
+}</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="0f97f956-61af-373d-8bc9-b52ea823f3f0">Notice that we don’t need a <code>{}</code> in the function signature declaration in our protocol.</p>
+</div></div><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="2672c940-eb51-33d9-b414-112cc18af77e">Default values of parameters unfortunately can’t be set in function signatures within a protocol.</p>
+</div></div><p local-id="7606e092-2972-3184-be22-fe0b41fa112a">You can define in the protocol whether a method is an <code>Instance</code> or a <code>Type</code> method by using the reserved word <code>static</code>, just as you would in the normal declaration of a method.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Admin: Payable {
+    var salary: Double
+    var taxes: Double {
+		    return salary * 0.27
+		}
+		
+		func calculateFinalSalary(with deductions: Float) -&gt; Float {
+		        return salary - salary * taxes
+    }
+}</pre>
+</div></div><p local-id="0a455e50-c1ef-3258-92d3-5d3a82a0e1bf">Here we implement the new requirement of our protocol. The function signature must be exactly what was defined in the protocol, but the implementation can be totally different in each of the structures that adopt it.</p><p local-id="cd36ed45-ed50-3fa9-8fe4-bd29bac0f5ab">Protocols are an amazing abstraction tool for your code. The possibility of having it as a type opens up a range of opportunities, making it possible to do dependency injection in a more generic way.</p><p local-id="d16e7ea9-54d2-3898-9cac-fcc8c6ca1b57">A protocol can inherit from other protocols, gaining all their requirements while adding its own.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="70dc58db-d049-3a55-83c9-d1a91d4187e3">You can limit your protocols to be signed only by classes, using the reserved word <code>AnyObject</code> as an inheritance.</p>
+</div></div><div class="panel" style="background-color: #F4F5F7;border-width: 1px;"><div class="panelContent" style="background-color: #F4F5F7;">
+<p local-id="98276c7a-763b-3f9a-a45a-dfd5536defd0">Look up protocol-oriented programming and watch the <code>WWDC session 419</code> from 2016. It will help you to understand the power of protocol-oriented programming.</p>
+</div></div><h2 local-id="e2284444-8ac0-3e27-85f5-17426f37d901" id="Protocols,ExtensionsandGenerics-Generics">Generics</h2><p local-id="b3bc913b-53b0-3a8f-a770-7ce8b056849e">Generics make it possible to write flexible, reusable functions and types that work with any type that conforms to the given constraints. This avoids code duplication and allows for more expressive and maintainable functionality thanks to abstractions.</p><p local-id="2bc8da0a-103d-391d-bc62-a35d315592b1"><code>Generics</code> are one of Swift’s most powerful features. We have been using <code>generics</code> for a long time in our interactions and you probably didn’t even realize it. <code>Arrays</code> and <code>dictionaries</code> are generic collections. You can create instances of them using different types; the code underneath is the same regardless of the type used in the collection instance.</p><p local-id="520f3ebc-49d8-35a0-bd0b-6a72539dfc6c">Let’s illustrate with a code duplication problem that <code>generics</code> can solve:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func swapIntValues(a: inout Int, b: inout Int) {
+    let temp = a
+    a = b
+    b = temp
+}</pre>
+</div></div><p local-id="3716ba7c-6211-3676-b3ca-05a32c58bbac">What if we wanted to write a function that changed the values of a <code>String</code>? We would need the exact same code, but our input parameters would be of different types. In other words, we would have to repeat code just because of the input parameters:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func swapStringValues(a: inout String, b: inout String) {
+    let temp = a
+    a = b
+    b = temp
+}</pre>
+</div></div><p local-id="80819ec7-b4e8-3bfb-b041-421a8ac79163"><code>Generics</code> solve this problem in a very simple way:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func swapValues&lt;T&gt;(a: inout T, b: inout T) {
+    let temp = a
+    a = b
+    b = temp
+}</pre>
+</div></div><p local-id="6be37a04-a8a9-3bbc-bd46-15119146d040">We just have to use the notation <code>&lt;PlaceHolder&gt;</code> at the end of our function name, and use this <code>placeholder</code> (in our case, the letter <code>T</code>) as if it were the type of our function parameters.</p><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="25c47b67-be06-3ec2-8e5e-8d0d8afd48e2">The <code>T</code> replaces the space where we would normally put our already defined Types, such as <code>Int</code> or <code>String</code>. This <code>T</code> can have whatever name makes most sense to its application, because it is just a placeholder.</p></div></div><p local-id="40601fb7-d8a7-31eb-aa39-54a0387cc58d">We can, for example, build a stack with a generic type:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Stack&lt;Element&gt; {
+    var elements: [Element] = [] 
+    
+    func push(_ a: Element) {
+         elements.append(a)
+    } 
+    func pop() -&gt; Element {
+         return elements.removeLast()
+         }
+}
+
+let pilhaInt = Stack&lt;Int&gt;()
+pilhaInt.push(4)
+pilhaInt.pop()
+let pilhaString = Stack&lt;String&gt;()
+pilhaString.push(&quot;Carl&quot;)
+pilhaString.pop()</pre>
+</div></div><p local-id="26cd1da1-8a27-3183-9544-62f38e16eef9">The difference here is that our generic type is declared next to our class and used throughout its scope in functions that need to manipulate the contents of the data structure.</p><div class="panel" style="background-color: #F4F5F7;border-width: 1px;"><div class="panelContent" style="background-color: #F4F5F7;">
+<p local-id="3c3e59c7-98c6-365d-a3ec-6a1f75a31b3f">We can declare generic types in structures declarations such as <code>class</code>, <code>struct</code> and <code>functions</code>.</p>
+</div></div><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="8aecc555-94e9-3927-9c4b-4c0bbf624c25">What about protocols? In protocols, <code>Generics</code> are used through <code>associatedTypes</code>.</p>
+</div></div><p local-id="1cbb715e-ba02-3659-8e0f-6bc8279613ab">So far, we have covered examples in which there was no need to restrict our generic type, because the actions we performed with it could be done in any type of the language. But what if we run into a problem like the one below?</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func sumInts(a: Int, b: Int) -&gt; Int {
+		a + b
+}
+
+func sumDouble(a: Double, b: Double) -&gt; Double {
+		a + b
+}</pre>
+</div></div><p local-id="da135c67-8af5-32e7-8ee0-17d950f5d167">Here we have two functions that do the same thing, the only difference is the type they receive as an input parameter and the type they return as a result of the function. However, we have a restriction: we must be able to sum these types. Thus, we need to restrict our <code>generic</code> so it can be summed:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func sum&lt;Element:Numeric&gt;(a: Element, b: Element) -&gt; Element {
+ a + b
+}</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="1467dc13-aa2e-3b2d-8b67-0bf3e9198155">Why not just pass <code>Numeric</code> as a parameter?</p>
+</div></div><p local-id="98e0803f-7249-39ef-a7b6-c898656a5c27">Here, we are declaring a <code>sum</code> function that receives a <code>generics</code> parameter restricted to numeric types only. Using the <code>&lt;Placeholder:Restriction&gt;</code> notation is necessary because we want to perform a sum operation, which means that our function will accept <code>Double</code>, <code>Int</code> , <code>Float</code> , or any other numeric type of the language.</p><p local-id="29fd3d7f-eb33-314c-afd7-a529bad8fa68">What will be printed if we write the code below?</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let i = sum(a: 12, b: 12)
+let dob = sum(a: 22.4, b: 12)
+print(type(of: i))
+print(type(of: dob))</pre>
+</div></div><p local-id="2fe9d841-0f21-3a0a-b908-f8a5c9be91b4">Exactly, it won’t be <code>T</code>—it will be <code>Int</code> and <code>Double</code> respectively. This is one of the advantages of using <code>generics</code> instead of more abstract types: the return type won’t be an abstract type, but a concrete type that is restricted to that abstract type, making it easier to manipulate this data.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="b43fa471-8e56-3126-aa81-ff64260c1a5f">Generics have a range of features well beyond the basics we will cover here: <code>where</code> clauses in extensions, multiple generic types in a single statement, <code>associatedTypes</code>, among other features.</p>
+</div></div><h2 local-id="98745ab6-0114-39df-8844-cb83b2e51d26" id="Protocols,ExtensionsandGenerics-Extensions">Extensions</h2><p local-id="a8a54b49-d7f9-3602-8b82-efd1cee76d99">In Swift, it’s possible to extend types. In practice, this means that we can add functions and properties to existing types. Any structure (<code>class</code>, <code>struct</code>, <code>enum</code> or <code>protocol</code>) can be extended. Within extensions we can:</p><ul local-id="003f00e6-e707-322d-9f58-f17fd1d98aee"><li local-id="b8e636d3-2c44-3931-9843-b1653db1d628"><p local-id="1d1717c0-d001-3e36-a292-b4d39083fdf6">Add computed, instance and class variables</p></li><li local-id="64b91a68-18ab-3b94-a773-8c31c0b1ec28"><p local-id="b5f778d1-838a-3ca1-9a71-1af91c07c03d">Define instance and class methods</p></li><li local-id="1eddfb13-65b9-3fe2-b264-0617baf435a0"><p local-id="6622d50c-524b-3d67-9884-c90a111de954">Provide new initializers</p></li><li local-id="2de8e01d-f406-30f2-b10a-416149ad30ca"><p local-id="fe264b28-18d0-309d-8265-5aee272d72ed">Make a type adopt a protocol</p></li><li local-id="ee3bd44b-86b3-3905-afda-efcb7ff03b99"><p local-id="b2b9256f-ce9e-31e6-922f-658b26998214">Create internal types of other types</p></li><li local-id="9cb6d7ca-a208-384b-aaeb-bb5c55ecdfd1"><p local-id="92a97868-9402-39d6-bd25-cce759e14f38">Add requirements to Extend the construct</p></li></ul><p local-id="5084fca0-9e31-35f1-8851-9828c7d3c06b">The syntax of an extension is very simple, you just have to use the reserved word <code>extension</code> before the object to be extended:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">*extension Int {
+    
+    var absoluteValue: Int {
+        return self &gt; 0 ? self : -self
+    }
+    /* Since Int is a Value Type, it&#39;s necessary to use the **mutating** keyword
+		 to modify its value*/
+    mutating func add(_ value: Int) {
+        self += value
+    }
+    
+    init(roundingNumber: Double) {
+        self = Int(roundingNumber.rounded())
+    }
+}*
+</pre>
+</div></div><p local-id="1f1a9e36-0065-36f0-9749-78301b69d1c4">Here we have the example of creating a computed variable, <code>absoluteValue</code>, which uses the integer value set at initialization and returns its positive value. We have extension by adding a method, <code>add</code>, which makes it possible for the Integer type to add any number to its value. And finally, we have extension through a new initializer, which allows us to instantiate an integer through a <code>Double</code>.</p><p local-id="2a83a3f9-d18c-3760-8cf7-ff4105b8c279">Although we don't have access to the system implementation of these types, we were able to extend them by adding new features to our app.</p><p local-id="dbb3be2d-bfdc-39d8-8aae-18b33a4a4916">The use of these extensions can be demonstrated in the code below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">*var negativeNumber = -10
+print(negativeNumber.absoluteValue) // Prints `10`
+
+negativeNumber.add(5)
+print(negativeNumber) // Prints `-5`
+
+let newNumber = Int(roundingNumber: 15.2)
+print(newNumber) // Prints `15`*
+</pre>
+</div></div><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="3affe484-0c97-3edf-85aa-7cd1860f314e"> Although you can add new computed properties, extensions cannot add <code>Stored Properties</code>, nor can they add <code>observers</code> to existing properties.</p>
+</div></div><p local-id="bad2c031-bec9-3c3b-9ab5-df8e401b7597">Using extensions, we can make types adopt specific protocols. That is, we can inject more functionality into those types, making the language even more extensible.</p><p local-id="22ea72bd-83f7-3d68-ad81-a0309ee382be">There is a native protocol called <code>CustomStringConvertible</code>, and it provides a <code>String</code> variable called <code>description</code>. Let's extend the <code>Admin</code> struct created earlier by giving it this protocol feature:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">*extension Admin: CustomStringConvertible {
+		var description: String {
+        return &quot;The Admin salary is \\(salary)&quot;
+    }
+}*
+
+</pre>
+</div></div><p local-id="45d1207f-4fba-3cfa-b72e-546654665626">In the example above, we’re required to implement the String <code>description</code> to satisfy the protocol. Then, we make a computed variable that returns the salary of our <code>Admin</code> structure.</p><p local-id="daa3224b-a541-396d-a986-4af09ce01fe7">It is always necessary to think about code reuse. Within this context, we would need to replicate almost the same code to provide the same behavior for <code>Janitor</code>. Extensions can help us in this context, but for that we need to look at the similarity between <code>Janitor</code> and <code>Admin</code> and look for the common ground, which in this case it is the <code>Payable</code> protocol.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">*extension Payable where Self: CustomStringConvertible {
+    
+    var description: String {
+        return &quot;The salary is \\(salary)&quot;*
+    *}
+}
+
+extension Janitor: CustomStringConvertible {}*
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="e10c6514-6d6c-39f7-b229-993eecfca60d"> In this case, the <code>Self</code> (with a capital ‘S’) type represents the type that implements the protocol.</p>
+</div></div><p local-id="68379bd3-6830-3bed-b4ac-d81b9870bca5">We should read it this way: extend <code>payable</code> protocol if the type of the object that signs it is <code>CustomStringConvertible</code>.</p><p local-id="46e6c5e4-69b6-3735-b60f-6e2721ed3fd6">You can always offer standard implementations of protocols in extensions, as long as these implementations can be done within the limitations of the extension.</p><h3 local-id="6d8694ca-f4b2-3e00-ae4b-2e18e83deece" id="Protocols,ExtensionsandGenerics-OpaqueandBoxedProtocolTypes">Opaque and Boxed Protocol Types</h3><p local-id="43d43a67-d6bd-321f-870d-3fa9524c1b15">In Swift, you can hide a value’s specific type through opaque types and boxed protocol types. This is particularly useful at module boundaries, to prevent exposing internal types while ensuring compatibility through protocol conformance.</p><h3 local-id="96a4e4fb-d04f-33a1-84ab-7762898b31d2" id="Protocols,ExtensionsandGenerics-OpaqueTypes">Opaque Types</h3><p local-id="c2ffa58d-32be-3e3a-a39d-f1012c377908">With an opaque type, a function can return a type that conforms to a protocol without specifying the exact type. The compiler retains knowledge of the underlying type, but clients outside the module don’t see it, preserving type identity while abstracting the details.</p><h3 local-id="e37018f7-5687-3b23-b94b-300d6f60f085" id="Protocols,ExtensionsandGenerics-BoxedProtocolTypes">Boxed Protocol Types</h3><p local-id="5f098dfc-8919-3a1e-9a54-197c5865d6f2">A boxed protocol type can hold any type that conforms to a given protocol, though it loses type identity—only knowing the type at runtime, with the flexibility for it to change. Swift supports boxed protocol types with <code>any</code>, which enables multiple types to conform to the protocol, but at a slight performance cost, due to added runtime checks.</p><hr local-id="84d9fc01-c8a9-310a-a580-412d7a092adf"/><h3 local-id="5817ff0f-6399-3659-b050-876fce68f54c" id="Protocols,ExtensionsandGenerics-WhyUseOpaqueTypes?">Why Use Opaque Types?</h3><p local-id="f8c0863a-c5e5-3aa3-be5e-b67ee26b384b">Imagine you’re developing a module that handles different types of animals, each one capable of making a sound and providing a description of itself. To standardize this, you could create an <code>Animal</code> protocol:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Animal {
+    func sound() -&gt; String
+    func description() -&gt; String
+}
+
+struct Dog: Animal {
+    func sound() -&gt; String { &quot;Woof&quot; }
+    func description() -&gt; String { &quot;A friendly dog&quot; }
+}
+</pre>
+</div></div><p local-id="250b1820-aac9-3583-8039-dec5df2709e4">When working with animal types, there are often transformations or combinations involved. Let’s say you want to create a <code>PettingZoo</code> with animals that can mimic the sound of another animal. With generics, creating a <code>MimickingAnimal</code> might expose too many internal details:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct MimickingAnimal&lt;T: Animal&gt;: Animal {
+    var original: T
+    
+    func sound() -&gt; String { original.sound() + &quot; (but mimicking)&quot; }
+    
+    func description() -&gt; String {
+     original.description() + &quot;, now mimicking another&quot;
+    }
+}
+</pre>
+</div></div><p local-id="a608d40c-e79f-34f2-90d2-c69477dc98e7">By using opaque types, we can keep these transformations hidden. If we created a zoo with animals that are “MimickingAnimals,” we wouldn’t need to reveal the exact types to users of the module, only that each type returned conforms to <code>Animal</code>.</p><h3 local-id="28cb759e-7244-310b-b93b-905138e8e07c" id="Protocols,ExtensionsandGenerics-UsingOpaqueReturnTypes">Using Opaque Return Types</h3><p local-id="467bba22-a441-3362-b542-c0d04c12bf2e">Opaque types work like the reverse of generics. Instead of letting the caller decide the type, the function decides what type to return. Here’s an example where the function returns an <code>Animal</code> type without specifying its concrete form:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func getMimickingAnimal() -&gt; some Animal {
+    let dog = Dog()
+    return MimickingAnimal(original: dog)
+}
+</pre>
+</div></div><p local-id="b84cb934-d289-3e26-af51-31c1a7bdefaf">In this function, <code>getMimickingAnimal()</code> returns an <code>Animal</code>, abstracting the type details of <code>MimickingAnimal</code> and allowing us to swap out the underlying animal without changing the public API.</p><h3 local-id="71d16b9f-8e4d-3c6b-a3ef-426dab4f1259" id="Protocols,ExtensionsandGenerics-BoxedProtocolTypesandDynamicFlexibility">Boxed Protocol Types and Dynamic Flexibility</h3><p local-id="56e5565b-8120-3133-85fd-1be0fa3406fa">Boxed protocol types offer flexibility to store instances of multiple types that conform to a protocol, but they lose type identity. Here’s an example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Zoo: Animal {
+    var animals: [any Animal]
+    func sound() -&gt; String {
+        animals.map { $0.sound() }.joined(separator: &quot;, &quot;)
+    }
+    func description() -&gt; String {
+        animals.map { $0.description() }.joined(separator: &quot;\\n&quot;)
+    }
+}
+
+let cat = Cat()
+let parrot = Parrot()
+let zoo = Zoo(animals: [Dog(), cat, parrot])
+print(zoo.sound())
+// Output: Woof, Meow, Squawk
+</pre>
+</div></div><p local-id="a0f59621-0cd2-388c-aa0b-edf482a98dc5">In this example, <code>Zoo</code> uses <code>[any Animal]</code> to allow multiple animal types. The array can hold any type conforming to <code>Animal</code>, but since the specific types aren’t retained, trying to access properties unique to <code>Dog</code> or <code>Cat</code> will cause errors.</p><div class="panel" style="background-color: #EAE6FF;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="5d4afcd0-4c47-3c68-98e7-86f3e84c26ad">If you try to swap <code>any</code> for <code>some</code>, you will notice that it will require a value for the compiler to understand which kind of animal it is.</p>
+</div></div><h3 local-id="cd214d35-f913-3b52-82b5-838e8f6e6a6c" id="Protocols,ExtensionsandGenerics-KeyDifferencesBetweenOpaqueandBoxedProtocolTypes">Key Differences Between Opaque and Boxed Protocol Types</h3><p local-id="57d6e67a-7e95-3c4c-ad68-6e134bda2f07">Opaque types maintain a single underlying type identity, while boxed protocol types provide greater flexibility at the cost of losing type-specific details. Here’s a comparison in how each one affects the function’s return type:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func createAnimal&lt;T: Animal&gt;(_ animal: T) -&gt; Animal {
+    return MimickingAnimal(original: animal)
+} // Boxed protocol type
+
+func createOpaqueAnimal&lt;T: Animal&gt;(_ animal: T) -&gt; some Animal {
+    return MimickingAnimal(original: animal)
+} // Opaque type
+
+</pre>
+</div></div><p local-id="21185878-548e-3e84-8a17-bf53966b9848">The boxed version of <code>createAnimal</code> can return any conforming <code>Animal</code>, allowing for variability, while <code>createOpaqueAnimal</code> ensures a specific underlying type across calls, making it more consistent and suitable for nested transformations.</p><hr local-id="09a22ddb-a1b3-3d11-bea6-34ebf25eb684"/><h3 local-id="5bf4135d-294b-39c0-b82f-bec5102cf385" id="Protocols,ExtensionsandGenerics-CombiningOpaqueReturnTypeswithCollections">Combining Opaque Return Types with Collections</h3><p local-id="ca647bb5-2b91-3ba9-8fdc-4396179c8a71">For a collection of <code>Animal</code> instances conforming to a protocol with associated types, opaque types can simplify the return type:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func repeatAnimal&lt;T: Animal&gt;(_ animal: T, count: Int) -&gt; some Collection {
+    Array(repeating: animal, count: count)
+}
+
+let repeatedAnimals = repeatAnimal(Dog(), count: 3)
+print(repeatedAnimals.first?.sound() ?? &quot;&quot;)
+</pre>
+</div></div><p local-id="4b01b650-980c-37cd-813a-3adb7a1e11ba">In this function, the opaque type allows the return value to be an array of <code>Animal</code> without explicitly specifying the array's concrete type. This flexibility maintains the return type while hiding internal type details from the public API.</p><div class="panel" style="background-color: #F4F5F7;border-width: 1px;"><div class="panelContent" style="background-color: #F4F5F7;">
+<p local-id="793b40d3-d150-3167-b45e-b90a3ee71915">Swift 5.10 launched a new property called Parameters Packs, which allows Swift to understand collections with multiple generic types as a tuple. Look up “Iterate over Pack Parameters” for more information about it!</p>
+</div></div><h3 local-id="c13fee54-6d29-31c7-8adf-cd8b9159d8ca" id="Protocols,ExtensionsandGenerics-GenericswithProtocols&amp;Extensions">Generics with Protocols &amp; Extensions</h3><p local-id="8454252a-9c20-34fd-8f98-fe2c239c1d90">Protocols have their own implementation with generics through the use of <code>associatedType</code>. Protocols offer the flexibility to create opaque or generic types that can make the user implement Generics based on Protocol rules. An <em>associated type</em> gives a placeholder name to a type that’s used as part of the protocol. The actual type to use for that associated type isn’t specified until the protocol is adopted. Associated types are specified with the <code>associatedtype</code> keyword.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Storage {
+    associatedtype Item
+    var items: [Item] { get set }
+    
+    mutating func add(_ item: Item)
+    func list() -&gt; [Item]
+}
+</pre>
+</div></div><p local-id="22df0480-633f-3fd0-bc66-86df1a14879c">It’s possible to use an <code>extension</code> to implement the function to constructs that conform to the protocol, and by doing this we don’t need to repeat the implementation:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension Storage {
+    mutating func add(_ item: Item) {
+        items.append(item)
+    }
+    
+    func list() -&gt; [Item] {
+        return items
+    }
+}
+</pre>
+</div></div><p local-id="26d93bc8-7a33-30ff-9113-4aa1ef852dc3">When implementing protocols, notice that they will automatically define the methods just by assigning them to the constructs. Also, by defining the <code>items</code> type as <code>[Int]</code>, we determine that our <code>Item</code> is equal to <code>Int</code> type.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// IntStorage implementing the protocol
+struct IntStorage: Storage {
+    var items = [Int]()
+}
+
+// StringStorage implementing the protocol
+struct StringStorage: Storage {
+    var items = [String]()
+}
+</pre>
+</div></div><p local-id="f08e8cd3-2a23-3648-af3b-706d082e1ecd">Instantiating the storage is enough to use its methods to store its values. This is an simple example that demonstrates storing some <code>Int</code> values in the <code>structs</code> that conform to <code>Storage</code>. This way, it’s possible to create multiple storages of any type we need, and we will be able to save them in the Array items.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var intStorage = IntStorage()
+intStorage.add(10)
+intStorage.add(20)
+
+var stringStorage = StringStorage()
+stringStorage.add(&quot;Hello&quot;)
+stringStorage.add(&quot;World&quot;)
+
+print(intStorage.list())  // [10, 20]
+print(stringStorage.list()) // [&quot;Hello&quot;, &quot;World&quot;]
+</pre>
+</div></div><p local-id="5e859ea2-d1df-356f-ba1e-0acdffb9d6b8">This approach allows us to combine the power of protocols, extensions and generics to create a much more flexible and abstract way to automate protocols and systems, without extensive Type definitions.</p><h3 local-id="b600aa2f-7a4a-38b4-9812-9bc91409f2d4" id="Protocols,ExtensionsandGenerics-ProtocolConstraints">Protocol Constraints</h3><p local-id="d845999c-d885-35e4-b379-bcb595a210d8">Protocols that define an <code>associatedType</code> have another approach to define its requeriments: conforming to specific <code>asssociatedTypes</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol ColectionStorage: Storage where Item: Collection {
+		var flatValue: Array&lt;Item.Element&gt; { get } 
+}
+</pre>
+</div></div><p local-id="b9ca598a-5d36-31cb-8d98-1e6d47b883d3">This way, we are able to extend a specific protocol without making any changes to the Main Protocol. This flexibility is helpful in many cases, such as when testing and creating granular objects, to have more control without adding any complexity to the generic protocol.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension ColectionStorage {
+    var flatValue: Array&lt;Item.Element&gt; {
+        items.flatMap { $0 }
+    }
+}
+</pre>
+</div></div><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="22a0b782-7404-328e-b6e1-a7e3b43ac87d">It’s possible to use this tactic to separate all of yours models from any other dependency source, making it easier to test.</p>
+</div></div><h2 local-id="a5e48669-b998-3473-891f-f229abdcd737" id="Protocols,ExtensionsandGenerics-Recap">Recap</h2><p local-id="ce40bc94-a751-3910-bf82-745256d2c105">In this lesson, we explored language features that will allow us to write cleaner, more reusable, and maintainable code. We've seen how <code>protocols</code> can help us abstract common elements from objects, how <code>extensions</code> allow us to create new functionality for Swift types and define standard implementations of our protocols.</p><p local-id="f96698e3-0919-3b60-bb8a-ca3cb334473a">And finally, we talked about <code>Generics</code> and how they bring a range of possibilities that allow us to make our code more generic and reusable without losing Swift’s powerful type inference.</p><h2 local-id="85830eaa-2a4c-3666-9a1c-fcf936e3ab92" id="Protocols,ExtensionsandGenerics-Challenges">Challenges</h2><h3 local-id="24270498-32ba-35b8-9597-f7009ea34c28" id="Protocols,ExtensionsandGenerics-GenericChallenge">Generic Challenge</h3><p local-id="976f170a-5d5f-3848-9c6d-f87af50e1179">Implement your own <code>map</code> and <code>reduce</code> methods using <code>generics</code>. The <code>map</code> method is responsible for a loop through a collection of values and applies the same operation to each of these elements.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let routes = [&quot;&lt;https://myApi.v1.com/detalhes&gt;&quot;, 
+             &quot;&lt;https://myApi.v1.com/perfil&gt;&quot;, 
+             &quot;&lt;https://myApi.v1.com/contatos&gt;&quot;]
+routes.map { $0.replacingOccurrences(of: &quot;v1&quot;, with: &quot;v2&quot;) }
+
+//Novas rotas
+/*
+&lt;https://myApi.v2.com/detalhes&gt;
+&lt;https://myApi.v2.com/perfil&gt;
+&lt;https://myApi.v2.com/contatos&gt;
+*/
+</pre>
+</div></div><p local-id="2e483b12-2d29-32e4-b4e6-581ee188114b">The <code>reduce</code> method loops through a collection of values, performs an operation, and returns a single value.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let costs = [
+&quot;Insurance&quot;: 1200,
+&quot;Rent&quot; : 1500.20,
+&quot;Food&quot;: 890
+]
+let sum = costs.reduce (0, { $0 + $1.value }) //Total will be equal to 3590.2*
+</pre>
+</div></div><p local-id="ade14f0d-cffc-3139-9c92-5391c7acd4ac">Remember to implement a generic function that accepts collections of any type.</p><h3 local-id="d0f1463e-3ade-31e6-950a-45ded0b50c61" id="Protocols,ExtensionsandGenerics-ProtocolChallenge">Protocol Challenge</h3><p local-id="0aefb827-4e81-3a35-a407-d300cf4a18a7">In a gym setting, there are instructors, janitors, and clients. Each person individual’s basic information includes name, date of birth, and the date of the last time they logged in. Instructors and janitors also have a salary, and the amount of hours worked per week.</p><p local-id="99dc14e9-c6b3-328e-a768-f35e9b54f5d2">Clients can generate payments, which can be made via deposit, card, or cash. Instructors and janitors should be able to calculate their salary based on a taxes table.</p><p local-id="75feff7e-b0bc-3975-b641-5bb114c50666">Create the necessary classes, protocols, structs and Enums for this small system. Use extensions when necessary for better code organization.</p>

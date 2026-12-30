@@ -1,0 +1,123 @@
+<meta charset="utf-8"><h1>Named Entity Recognition (NER)</h1>
+<p local-id="4d393836-8ec0-3106-a3fd-0ccc66a56f6d">Imagine you’re watching a superhero movie. There’s usually a moment when a character (let’s say the tech genius) types something on a glowing screen and instantly extracts names, places, and secret organizations from intercepted messages. It feels like magic.</p><p local-id="27f6ac98-5de1-3759-9fa7-9ca0637e1814">But in iOS, this kind of intelligence has a real name: <strong>Named Entity Recognition</strong>.</p><p local-id="13f1099d-e50b-3252-b8f9-fa25b1d5a067">With just a few lines of Swift code, you can give your app the ability to understand real-world entities in text: names of people, places, organizations, dates, monetary amounts, and more. It’s not a sci-fi fantasy, it’s part of the <code>NaturalLanguage</code> framework.</p><h2 local-id="5b8c2412-5614-342a-a5ad-38fb213db6eb" id="NamedEntityRecognition(NER)-WhatisNamedEntityRecognition?">What is Named Entity Recognition?</h2><p local-id="638fee6f-6818-3bc6-85c2-da78600230e7">Named Entity Recognition, often abbreviated as NER, is a Natural Language Processing technique that automatically identifies and classifies proper nouns and meaningful expressions in a text into predefined categories.</p><p local-id="f152eaa1-4dff-3aa9-abc0-1ecb9943380f">Think of it as a form of “highlighting” where the system looks at your text and says:</p><blockquote local-id="f6860b63-e7da-3462-b032-d282a1e6173b"><p local-id="481597c0-e101-3a70-9a86-1bd3adc58081">“This is a person’s name. That’s a place. Here’s a date.”</p></blockquote><p local-id="7c9d1816-6932-3c7b-aeba-677de928d745">This is especially useful in mobile apps where user-generated text is common: from notes to messages, from reviews to posts. By extracting structured data from unstructured text, you can enrich your app’s experience with context-aware features.</p><hr local-id="78d396f7-6ed7-39a9-b832-9667292243a3"/><h2 local-id="bcf88f82-23df-347a-9e34-048440db40e4" id="NamedEntityRecognition(NER)-Analogy">Analogy</h2><p local-id="6dea1b07-1a27-3ca0-95ee-778544edb9ae">If you’re new to this, imagine your app is attending a party. The room is full of chatter (unstructured text). NER acts like the socially-skilled friend who whispers in your ear:</p><blockquote local-id="a6b511e5-5f84-36aa-b7e0-55c30a9d944a"><p local-id="b072a988-21ec-3b5e-a70a-ff694d6db188">“That’s Elon Musk talking about Mars… That group over there? They’re from NASA… Oh, and that’s a date for the next launch!”</p></blockquote><p local-id="96a7be0f-231f-39da-a109-5deb4de36fdd">By using NER, your app becomes that socially aware entity. It starts to recognize the key players, places, and times hidden in the user's message. Suddenly, your app isn’t just reading text. It’s <strong>understanding</strong> it.</p><hr local-id="080ea1c2-9e0a-3f07-88ab-99ff33e706c3"/><h2 local-id="6e03e1dd-bbc2-36a2-a0b8-a3f2384158c1" id="NamedEntityRecognition(NER)-IntheAppleecosystem">In the Apple ecosystem</h2><p local-id="e0bd91a8-9abf-3880-b571-9ccdb3faa43e">In iOS, the magic happens via <code>NLTagger</code>, a powerful class that processes strings and returns tagged pieces of text—each one labeled with its type, such as a person name, organization, location, or date.</p><p local-id="8d66089d-c114-3098-ba2f-67ed26d2cf49">Here’s how you get started:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import NaturalLanguage
+
+let text = &quot;Apple was founded by Steve Jobs in Cupertino.&quot;
+let tagger = NLTagger(tagSchemes: [.nameType])
+tagger.string = text</pre>
+</div></div><p local-id="00e5e7d4-1494-3ed8-a533-2f70f699e9e1">The <code>.nameType</code> scheme enables the tagger to detect named entities like people, places, and organizations. Once the tagger is set up, you can enumerate the tagged results over the text:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">tagger.enumerateTags(in: text.startIndex..&lt;text.endIndex,
+                     unit: .word,
+                     scheme: .nameType,
+                     options: [.omitOther, .joinNames]) { tag, range in
+    if let tag = tag {
+        print(&quot;\\(text[range]): \\(tag.rawValue)&quot;)
+    }
+    return true
+}</pre>
+</div></div><p local-id="8bb1e2fb-e569-34b2-ac0f-532adce03805">In this example, the output would be something like:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Apple: OrganizationName
+ : Whitespace
+was: OtherWord
+ : Whitespace
+founded: OtherWord
+ : Whitespace
+by: OtherWord
+ : Whitespace
+Steve Jobs: PersonalName
+ : Whitespace
+in: OtherWord
+ : Whitespace
+Cupertino: PlaceName
+.: SentenceTerminator</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="ec49dc74-07ac-3be0-a1f5-ed803aeb5103">The <code>.joinNames</code> option helps the system treat multi-word names as a single entity. So instead of tagging “Steve” and “Jobs” separately, it recognizes them together as one complete name. It’s like gluing the right LEGO bricks to form a recognizable figure instead of showing just the pieces.</p>
+</div></div><hr local-id="d1345abd-2538-317f-99f8-6184e7c3e7b1"/><h2 local-id="3e900216-aec0-3c59-9687-f9a110fa358a" id="NamedEntityRecognition(NER)-APracticalExample">A Practical Example</h2><p local-id="0ec7747b-7192-30d9-a0b1-9e93a32d2137">Let’s make this real with a SwiftUI app that analyzes input text and highlights detected entities using Named Entity Recognition. Below is a simple app interface that takes a string and classifies named entities like people, organizations, and places.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import NaturalLanguage
+
+struct ContentView: View {
+    @State private var inputText = &quot;Barack Obama was born in Hawaii and served as the 44th President of the USA.&quot;
+    @State private var entities: [Entity] = []
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(&quot;Named Entity Recognition&quot;)
+                .font(.title)
+                .bold()
+
+            TextEditor(text: $inputText)
+                .frame(height: 150)
+                .padding()
+                .border(Color.gray)
+
+            Button(&quot;Analyze&quot;) {
+                analyzeText()
+            }
+            .padding()
+
+            List(entities) { entity in
+                HStack {
+                    Text(entity.text)
+                    Spacer()
+                    Text(entity.type)
+                        .foregroundColor(.gray)
+                }
+            }
+        }
+        .padding()
+    }
+
+    func analyzeText() {
+        let tagger = NLTagger(tagSchemes: [.nameType])
+        tagger.string = inputText
+
+        var results: [Entity] = []
+
+        tagger.enumerateTags(in: inputText.startIndex..&lt;inputText.endIndex,
+                             unit: .word,
+                             scheme: .nameType,
+                             options: [.omitOther, .joinNames]) { tag, range in
+            if let tag = tag {
+                let word = String(inputText[range])
+                results.append(Entity(text: word, type: tag.rawValue))
+            }
+            return true
+        }
+
+        entities = results
+    }
+}
+
+struct Entity: Identifiable {
+    let id = UUID()
+    let text: String
+    let type: String
+}</pre>
+</div></div><p local-id="86f73799-d830-3e0b-bd44-cd800e0923b7">Let’s break this down.</p><p local-id="0cd3ef3e-df79-3838-bf9a-ba6c33383f95">The app’s main view allows the user to enter text using a <code>TextEditor</code>, and when they tap “Analyze,” the app scans the text and shows a list of detected entities. Now let’s go through what each part of this code is doing under the hood.</p><hr local-id="3acd3dd8-275b-319f-9101-7fe258e1d816"/><h3 local-id="94a5bc67-b07b-3f77-bb89-7790aaf7e714" id="NamedEntityRecognition(NER)-UnderstandingtheCodeStepbyStep">Understanding the Code Step by Step</h3><ol start="1" local-id="dc8605a5-2209-36f7-908a-7a36c8444d56"><li local-id="7850dead-39fa-37db-a5ff-d82aa0a8ed6a"><p local-id="6cff1028-acff-3145-a30b-e3102361167e"><strong>Creating the Tagger:</strong></p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let tagger = NLTagger(tagSchemes: [.nameType])</pre>
+</div></div><p local-id="1d553afc-c68b-31c6-ad2c-663dde017811">This initializes a tagger that uses the <code>.nameType</code> scheme—Apple’s way of saying: &quot;I want to find named entities in this text.&quot; These include people (<code>PersonalName</code>), places (<code>PlaceName</code>), and organizations (<code>OrganizationName</code>).</p><ol start="1" local-id="ae8e1ea5-4a44-3e79-aabc-0a6d6c1cb10f"><li local-id="c38e4774-a23e-38a1-9bb8-be13697701ee"><p local-id="124af568-5062-3300-9c38-7078e8e6d25e"><strong>Feeding the Text:</strong></p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">tagger.string = inputText</pre>
+</div></div><p local-id="d85df802-589d-3eeb-9441-b6904d1d31cf">We assign the string from our input field to the tagger. From this point on, the tagger will work with this specific text.</p><ol start="1" local-id="c93fcfa2-10db-3c2a-bff0-42503284b4ef"><li local-id="ed651061-0bcb-3fcb-8606-ea8dbbe40cc0"><p local-id="fc9c1095-a8a4-3619-8ffd-de61cb6a6af3"><strong>Enumerating Tags:</strong></p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">tagger.enumerateTags(in: inputText.startIndex..&lt;inputText.endIndex,
+                     unit: .word,
+                     scheme: .nameType,
+                     options: [.omitOther, .joinNames]) { tag, range in
+    if let tag = tag {
+        let word = String(inputText[range])
+        results.append(Entity(text: word, type: tag.rawValue))
+    }
+    return true
+}</pre>
+</div></div><p local-id="765a292a-8e09-3821-9e1e-5cc3ca7eb493">Here’s where the real processing happens. This loop goes word by word through the input text and identifies which words (or word groups) represent named entities. It uses two important options:</p><ul local-id="f7dbaeff-099c-3ad4-a9bf-ddd89d92ed8f"><li local-id="ed69b32d-55ed-3fbf-9fa5-a34b22afc393"><p local-id="948a1339-e8ec-3215-8b17-303bfeae1526"><code>.omitOther</code>: Ignores words that aren’t entities.</p></li><li local-id="8ea35775-f927-39ab-98a1-faad1fd9a1aa"><p local-id="bf4c8996-fd5a-3ae5-baed-c5f33b84201a"><code>.joinNames</code>: Treats compound names like “Steve Jobs” or “New York” as one entity instead of splitting them apart.</p></li></ul><p local-id="f34ba2c3-1694-34fe-8521-c0b288d28dd4">The result is a list of entities, each paired with its type (<code>PersonalName</code>, <code>OrganizationName</code>, etc.), which we then store in the <code>entities</code> array.</p><ol start="1" local-id="6777bf67-a246-3e6d-ad39-1f0fd48d60d0"><li local-id="253697d8-c882-34c8-a1c5-c1d581b89e4c"><p local-id="a67003d6-17c2-3603-a654-b0e4f8dfd02e"><strong>Displaying the Results:</strong></p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">List(entities) { entity in
+    HStack {
+        Text(entity.text)
+        Spacer()
+        Text(entity.type)
+            .foregroundColor(.gray)
+    }
+}</pre>
+</div></div><p local-id="985ebfcd-9493-32c6-8e36-5cbd1193d993">This creates a list view that presents each detected entity along with its type. It’s simple, clean, and instantly gives the user insight into what the system was able to identify from their input.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="ner.png" width="760" src="attachments/att1208943006_ner.png"></span><hr local-id="d22825ae-9c8e-3e3f-9ba5-9cce4159ff8a"/><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="00a407a9-a10f-3c37-965b-ca1737009f73">Apple’s Named Entity Recognition engine is optimized for English, but it supports several other major languages such as French, German, Italian, and Spanish. While it works well even on short snippets, more detailed or grammatically correct input generally improves the precision of results.</p>
+</div></div><hr local-id="44ecb9c3-773d-37ed-b0a2-edff4ded6634"/><h2 local-id="28f19cfe-595f-3fba-ba79-b25c468627ca" id="NamedEntityRecognition(NER)-Entityvs.Keyword">Entity vs. Keyword</h2><p local-id="81006695-8e94-3e69-bd3b-caab198402c9">Now, at this point, you might be wondering: <em>What’s the difference between a named entity and a keyword?</em> After all, both are “important words,” right?</p><p local-id="95d14e6a-8f5a-3885-97cf-81ede1491e24">Not quite.</p><p local-id="ddf0eda9-2898-3a3d-9055-e15d546f8f1d">A <strong>keyword</strong> is just a frequent or contextually relevant word in a sentence. But it doesn’t necessarily hold semantic meaning on its own.</p><p local-id="935265d8-793d-3efd-ac12-a00ef241ce37">A <strong>named entity</strong>, on the other hand, is tied to a real-world identity. For example, in the sentence:</p><blockquote local-id="b743a4fb-143b-3704-a002-4192542f9469"><p local-id="a09fd61e-dd98-3f8c-a54b-ed2d30eff0d0">&quot;Apple announced a new product.&quot;</p></blockquote><p local-id="023fbca2-6efc-32f6-a93e-bc4fc79bd2e0">A keyword extractor might pick “Apple” and “product.” But a named entity recognizer will understand that <strong>“Apple” is an OrganizationName</strong>, not a fruit.</p><p local-id="b939a531-552f-3257-9935-47c132f170ad">This semantic awareness—this <em>understanding of what the word represents</em>—is what makes NER so much more powerful than a simple keyword filter.</p><hr local-id="b2b61ee8-4565-33de-937d-8b8657df623f"/><h2 local-id="aaa1ac49-5685-3b0f-880f-fd526df8c5d4" id="NamedEntityRecognition(NER)-Real-WorldUseCases">Real-World Use Cases</h2><p local-id="519eafb4-3adf-301e-96fb-0fca4211143d">You may already be imagining where this could be useful. Let’s take that imagination further by exploring some common application domains for NER in iOS:</p><p local-id="d8ab102b-eeb8-3f55-84db-72d5915af31d">🧠 <strong>Smart Contact Suggestions</strong></p><p local-id="90efbdf0-fde5-39fb-89e9-bdbc1bb38639">If the user writes something like &quot;Lunch with Dr. Smith tomorrow,&quot; your app can extract “Dr. Smith” as a <code>PersonalName</code>, prompting the user to save a new contact.</p><p local-id="6134daf6-5d13-36aa-bbfb-c14b34308f99">📅 <strong>Context-Aware Scheduling</strong></p><p local-id="25bb647b-72f0-36f3-bf39-e24d71ae602b">From &quot;Meet John at the Apple campus at 3 PM&quot;, your app could extract <code>John</code>, <code>Apple</code> (organization), and <code>3 PM</code> (temporal expression), streamlining event creation in the calendar.</p><p local-id="383f6511-11de-3ceb-8236-cfbc51afd4af">🔎 <strong>Search with Context</strong></p><p local-id="cbfd0dcd-c715-381b-bb4a-f990bc62e7c9">A journaling app might allow users to search by person or place names, filtering results based on <code>PersonalName</code> or <code>PlaceName</code> tags.</p><p local-id="d306c636-9b87-3cd9-aa25-94694897d3c2">🧳 <strong>Travel Recommendations</strong></p><p local-id="985dc2d7-2730-370d-b80b-e3cab2c9c5c8">In a travel review app, detecting mentions of locations like “Rome” or “Yosemite” helps personalize destination tips and travel planning.</p><p local-id="5fb6a449-58fd-3400-8a66-f64a8bedc2ab">🗞️ <strong>News Categorization</strong></p><p local-id="cd2c0671-9fb9-3aaf-9575-27f8bea61672">In a news app, tagging &quot;Tesla,&quot; &quot;Elon Musk,&quot; or &quot;United Nations&quot; lets you classify stories by company, person, or organization for smarter curation.</p><p local-id="6b9d46ac-76e2-3f2d-aed6-062b184d5abe">Each of these examples shares the same underlying goal: turning messy, unstructured human text into structured, meaningful insight.</p><hr local-id="e17b2313-b855-37f6-a6ce-4bc782cc8322"/><h2 local-id="ed17d802-6cbd-39e0-932a-ae3e5799aef0" id="NamedEntityRecognition(NER)-Conclusion">Conclusion</h2><p local-id="6d805a7c-486e-3b9b-87e0-2e8b7d02de1b">Named Entity Recognition is one of the most transformative tools in the iOS machine learning toolbox. It gives your app the ability to parse, understand, and act upon real-world concepts hidden within text.</p><p local-id="4432718f-099a-3867-b1fb-739b48015f76">By leveraging <code>NLTagger</code> and the <code>NaturalLanguage</code> framework, you can bring a level of intelligence and personalization that users will feel, even if they never know what it’s called.</p><p local-id="ea3a8445-feab-3543-8c8c-0a50a3a84049">It’s not just parsing strings—it’s decoding meaning. And once your app can see the world between the words, it can start making decisions like a human would.</p><p local-id="1aadca04-2f58-385b-a708-b20d519afff5">Whether you’re building an assistant, a planner, or a creative tool, NER can be the feature that bridges language and action.</p><h2>Attachments</h2><ul><li><a href="attachments/att1208943006_ner.png">ner.png</a></li></ul>

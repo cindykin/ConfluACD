@@ -1,0 +1,184 @@
+<meta charset="utf-8"><h1>On-Device Training and Retraining</h1>
+<p local-id="5e5cbee4-2c33-3906-9de0-3f6d7815e813">In this topic, we’re going to talk about training and retraining a <strong>TabularData Classification Model</strong>.</p><p local-id="7e960c81-2619-30ee-a738-55df97d66f63">Here’s what we’ll cover:</p><ul local-id="dec43ca6-cdeb-3cf2-aa36-2cc5ce9efad0"><li local-id="a82d7d65-6a48-33b8-9db0-5c8e9c223070"><p local-id="58379b0d-91e4-3e68-9622-70dfc7010b24">Setting up the environment</p></li><li local-id="a5a50dad-1a7e-3a69-a33c-0ce7894b0736"><p local-id="49a32d37-6d7c-3198-bcd2-d619475bfeda">Loading the data</p></li><li local-id="21154ef4-2831-310c-a8ff-e80892bd4879"><p local-id="9c59d5af-04e8-3848-a0fd-02c1b4e8a614">Preprocessing the data</p></li><li local-id="3dce0782-b52f-3ada-bbf3-f06cc884293d"><p local-id="bfcb5550-a955-3f17-af36-86fab6871700">Training and evaluating the model</p></li><li local-id="7e217c0d-7750-3b4d-a5aa-6dfeaab4fbf1"><p local-id="64b997a5-ecad-350e-a55e-dd0f32605bae">Saving and compiling the model</p></li><li local-id="94a24968-a52f-3efc-914d-2cfad77e12eb"><p local-id="20568372-5c11-3ae1-a9a1-a75330953674">Retraining the model</p></li></ul><h2 local-id="862e4b84-ca2f-3e00-8205-656de3cdcb64" id="On-DeviceTrainingandRetraining-SettingUptheEnvironment">Setting Up the Environment</h2><p local-id="8a8e778d-c506-373d-939b-f3fe14425daa">For this project, we’ll use the following frameworks: <code>Foundation</code>, <code>CreateML</code>, <code>TabularData</code> and <code>CoreML</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import CreateML
+import TabularData
+import CoreML</pre>
+</div></div><h2 local-id="a19c3a11-b097-3b50-a729-0b5a5ae69e9c" id="On-DeviceTrainingandRetraining-LoadingtheData">Loading the Data</h2><p local-id="324e3153-660c-3762-bbe1-fdc1ce3f3daa">After importing the necessary frameworks, we need to load the CSV file that contains the training and retraining data. Then, we’ll load the CSV content into a <strong>DataFrame</strong> to make data manipulation easier.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// 1. Loading CSV
+guard let csvFile = Bundle.main.url(forResource: &quot;hotel_reservations&quot;, withExtension: &quot;csv&quot;) else {
+    print(&quot;Error: CSV file not found!&quot;)
+        return
+}
+
+// Loading DataFrame
+let df = try DataFrame(contentsOfCSVFile: csvFile)</pre>
+</div></div><h2 local-id="44ff8f07-d4d6-3521-bca5-39da956c0576" id="On-DeviceTrainingandRetraining-PreprocessingtheData">Preprocessing the Data</h2><p local-id="66ecb1f6-d585-3f19-a07b-97d1fe98f307">The next step is to select the columns that will be used as <code>features</code> and <code>target</code> for the model.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// 2. Selecting columns
+let selectedColumns = [
+    &quot;no_of_adults&quot;,
+    &quot;no_of_children&quot;,
+    &quot;no_of_weekend_nights&quot;,
+    &quot;no_of_week_nights&quot;,
+    &quot;type_of_meal_plan&quot;,
+    &quot;required_car_parking_space&quot;,
+    &quot;room_type_reserved&quot;,
+    &quot;lead_time&quot;,
+    &quot;repeated_guest&quot;,
+    &quot;no_of_previous_cancellations&quot;,
+    &quot;no_of_previous_bookings_not_canceled&quot;,
+    &quot;avg_price_per_room&quot;,
+    &quot;no_of_special_requests&quot;,
+    &quot;booking_status&quot;
+]
+let classifierData = df[selectedColumns]</pre>
+</div></div><p local-id="1d3519f1-8f85-3e20-a3ec-079b74e54fdf">Then, it’s necessary to split the data into two parts: one for training and one for retraining, with each set receiving 50% of the total dataset. This ensures the model can be trained and updated.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// 3. Strict data split
+let (train, retrain) = classifierData.randomSplit(by: 0.5, seed: 4)
+
+let trainDf = DataFrame(train)
+let retrainDf = DataFrame(retrain)</pre>
+</div></div><p local-id="7f852760-df30-3cfb-968b-b6f93b4c11e2">Finally, let’s split the training data into two sets: one for training the model and the other for testing it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let (trainTrain, testTrain) = train.Df.randomSplit(by: 0.8, seed: 4)
+let trainTrainDf = DataFrame(trainTrain)
+let trestTrainDf = DataFrame(testTrain)</pre>
+</div></div><h2 local-id="9b2fe55c-02b5-3398-99a4-8fc8f0008fb9" id="On-DeviceTrainingandRetraining-TrainingandEvaluatingtheModel">Training and Evaluating the Model</h2><p local-id="225562a5-31e4-39ae-9d20-2ce9700322ff">Once we’ve split the datasets, it’s time to train the classifier. We’ll use <strong>trainTrainDf</strong> as our training data and specify <code>&quot;booking_status&quot;</code> as the <code>target</code> variable.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// 4. Train model
+let classifier = try MLClassifier(
+    trainingData: trainTrainDf,
+    targetColumn: &quot;booking_status&quot;
+)</pre>
+</div></div><p local-id="97d8f9c0-4d18-3a76-ad49-617e1d9132c3">After training the model, it’s necessary to evaluate it. For this example, let’s calculate its accuracy.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// 5. Detailed evaluation
+let evaluation = classifier.evaluation(on: trainTrainDf)
+let accuracy = (1.0 - evaluation.classificationError) * 100
+print(&quot;\\n Results:&quot;)
+print(&quot;- Accuracy: \\(String(format: &quot;%.2f&quot;, accuracy))%&quot;)</pre>
+</div></div><h2 local-id="63c00084-a788-3a95-a1c2-a512bb8fb8af" id="On-DeviceTrainingandRetraining-SavingandCompilingtheModel">Saving and Compiling the Model</h2><p local-id="aa372c03-653b-3ab2-a097-9172fa3c5125">The step after evaluating the model is saving it. This allows us to persist the model as a <code>.mlmodel</code> file while also adding metadata such as the author, description, and version.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// 6. Saving model
+let metadata = MLModelMetadata(
+    author: &quot;Vincenzo Fadda&quot;,
+    shortDescription: &quot;Hotel room cancellation classifier.&quot;,
+    version: &quot;1.0&quot;
+)
+
+let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+let modelURL = documentsPath.appendingPathComponent(&quot;BookingStatusClassifier.mlmodel&quot;)
+try classifier.write(to: modelURL, metadata: metadata)
+
+print(&quot;\\n Model saved at: \\(documentsPath.path)&quot;)</pre>
+</div></div><p local-id="9c8ec44c-d1ff-30c7-8d35-399f6ce76daf">Now, let’s compile the <strong>.mlmodel</strong> file to generate a <code>.mlmodelc</code> file, which is the optimized version used by Apple devices.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Compiling the model to generate .mlmodelc
+let compiledModelURL = try MLModel.compileModel(at: modelURL)
+print(&quot;\\n🔨 Model compiled at: \\(compiledModelURL)&quot;)</pre>
+</div></div><blockquote local-id="65a1088c-7020-3fbc-ba1d-09aafa2cd487"><p local-id="dc23495c-59d6-31a3-9526-80322281a66c">It’s only possible to modify a model after it’s been compiled, meaning it must be in the <strong>.mlmodelc</strong> format.</p></blockquote><h2 local-id="00b2a009-7a01-339c-bfb6-b6522eb5ac1d" id="On-DeviceTrainingandRetraining-RetrainingtheModel">Retraining the Model</h2><p local-id="36bc6476-a49b-3dd0-bbfa-e58b699841de">For the final step, we’ll update the model’s training. Let’s say you’re developing an app that uses a machine learning model originally built in PyTorch. That model was converted to Core ML using <code>coremltools</code>, with the <strong>updatable</strong> option enabled. Without this option, you wouldn’t be able to update the model’s training.</p><blockquote local-id="ce877813-84fd-3773-adf3-a6c44619f131"><p local-id="6e98a463-7374-3e89-92c1-9492cc3c83cc">As of the time this article was written, the CreateML framework we’re using here only works on macOS and doesn’t allow exporting models with the updatable option enabled. To do this on iOS, use CreateML Components.</p></blockquote><p local-id="6b48a149-4cb6-360e-8c0d-0e4579a162e5">To prepare our training data, we need to:</p><ul local-id="d3d19ba0-2a7e-30ab-be04-4dfeaab5ed43"><li local-id="16b02025-8b62-31c5-af46-bf1156febecc"><p local-id="05fc6d75-8ea0-35d3-a2fb-ea0383070871"><strong>Convert data into </strong><code>MLFeatureValue</code>: Each data point needs to be converted into an <code>MLFeatureValue</code> because Core ML requires data to be in the correct format for the model</p></li><li local-id="982b60dd-10b9-3a4d-b188-e8f24e27fb3d"><p local-id="966e64a9-96bf-3d22-b906-f4ea730b5895"><strong>Group </strong><code>MLFeatureValue</code><strong> instances into an </strong><code>MLFeatureProvider</code>: An <code>MLFeatureProvider</code>, like the <code>MLDictionaryFeatureProvider</code> used in our example, stores all the <code>MLFeatureValue</code> values of a single sample. In our case, each <code>MLFeatureProvider</code> represents a <strong>data row</strong> containing all the inputs (features, input data) and outputs (target, result, response variable).</p></li><li local-id="d09e0e86-3ccc-31fe-93df-21adf889e1d6"><p local-id="887f5729-24d5-37cf-aede-d4d02f89c839"><strong>Group </strong><code>MLFeatureProvider</code><strong> instances into an </strong><code>MLBatchProvider</code>: An <code>MLBatchProvider</code>, like the <code>MLArrayBatchProvider</code> used in our example, groups multiple samples (each sample being an <code>MLFeatureProvider</code>). This allows processing a batch of data at once.</p></li></ul><h3 local-id="25a007eb-99e9-34f4-b3fe-9e3e33af1111" id="On-DeviceTrainingandRetraining-QuickExampleofTrainingDataPreparation">Quick Example of Training Data Preparation</h3><div class="table-wrap"><table data-table-width="760.0" data-layout="default" data-local-id="6ff4d9f1-391d-4541-b40d-dd7b17dcc007" class="confluenceTable"><tbody><tr data-local-id="b635a151-6682-3e95-88ab-97a762913842"><th data-local-id="dd90faeb-4ef6-3f1c-89ad-fa8303c377ae" class="confluenceTh"><p local-id="d1d79481-7a8d-3799-9f13-7ccc553bc6b1"><code>MLFeatureValue</code></p></th><th data-local-id="32193135-ca6a-3211-97b3-4a24deeafc39" class="confluenceTh"><p local-id="08840937-5b58-3b27-9dbc-36bd714024e3">Stores a single data piece</p></th><th data-local-id="40812328-07f8-38ad-8734-64be5c48ad37" class="confluenceTh"><p local-id="334104f1-85af-357d-b217-c66f4e743ddb">age: 23;</p></th></tr><tr data-local-id="142ad327-b5e7-32f8-850e-9f2657696724"><td data-local-id="522ee881-ab3f-35fd-9c83-e537c8100286" class="confluenceTd"><p local-id="5818b564-970c-34f2-ba87-8346b10a5e33"><code>MLFeatureProvider</code></p></td><td data-local-id="be299deb-27a7-3115-9d94-48023f668464" class="confluenceTd"><p local-id="eac3d11d-bd33-3ba7-bc8c-6d65f83e69ee">Stores all data (<code>MlFeatureProvider</code>) for a single sample (a single data point)</p></td><td data-local-id="e2a9fe9e-8c0c-3622-b38f-a7349b9886ca" class="confluenceTd"><p local-id="b685e19b-12bf-31b2-bdd1-e4b2e7dda63b">name: Vincenzo;</p></td></tr><tr data-local-id="f77bebb6-d96d-3bdf-bc66-dc5cac6ee059"><td data-local-id="9fa293c4-b8a9-3980-8c51-4859a7b0f8e5" class="confluenceTd"><p local-id="1451e6ad-5c8b-359f-8c24-357488223585">age: 23;</p></td><td data-local-id="9f6aa483-8ca1-3981-9c5c-903c7e6100ab" class="confluenceTd"><p local-id="d5d5d982-8025-310e-b13f-93b5b07c62ec" /></td><td data-local-id="27d155e6-b8b7-3c49-b8c0-7d99ad2dd86d" class="confluenceTd"><p local-id="82482009-960a-3cd6-96a0-6faf6363bc48" /></td></tr><tr data-local-id="2d558fe4-3ed8-3b18-a8ae-8c1d05a6cef0"><td data-local-id="98a75bbe-061a-3de9-82e8-761c1234e719" class="confluenceTd"><p local-id="48f4ffa9-2ed5-3192-a420-f0cfb399a1a4">occupation: developer;</p></td><td data-local-id="d2cfbcb4-1060-3fb7-8f0a-e3da801ca390" class="confluenceTd"><p local-id="732c4474-4c31-3fe0-ac6b-c46cc6ab9b2d" /></td><td data-local-id="b8bf3c5f-3de3-3b17-b42c-9db58d43f457" class="confluenceTd"><p local-id="008af379-3507-3bb4-bf9f-58f4dac8e1aa" /></td></tr><tr data-local-id="22f70fe7-4aff-3724-965b-18661c01cd06"><td data-local-id="4da197dd-b84c-365a-89f9-bbb094fd42cf" class="confluenceTd"><p local-id="eb076099-6bb1-37cb-9961-926fb37d139d">salary: 20000;</p></td><td data-local-id="08c9dce1-4142-3701-a4d0-12cafea70f8d" class="confluenceTd"><p local-id="0317ed4f-15c5-3690-bc2f-a109ad7db213" /></td><td data-local-id="e84186e0-3b97-32e0-b97b-89e59ff41712" class="confluenceTd"><p local-id="699b61a4-30a1-3798-8674-add024249632" /></td></tr><tr data-local-id="14a8f4b2-05c5-3cd3-aa1b-9cfed9616cb5"><td data-local-id="6431cd98-35d2-38fd-8a88-3b0c2052458b" class="confluenceTd"><p local-id="63accb0b-0a9e-326c-b086-fa5dfa067619"><code>MLBatchProvider</code></p></td><td data-local-id="460c0b96-509b-33d5-b9b4-9a519f40d326" class="confluenceTd"><p local-id="cba4eec8-977f-3e8e-9161-33147f45e541">Groups datasets (<code>MlFeatureProvider</code>)</p></td><td data-local-id="a189838a-e0ce-33b9-9f66-20f8d2346325" class="confluenceTd"><p local-id="22d0800d-e865-3f36-b144-af58d3be12c8">150 <code>MlFeatureProvider</code></p></td></tr></tbody></table></div><p local-id="29a46b11-a2ad-35d8-b34a-45ede45775b7">Now, let’s get to the code!</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var providers: [MLDictionaryFeatureProvider] = []</pre>
+</div></div><p local-id="7de47eea-09cf-3afc-9c61-7928704076db">Here, the <strong>providers</strong> variable it’s created, which is an array of <code>MLDictionaryFeatureProvider</code>. Each element in this list represents a row of data from the <code>retrainingDf</code> dataset.</p><p local-id="52d3cc33-c409-3a54-9450-ad8f7b346d56">Next, we iterate through the rows in <code>retrainingDf</code>. Then, we create the variable <strong>inputDict</strong>, which is a dictionary where the keys are column names (as <code>Strings</code>), and the values are <code>NSNumber</code>. We also define the <strong>outputValue variable</strong>, which is used to store the <code>target</code> variable.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">for row in retrainDf.rows {
+	var inputDict: [String: NSNumber] = [:]  // Now [String: NSNumber]
+	var outputValue: MLFeatureValue!         // Target (&quot;class&quot;)</pre>
+</div></div><p local-id="5afe24b5-0899-3f7c-be34-50c9716bd010">For each row, another loop iterates over all columns. <code>columnName</code> and <code>columnValue</code> represent the column’s name and value for the current row (row index + column), respectively.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">	for columnIndex in row.indices {
+		let columnName = retrainDf.columns[columnIndex].name
+	  let columnValue = row[columnIndex]</pre>
+</div></div><p local-id="57edee6d-dc78-369b-a285-7e9d2ef3a032">It’s also necessary to separate the <em>target</em> variable from the <em>feature</em> variables, which is done in this section:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">if columnName == &quot;booking_status&quot; {
+  // Convert target to MLFeatureValue (Int)
+	if let intValue = columnValue as? Int {
+		outputValue = MLFeatureValue(int64: Int64(intValue))
+	} else {
+		fatalError(&quot;Invalid format for booking_status&quot;)
+	}
+} else {
+  // Convert features to NSNumber (not MLFeatureValue)
+	if let stringValue = columnValue as? String {
+  // If it&#39;s a string, you need a different preprocessing step
+	} else if let doubleValue = columnValue as? Double {
+		inputDict[columnName] = NSNumber(value: doubleValue)
+	} else if let intValue = columnValue as? Int {
+		inputDict[columnName] = NSNumber(value: intValue)
+	}</pre>
+</div></div><p local-id="4ef6993b-0893-3625-84c2-5e4b219ae3ca">The complete <code>for loop</code> that iterates through all the columns in the row looks like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">for columnIndex in row.indices {
+	let columnName = retrainDf.columns[columnIndex].name
+	let columnValue = row[columnIndex]
+
+	if columnName == &quot;booking_status&quot; {
+	  // Convert target to MLFeatureValue (Int)
+		if let intValue = columnValue as? Int {
+			outputValue = MLFeatureValue(int64: Int64(intValue))
+		} else {
+			fatalError(&quot;Invalid format for booking_status&quot;)
+		}
+	} else {
+    // Convert features to NSNumber (not MLFeatureValue)
+		if let stringValue = columnValue as? String {
+    // If it&#39;s a string, you need a different preprocessing step
+		} else if let doubleValue = columnValue as? Double {
+			inputDict[columnName] = NSNumber(value: doubleValue)
+		} else if let intValue = columnValue as? Int {
+			inputDict[columnName] = NSNumber(value: intValue)
+		}
+	}
+}</pre>
+</div></div><p local-id="053c9ebd-256a-3fcf-8f8a-c2e27d3d3914">After this, we need to create the final structure required by the model. First, a dictionary called <code>dataPointFeatures</code> is created, and then this dictionary is added to the <code>providers</code> list, which will store all the training examples.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let dataPointFeatures: [String: MLFeatureValue] = [
+	&quot;row&quot;: try MLFeatureValue(dictionary: inputDict),  // Now compatible!
+	&quot;class&quot;: outputValue
+]
+                
+	providers.append(try! MLDictionaryFeatureProvider(dictionary: dataPointFeatures))
+}</pre>
+</div></div><p local-id="45e0edc6-94f7-3b27-be76-038b9a30ac1e">The complete <code>for loop</code> that goes through all the rows in the dataset:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">for row in retrainDf.rows {
+	var inputDict: [String: NSNumber] = [:]  // Now [String: NSNumber]
+	var outputValue: MLFeatureValue!         // Target (&quot;class&quot;)
+	
+	for columnIndex in row.indices {
+		let columnName = retrainDf.columns[columnIndex].name
+		let columnValue = row[columnIndex]
+	
+		if columnName == &quot;booking_status&quot; {
+		  // Convert target to MLFeatureValue (Int)
+			if let intValue = columnValue as? Int {
+				outputValue = MLFeatureValue(int64: Int64(intValue))
+			} else {
+				fatalError(&quot;Invalid format for booking_status&quot;)
+			}
+		} else {
+	    // Convert features to NSNumber (not MLFeatureValue)
+			if let stringValue = columnValue as? String {
+	    // If it&#39;s a string, you need a different preprocessing step
+			} else if let doubleValue = columnValue as? Double {
+				inputDict[columnName] = NSNumber(value: doubleValue)
+			} else if let intValue = columnValue as? Int {
+				inputDict[columnName] = NSNumber(value: intValue)
+			}
+		}
+	}
+			
+	let dataPointFeatures: [String: MLFeatureValue] = [
+		&quot;row&quot;: try MLFeatureValue(dictionary: inputDict),  // Now compatible!
+		&quot;class&quot;: outputValue
+	]
+                
+	providers.append(try! MLDictionaryFeatureProvider(dictionary: dataPointFeatures))
+}</pre>
+</div></div><p local-id="f363619c-3ed8-3f6e-bd0c-b1f1c4d7180a">Here, we take all the training examples we created and group them into an <code>MLArrayBatchProvider</code>, which is the format compatible with the retraining function:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let retrainBatch = MLArrayBatchProvider(array: providers)</pre>
+</div></div><p local-id="7b71d06f-b209-37f8-9108-0eab56eb4194">Now we finally create the task to retrain the model using the prepared data (<code>retrainBatch</code>). <strong>&quot;compiledModelURL”</strong>indicates where the compiled Machine Learning model is stored. The <code>MLUpdateTask</code> function takes a closure, which is a block that executes when the retraining is complete. Once the model is retrained, this code saves the updated model in a file called <code>BookingStatusClassifier_Updated.mlmodel</code>. If there's an error during saving, the code prints an error message.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let task = try MLUpdateTask(
+	forModelAt: compiledModelURL,
+	trainingData: retrainBatch
+) { context in
+		do {
+			let updatedModelURL = documentsPath.appendingPathComponent(&quot;BookingStatusClassifier_Updated.mlmodel&quot;)
+			try context.model.write(to: updatedModelURL)
+			print(&quot;Updated model saved at:&quot;, updatedModelURL)
+		} catch {
+			print(&quot;Error saving model:&quot;, error)
+		}
+}</pre>
+</div></div><p local-id="f3ecb1e2-3ee3-3996-b40a-fa8cc93307d9">Finally, we start the retraining process by instantiating <code>MLUpdateTask</code> and calling the <code>resume()</code> method:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">task.resume()</pre>
+</div></div><p local-id="08543755-cfca-366e-a272-d6b35840127d">Now, you can use your new model with updated training!</p><p local-id="2e0dd55f-6bfc-3584-a258-751f98b8cfd2" />

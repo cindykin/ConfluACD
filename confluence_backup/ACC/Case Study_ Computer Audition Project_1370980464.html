@@ -1,0 +1,173 @@
+<meta charset="utf-8"><h1>Case Study: Computer Audition Project</h1>
+<h2 local-id="e63bf68b-1ba4-35d2-ace1-68e41e9f62c2" id="CaseStudy:ComputerAuditionProject-Introduction">Introduction</h2><p local-id="a19a9dfe-5300-39d1-b932-b73525121d92">In an increasingly advanced digital world, letting apps understand and interpret sound is becoming more essential every day. In this case study, we’ll explore an example that combines speech recognition and sound classification to build an app that not only transcribes spoken language but also identifies where the sound comes from.</p><p local-id="82ccd88b-4679-3453-9ea7-0d2bb2a5a778">Speech recognition will convert audio into text, while a classifier will analyze the source of the sound to determine whether it’s speech, music, or something else.</p><p local-id="dcc5e20b-48e7-3149-8bab-b60ea4285205">By combining and working with this data, we’ll be able to adapt and build apps that go beyond transcription and move toward full auditory intelligence.</p><h2 local-id="c872fad3-4081-3ab7-bfef-1af2013c252a" id="CaseStudy:ComputerAuditionProject-ImplementingourCaseStudy">Implementing our Case Study</h2><h3 local-id="f5a9dfbe-24b4-31f5-a348-e79dd366300e" id="CaseStudy:ComputerAuditionProject-1.FirstStep:Permissions">1. First Step: Permissions</h3><p local-id="06c77d2e-1953-3df0-8f3a-cc9af7188334">We need to make sure our app has access to the microphone and speech recognition features. To do this, we’ll add the following permissions to <code>info.plist</code>:</p><ol start="1" local-id="1d3337ba-859a-3482-b0cf-a3cf315a4b61"><li local-id="c63fdb9d-f023-3020-9d38-a825a35fb39a"><p local-id="2f709c34-a91a-32cf-ae23-652ca06ad9c9"><code>Privacy - Microphone Usage Description</code></p></li><li local-id="512ec002-7f4a-31e0-b41e-ed0ce631a306"><p local-id="ad4dcd93-b579-30c7-a659-8a1de6152b2d"><code>Privacy - Speech Recognition Usage Description</code></p></li></ol><p local-id="804c955f-9bc6-3351-8511-b20012e5c6c5">During the implementation, we’ll check the status of these permissions before continuing.</p><h3 local-id="01b5abf2-6d6c-3a21-83aa-51078f25ca67" id="CaseStudy:ComputerAuditionProject-2.SecondStep:SpeechRecognizerClass">2. Second Step: SpeechRecognizer Class</h3><p local-id="1e734850-5802-32ba-9eab-75fa06f23f0a">In our app, we’ll create a new Swift file named <code>SpeechRecognizer.swift</code>, where we’ll handle audio input from the microphone, call the sound classification model, and set up the start and stop recording functions and their outputs.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import Speech
+import AVFoundation
+import SoundAnalysis
+
+class SpeechRecognizer: ObservableObject {
+    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: &quot;en-US&quot;))
+    private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
+    private var recognitionTask: SFSpeechRecognitionTask?
+    private let audioEngine = AVAudioEngine()
+    private var streamAnalyzer: SNAudioStreamAnalyzer!
+    private let analysisQueue = DispatchQueue(label: &quot;SoundAnalysisQueue&quot;)
+    private let inputBus = 0
+    private var resultsObserver: ResultsObserver?
+
+    @Published var soundClassification = &quot;Unknown&quot;
+    
+    @Published var transcript = &quot;&quot;
+    
+    func requestAuthorization() {
+        SFSpeechRecognizer.requestAuthorization { authStatus in
+            DispatchQueue.main.async {
+                switch authStatus {
+                case .authorized:
+                    print(&quot;Speech recognition authorized&quot;)
+                default:
+                    print(&quot;Speech recognition not authorized&quot;)
+                }
+            }
+        }
+    }
+
+    func startTranscribing() {
+        transcript = &quot;&quot;
+        soundClassification = &quot;Analyzing...&quot;
+
+        recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
+
+        let inputNode = audioEngine.inputNode
+        let recordingFormat = inputNode.outputFormat(forBus: inputBus)
+        
+        // Sound Analysis setup
+        streamAnalyzer = SNAudioStreamAnalyzer(format: recordingFormat)
+        resultsObserver = ResultsObserver()
+        resultsObserver?.onClassification = { classification in
+            DispatchQueue.main.async {
+                self.soundClassification = classification
+            }
+        }
+
+        do {
+            let soundClassifier = try SNClassifySoundRequest(classifierIdentifier: .version1)
+            try streamAnalyzer.add(soundClassifier, withObserver: resultsObserver!)
+        } catch {
+            print(&quot;Error setting up sound analysis: \\(error)&quot;)
+        }
+
+        // Mic tap (shared with speech recognizer)
+        inputNode.installTap(onBus: inputBus, bufferSize: 1024, format: recordingFormat) { buffer, when in
+            self.recognitionRequest?.append(buffer)
+            self.analysisQueue.async {
+                self.streamAnalyzer.analyze(buffer, atAudioFramePosition: when.sampleTime)
+            }
+        }
+
+        // Start audio
+        do {
+            try audioEngine.start()
+        } catch {
+            print(&quot;Audio engine couldn&#39;t start: \\(error)&quot;)
+        }
+
+        // Speech recognizer
+        recognitionTask = speechRecognizer?.recognitionTask(with: recognitionRequest!) { result, error in
+            if let result = result {
+                DispatchQueue.main.async {
+                    self.transcript = result.bestTranscription.formattedString
+                }
+            }
+
+            if error != nil || (result?.isFinal ?? false) {
+                self.stopTranscribing()
+            }
+        }
+    }
+
+    func stopTranscribing() {
+        audioEngine.stop()
+        audioEngine.inputNode.removeTap(onBus: 0)
+        recognitionRequest?.endAudio()
+        recognitionTask?.cancel()
+    }
+}
+
+class ResultsObserver: NSObject, SNResultsObserving {
+    var onClassification: ((String) -&gt; Void)?
+
+    func request(_ request: SNRequest, didProduce result: SNResult) {
+        guard let result = result as? SNClassificationResult,
+              let classification = result.classifications.first,
+              classification.confidence &gt; 0.5 else {
+            return
+        }
+
+        onClassification?(classification.identifier)
+    }
+
+    func request(_ request: SNRequest, didFailWithError error: Error) {
+        print(&quot;Sound analysis failed: \\(error)&quot;)
+    }
+
+    func requestDidComplete(_ request: SNRequest) {
+        print(&quot;Sound analysis complete.&quot;)
+    }
+}</pre>
+</div></div><p local-id="a3ecc4d3-631b-38ba-bb36-f3b0641f2c73">The <code>ResultsObserver</code> class is responsible for reporting the classifier’s predictions, which we’ll later use in our main view.</p><p local-id="9ff7719b-913c-3826-a61e-0430618a2741">We’re using a built-in classifier, but if needed, it can be replaced with a custom model of our choice. Just replace the following part of the code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">do {
+  // Put your custom classifier instead of .version1
+  let soundClassifier = try SNClassifySoundRequest(classifierIdentifier: .version1)
+  try streamAnalyzer.add(soundClassifier, withObserver: resultsObserver!)
+} catch {
+  print(&quot;Error setting up sound analysis: \\(error)&quot;)
+}</pre>
+</div></div><h3 local-id="0868b6b9-6e34-307b-8d20-21410cbaa851" id="CaseStudy:ComputerAuditionProject-3.ThirdStep:BuildingtheViewinSwiftUI">3. Third Step: Building the View in SwiftUI</h3><p local-id="fde5efc6-91ac-3e6d-80d3-c1d22d8d9e2e">Once we’ve set up our <code>SpeechRecognizer</code> class, we’ll use it in our main view, in the <code>ContentView.swift</code> file.</p><p local-id="16cf8b4c-a94f-3072-906c-56401596936f">Here, we’ll call the functions to start and stop recording, while adding text views to display the results.</p><p local-id="e7648a4b-cf8a-360e-a8e8-42ce96eb9433">The <code>.onAppear</code> lifecycle event is the ideal moment to request the necessary permissions using the <code>requestAuthorization()</code> function</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    @StateObject private var recognizer = SpeechRecognizer()
+    @State private var isRecording = false
+
+    var body: some View {
+        VStack(spacing: 30) {
+            Text(&quot;Detected Sound: \\(recognizer.soundClassification)&quot;)
+                .font(.headline)
+                .padding(.top)
+            Text(&quot;Speech to Text&quot;)
+                .font(.largeTitle)
+                .bold()
+            
+            ScrollView {
+                Text(recognizer.transcript.isEmpty ? &quot;Say something...&quot; : recognizer.transcript)
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.systemGray6))
+                    .cornerRadius(10)
+            }
+            .frame(height: 200)
+            
+            Button(action: {
+                isRecording.toggle()
+                if isRecording {
+                    recognizer.startTranscribing()
+                } else {
+                    recognizer.stopTranscribing()
+                }
+            }) {
+                Label(isRecording ? &quot;Stop Recording&quot; : &quot;Start Recording&quot;, systemImage: isRecording ? &quot;stop.circle&quot; : &quot;mic.circle&quot;)
+                    .font(.title2)
+                    .padding()
+                    .background(isRecording ? Color.red.opacity(0.7) : Color.blue.opacity(0.7))
+                    .foregroundColor(.white)
+                    .clipShape(Capsule())
+            }
+        }
+        .padding()
+        .onAppear {
+            recognizer.requestAuthorization()
+        }
+    }
+}</pre>
+</div></div><h2 local-id="78d659ff-fa3e-3aa3-bab3-0be96636227d" id="CaseStudy:ComputerAuditionProject-Conclusion">Conclusion</h2><p local-id="8b248f1c-493f-351a-88b7-ed790c54348a">This case study shows how combining speech recognition and sound classification features can turn a simple app into a smart, dynamic system.</p><p local-id="ef37e67d-2d9f-3a07-be09-e2d394db787c">Similar systems can use computer audition technology to filter out noise, respond to different types of sound in different ways, or adapt behavior based on the kind of sound present in the environment.</p><p local-id="c730b226-123b-3873-beec-4a59e7bbd2f1">Examples like distinguishing voice commands from background music or recognizing emergency sounds like coughing or alarms, make these solutions more responsive and reliable, reinforcing the role of computer audition as a key part of both the present and the future.</p>

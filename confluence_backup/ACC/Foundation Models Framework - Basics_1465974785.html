@@ -1,0 +1,146 @@
+<meta charset="utf-8"><h1>Foundation Models Framework - Basics</h1>
+<p local-id="82fbba7e-cdd0-31ac-a5d1-a535ddab5d03">At WWDC 2025, Apple introduced Foundation Models, a Swift framework that allows developers to locally access the large language models powering Apple Intelligence. No more round-trips to external servers or relying on cloud APIs. You can now generate content, summarize texts, extract data, and even trigger tools directly from your own app, all on-device, with built-in privacy guarantees and without inflating your app’s binary size.</p><h2 local-id="ecd73917-1aed-38dc-ab0d-ffed298a318e" id="FoundationModelsFramework-Basics-GettingtoKnowFoundationModels">Getting to Know Foundation Models</h2><p local-id="aabc834b-c02f-30b1-b1c6-7b5bae8a8750">Imagine opening Xcode, creating a Playground, and in just a few lines of Swift, accessing a 3-billion-parameter LLM running on your iPhone or Mac. That is exactly what Foundation Models delivers. The framework integrates directly with the operating system, leveraging the Neural Engine, CPU, and GPU to provide fast responses, even when the device is offline. The starting point is the <code>SystemLanguageModel.default</code>, which represents the same model used by all Apple Intelligence features. From there, you create a <code>LanguageModelSession</code>, provide instructions (for example, “You are a travel guide”), and then call <code>respond(to:)</code> or <code>streamResponse(to:)</code> to get results. Everything stays on the user’s device, making it ideal for developers who value privacy and minimal latency.</p><h2 local-id="8b421220-558b-31a2-8751-ddd8854ba9dc" id="FoundationModelsFramework-Basics-GuidedGenerationandSwiftMacros">Guided Generation and Swift Macros</h2><p local-id="d4cd443a-f5a0-31da-a6db-950f45c95eb5">One of the most innovative features of Foundation Models is Guided Generation, which elegantly solves the challenge of extracting structured responses from large language models. Instead of relying on long prompts like “return a valid JSON” and manually parsing messy strings, you simply define the desired output format in Swift and let the framework handle everything.</p><h3 local-id="cd466fb2-b49e-33f0-a156-26fff76fd232" id="FoundationModelsFramework-Basics-@Generable:DescribingWhatYouWanttoGenerate">@Generable: Describing What You Want to Generate</h3><p local-id="313b6501-24d8-3d89-bcb8-3e3417e6cc2e">To start, mark your struct, enum, or actor with the <code>@Generable</code> macro, optionally providing a short description:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Generable(description: &quot;Summary of an article to display in cards&quot;)
+struct ArticleSummary {
+    var title: String
+    @Guide(description: &quot;List of 3 main points&quot;)
+    var highlights: [String]
+}</pre>
+</div></div><ul local-id="7e19daa3-e5d9-3338-915b-6bcdc301dcc1"><li local-id="8a359f70-f57e-3fc7-938a-3174072cac19"><p local-id="c32a3c5f-dd88-3fd6-a67a-a3f5019e3ee5">The <code>@Generable</code> macro instructs the compiler to generate, behind the scenes, a <strong>schema</strong> that the model uses to guide its output.</p></li><li local-id="b8615f3b-93e9-30f1-bbd5-8aa3e6daa007"><p local-id="4278453d-1076-3751-9711-6e58db45c758">The <code>description:</code> helps the model understand the overall purpose of the type while consuming fewer tokens than verbose prompt engineering.</p></li></ul><h3 local-id="ac5152cd-7bbb-3a46-8b06-b747c9eaf49d" id="FoundationModelsFramework-Basics-@Guide:RefiningPropertyValues">@Guide: Refining Property Values</h3><p local-id="77229ade-cb32-3512-9597-99b07dee08cb">When you need to impose constraints on a field — for example, restricting values to a range, suggesting valid options, or controlling formatting — you can use the <code>@Guide</code> macro:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Generable
+struct TravelPlan {
+    @Guide(description: &quot;Destination city&quot;, .oneOf([&quot;Paris&quot;,&quot;Tokyo&quot;,&quot;London&quot;]))
+    var destination: String
+
+    @Guide(description: &quot;Number of days on the trip&quot;, .range(1...14))
+    var days: Int
+}</pre>
+</div></div><ul local-id="86f4ac1b-ffbd-3275-93d4-a6ec362e3b5f"><li local-id="a6b69b26-7708-375e-aae2-e3d5266cdae1"><p local-id="69153333-ac8c-374c-a6e0-0df8a7c5a523"><code>.oneOf</code> forces the model to choose only from the defined options.</p></li><li local-id="4ed11060-c3ac-3f5e-8016-50d97abab711"><p local-id="3642fed4-7963-341a-b5ff-347f47098a12"><code>.range</code> enforces numeric limits.</p></li></ul><h3 local-id="f0afc380-19d6-307b-a5bf-7e850af5d488" id="FoundationModelsFramework-Basics-ComposedTypes,Enumerations,andRecursion">Composed Types, Enumerations, and Recursion</h3><p local-id="d18f4985-04ca-3cba-b1dc-5c912898f27a">Primitives like <code>String</code>, <code>Int</code>, <code>Double</code>, <code>Bool</code>, and arrays are supported out of the box, but you can also nest <code>@Generable</code>types and use enums with associated values:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Generable
+struct Itinerary {
+    var title: String
+    var items: [ItineraryItem]
+}
+
+@Generable
+enum ItineraryItem {
+    case flight(departure: String, arrival: String)
+    case hotel(name: String, nights: Int)
+    case activity(name: String, durationHours: Double)
+}</pre>
+</div></div><p local-id="a69b3170-f2b6-306c-819a-c3d04316c1e1">The model respects the field declaration order when generating responses and will never produce extra or invalid properties thanks to constrained decoding, which blocks any tokens outside your schema.</p><h3 local-id="bb9fd245-16f1-3e80-a828-9c7c372757d7" id="FoundationModelsFramework-Basics-RuntimeDynamism">Runtime Dynamism</h3><p local-id="6991c2af-c396-3c49-8dbd-5698254cdc49">If the exact schema is not known at compile time, you can build it dynamically:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let schema = try GenerationSchema(
+    root: DynamicGenerationSchema(
+        name: &quot;Menu&quot;,
+        properties: [
+            .init(name: &quot;soup&quot;, schema: DynamicGenerationSchema(anyOf: [&quot;Tomato&quot;,&quot;Chicken&quot;,&quot;Vegetables&quot;])),
+            .init(name: &quot;dessert&quot;, schema: DynamicGenerationSchema(anyOf: [&quot;Ice Cream&quot;,&quot;Cake&quot;,&quot;Fruit&quot;]))
+        ]
+    ),
+    dependencies: []
+)
+
+let response = try await session.respond(
+    to: &quot;Choose the dish of the day&quot;,
+    schema: schema
+)
+// &quot;response&quot; is a GeneratedContent that you decode via value(_:forProperty:).</pre>
+</div></div><p local-id="a02e2acb-eb3e-3ab4-b720-1a8b780a24e5">This is especially useful when your app needs to guide the model based on data from an API, a local database, or user preferences.</p><h3 local-id="51a84c5d-abfa-3b3e-8be1-0d113b2ccafc" id="FoundationModelsFramework-Basics-IntegrationwithStreamingandSwiftUI">Integration with Streaming and SwiftUI</h3><p local-id="0726b06e-8bf1-368a-9b42-0501e5f9b033">Guided Generation is not limited to the final result. When you use <code>streamResponse(to:generating:)</code>, you receive an <code>AsyncSequence</code> of snapshots of a <code>PartiallyGenerated&lt;T&gt;</code> type (automatically generated alongside your <code>@Generable</code>). Each snapshot contains incremental updates where all properties remain optional until fully populated. In SwiftUI, you can handle it like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@State private var draft: PartiallyGenerated&lt;ArticleSummary&gt; = .init()
+
+var body: some View {
+    VStack {
+        Text(draft.title ?? &quot;…&quot;)
+        ForEach(draft.highlights ?? [], id: \.self) { item in
+            Text(&quot;• \(item)&quot;)
+        }
+    }
+    .task {
+        for try await snapshot in session.streamResponse(
+            to: &quot;Summarize …&quot;,
+            generating: ArticleSummary.self
+        ) {
+            draft = snapshot
+        }
+    }
+}</pre>
+</div></div><p local-id="2e0b392b-b6f9-3b6f-a1b1-51f18612b240">The result is a smooth progressive reveal effect, turning generation latency into a more interactive and engaging user experience.</p><h2 local-id="42b14859-b737-33e0-925c-e29167798686" id="FoundationModelsFramework-Basics-StreamingandStatefulSessions">Streaming and Stateful Sessions</h2><p local-id="3fafa171-841c-3e53-bcfe-cd32b9d4751a">One of the most practical evolutions of Foundation Models is the native support for output streaming and stateful sessions, making it easier to build interactive conversational experiences or incrementally generated content.</p><h3 local-id="d01d70b5-e8eb-3286-80f7-e2811a265ceb" id="FoundationModelsFramework-Basics-1.SnapshotsInsteadofDeltas">1. Snapshots Instead of Deltas</h3><p local-id="cfb2032e-a425-3c53-983b-4646cdc3d4af">Language models generate text in small pieces called tokens, which many APIs expose as raw “deltas.” However, when dealing with structured data, this becomes painful because you would have to continuously re-parse JSON or rebuild partially generated objects. Foundation Models takes a different approach: it converts each delta into a snapshot, that is, a partial object where all properties remain optional until they are fully populated.</p><ul local-id="641a26b7-1c1d-30f9-9272-b43e03fa2c88"><li local-id="10cd0478-2e39-3dc4-8e80-e8ea10c4f358"><p local-id="a6e3098b-33df-3c79-90cb-786d4f7bcf10">Each snapshot is of type <code>PartiallyGenerated&lt;T&gt;</code>, automatically generated when you use <code>@Generable</code>.</p></li><li local-id="71ec790a-9346-3672-bf7d-491defd786f7"><p local-id="3002dad9-71da-39d9-8c09-5cea0b504318">The framework exposes these snapshots as an <code>AsyncSequence</code>, which your code consumes as new tokens arrive.</p></li></ul><h3 local-id="1307fca8-6ee7-3b37-b3d5-421b132b266d" id="FoundationModelsFramework-Basics-2.StreamingExampleinSwiftUI">2. Streaming Example in SwiftUI</h3><p local-id="7b8d3e82-c484-3085-be8d-d5f94f1ba29a">In SwiftUI, you simply declare a <code>@State</code> variable for the partial snapshot and iterate over the stream, updating the view with each new fragment:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Generable struct ArticleSummary {
+    var title: String
+    @Guide(description: &quot;Main points in up to 3 items&quot;)
+    var highlights: [String]
+}
+
+struct SummaryView: View {
+    @State private var draft = PartiallyGenerated&lt;ArticleSummary&gt;()
+    private let session = LanguageModelSession()
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(draft.title ?? &quot;Loading…&quot;)
+                .font(.headline)
+            ForEach(draft.highlights ?? [], id: \.self) { point in
+                Text(&quot;• \(point)&quot;)
+            }
+        }
+        .padding()
+        .task {
+            for try await snapshot in session.streamResponse(
+                to: &quot;Summarize this article on Generative AI&quot;,
+                generating: ArticleSummary.self
+            ) {
+                draft = snapshot
+            }
+        }
+    }
+}</pre>
+</div></div><p local-id="c595f6bf-e90e-3765-af35-b4a7c0a1b9bb">As the model generates each token, your interface reveals parts of the result, turning latency into a natural, smooth animation effect.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="b2d2be22-69ad-37f8-b6da-052a3198deab">You can combine this snapshot flow with SwiftUI animations like transitions and fades to create an even smoother experience, almost as if the text is being typed on the screen.</p></div></div><h3 local-id="6f390264-9e58-3f07-9ba1-1e4a73393c75" id="FoundationModelsFramework-Basics-3.Sessõescomestado(multi-turn)">3. Sessões com estado (multi-turn)</h3><p local-id="db28d8fd-2d69-30b9-a62e-58f6e14f1523">In addition to streaming, Foundation Models preserves the context of a conversation within a single <code>LanguageModelSession</code>. This means that when you reuse the same session, the model “remembers” previous interactions:</p><ol start="1" local-id="50b28c04-e44e-3257-8e9f-5b12e2a40c3b"><li local-id="9a3f4ef5-52ba-38f0-b4f3-fe8a9e9e6f60"><p local-id="3cab0464-5e6d-36dc-a1df-860cdd7984f8">Initialize the session:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let instructions = &quot;You are a usefull assistent&quot;
+let session = LanguageModelSession(instructions: instructions)</pre>
+</div></div></li><li local-id="a5727ce4-04da-3403-b5b9-0c8ccb6d7f05"><p local-id="ac96d06c-a817-3698-8347-89daf2a644cc">Make the first <code>respond(to:)</code> call.</p></li><li local-id="702e9d98-2485-3331-a868-1b61cd0afdd4"><p local-id="ea2c9208-ef85-32fe-ac93-f02a7142aca3">For a follow-up, simply call <code>respond(to:)</code> again without creating a new session.</p></li></ol><p local-id="5cbd2683-578b-30dd-80f6-caab685c9f81">The model automatically accesses the full conversation history (the <em>transcript</em>) and tailors its responses accordingly:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">try await session.respond(to: &quot;Who is Albert Einstein?&quot;)
+try await session.respond(to: &quot;Which year was he born?&quot;)</pre>
+</div></div><h3 local-id="5f7ee0d1-4f7c-3ae2-b656-e063d571069f" id="FoundationModelsFramework-Basics-4.UsingtheTranscriptandisResponding">4. Using the Transcript and isResponding</h3><ul local-id="0d4d9818-955a-3f5a-b5f9-5d041a3f496f"><li local-id="7c4af39b-7aa1-3015-b961-19bec467f82a"><p local-id="84a70ca8-d632-3bf3-8549-e404be04ffb3"><code>session.transcript</code> is an observable array of entries (<code>.instructions</code>, <code>.prompt</code>, <code>.response</code>, <code>.toolCall</code>, etc.). You can display it in chat UIs or activity logs.</p></li><li local-id="15fb5fe9-bc28-3641-8feb-c0dfc8919d41"><p local-id="7016b1da-d194-35eb-9711-8bb2ce7dfbc9">The <code>session.isResponding</code> property indicates when the model is currently processing, which is useful to temporarily disable buttons or avoid overlapping requests:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Button(&quot;Send&quot;) {
+    Task {
+        guard !session.isResponding else { return }
+        let reply = try await session.respond(to: userInput)
+        print(&quot;Answer: \(reply.content)&quot;)
+    }
+}
+.disabled(session.isResponding)</pre>
+</div></div><h3 local-id="86658431-5e5e-354b-987a-61333b9b535b" id="FoundationModelsFramework-Basics-5.PracticalAdvantages">5. Practical Advantages</h3><ul local-id="060e78da-4b53-365a-8044-75d5aa56b404"><li local-id="4a7a37ea-b7f1-3aa6-a9db-1bf44758a63f"><p local-id="ae55b585-e02d-3554-95f2-23807ad78c1a"><strong>Interactivity</strong>: Streaming transforms waiting time into a continuous flow of information.</p></li><li local-id="47636761-15bd-388d-b1f8-482627f485fa"><p local-id="846ebdbd-f1b4-37de-a5dc-ee0d6198f2ec"><strong>Context Awareness</strong>: Multi-turn sessions eliminate the need to manually manage prompt and response history.</p></li><li local-id="34f89c06-9d22-34e5-91f3-d77510e04460"><p local-id="0af97ce6-223a-377a-a214-609e3bce8be6"><strong>Simplicity</strong>: The transcript consolidates instructions, prompts, tool calls, and responses in one place, simplifying debugging and UI development.</p></li></ul><p local-id="f104fa34-e598-3426-a109-5d05c785bf74">Together, streaming and stateful sessions make Foundation Models a powerful framework for building conversational assistants, iterative text generators, and rich chat experiences, all on-device and with just a few lines of Swift.</p><h2 local-id="06413d96-0c00-3422-bbbf-7187c6816515" id="FoundationModelsFramework-Basics-ToolCalling:ExtendingtheModelwithNativeCode">Tool Calling: Extending the Model with Native Code</h2><p local-id="3b3d9638-ed95-3580-9f56-96244bcef8be">A major differentiator of Foundation Models is that it allows the LLM itself to call code in your app whenever it needs extra information or actions. This feature, called <strong>Tool Calling</strong>, turns the model into an intelligent orchestrator. The LLM autonomously decides whether to use a registered tool to, for example, fetch data from a database, query a system API, or trigger side effects.</p><h3 local-id="33e841ed-6b55-3675-a312-4a24f63fae60" id="FoundationModelsFramework-Basics-DefiningaTool">Defining a Tool</h3><p local-id="f9803a78-49da-36c1-96f6-30bf15c047b8">Para criar uma ferramenta, você adota o protocolo <code>Tool</code> e descreve: To create a tool, adopt the <code>Tool</code> protocol and provide:</p><ol start="1" local-id="5410d223-e5ab-3042-817c-d7bd2dcd4430"><li local-id="68a15503-6dac-38c0-a618-800a45e0b660"><p local-id="6013bc68-0d83-39df-a96b-9b5ecbdd57c8"><strong>Name and description</strong>: used by the model to understand when to invoke the tool.</p></li><li local-id="63865be9-c9d5-3b3d-81ba-90646bbe809e"><p local-id="10cf780e-44ed-3dde-aae7-ed917a5999c8"><strong>Argument types</strong>: define an internal struct with <code>@Generable</code> and optionally refine each field with <code>@Guide</code>.</p></li><li local-id="ffaefd18-5b28-39c4-ab6b-878dac767fdb"><p local-id="5c9b8d1f-bfc0-3172-bb1a-4ef450d0565e"><strong>call(arguments:) method</strong>: implement the native logic here, such as database reads, HTTP requests, or queries to frameworks like WeatherKit, MapKit, HealthKit, and more.</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct WeatherTool: Tool {
+    let name = &quot;getWeather&quot;
+    let description = &quot;Retrieves the weather forecast for a city&quot;
+
+    @Generable
+    struct Arguments {
+        @Guide(description: &quot;Name of the city&quot;)
+        var city: String
+    }
+
+    /// Returns a formatted string or a GeneratedContent object
+    func call(arguments: Arguments) async throws -&gt; String {
+        // Example using WeatherKit or a mock
+        let temp = Int.random(in: -5...40)
+        return &quot;The temperature in \(arguments.city) is \(temp)°C.&quot;
+    }
+}</pre>
+</div></div><h3 local-id="bed008f4-d562-3db5-8e02-a30d9c472347" id="FoundationModelsFramework-Basics-RegisteringaToolintheSession"><strong>Registering a Tool in the Session</strong></h3><p local-id="c86a9627-29e5-3426-87e5-e88cb28d84d7">When creating your <code>LanguageModelSession</code>, pass a list of available tools:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let session = LanguageModelSession(
+    tools: [WeatherTool()],
+    instructions: &quot;You are a travel assistant who can look up the weather.&quot;
+)</pre>
+</div></div><p local-id="d1f74ab4-c2f6-346b-aab0-04f38491af02">From this point on, whenever the model determines it needs weather data, it generates a <strong>tool call</strong> instead of making up values. Foundation Models invokes <code>WeatherTool.call(arguments:)</code>, injects the result into the transcript, and continues generating output normally.</p><h3 local-id="bf5bb3a0-dd76-3b07-afb3-cd43f073cb40" id="FoundationModelsFramework-Basics-ExampleFlow">Example Flow</h3><ol start="1" local-id="146fb099-3935-36df-be16-b37fae26939e"><li local-id="034bea0b-25a7-3b22-8cb8-aa9c9cdcaff7"><p local-id="4144e167-a295-377b-b40e-bb617cb3c0d7">You ask:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let reply = try await session.respond(
+    to: &quot;What will the weather be like in Paris tomorrow?&quot;
+)</pre>
+</div></div></li><li local-id="ecb44e82-ee26-3455-9e38-cded128b29d6"><p local-id="f680411b-c132-3f42-9397-4f7840382825">The transcript (<code>session.transcript</code>) records a <code>.toolCall</code> entry with the tool name and arguments.</p></li><li local-id="db521a95-1cdc-30cf-98d3-3e7962f67d8a"><p local-id="c5027588-2d80-3a53-a1df-26591daa8316">The framework executes your <code>call</code> function, obtains the result, and logs a <code>.toolOutput</code> entry.</p></li><li local-id="d935f9bf-c12a-3154-a58f-0357256ae47f"><p local-id="b8d783ae-c58e-3e90-8970-31aae1530e75">Finally, the model produces the final response based on the real data.</p></li></ol><h3 local-id="5fa8b41f-433f-303e-98f8-9299b5c8aec1" id="FoundationModelsFramework-Basics-HandlingToolErrors">Handling Tool Errors</h3><p local-id="89acbbca-ec5c-3815-9faa-7a2c79d39c9a">If something fails inside your <code>call</code>, the session throws a <code>LanguageModelSession.ToolCallError</code> that includes the tool and the underlying error. This is ideal for providing user feedback or attempting a fallback:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">do {
+    let answer = try await session.respond(to: &quot;Get the weather in Atlantis&quot;)
+} catch let error as LanguageModelSession.ToolCallError {
+    print(&quot;Tool error:&quot;, error.tool.name, error.underlyingError)
+    // Display a user-friendly message or try another feature
+}</pre>
+</div></div><h3 local-id="abd6850a-50de-3a5b-9300-1e09706858ff" id="FoundationModelsFramework-Basics-AdvantagesofToolCalling">Advantages of Tool Calling</h3><ul local-id="dd9433bb-7661-35ca-97de-e470495881b1"><li local-id="7c889434-3f82-3277-977f-df0388c6fc19"><p local-id="464e59f5-fd3e-3a7c-b1c3-227ee19b345e"><strong>Reliable data</strong>: the model never “guesses” values that require external queries.</p></li><li local-id="4020d4de-2df9-3175-8ceb-a692eaedc8ee"><p local-id="b9bb27c6-8622-3335-9957-5a5cac3546ae"><strong>Less boilerplate</strong>: no manual requests or parsing generated text.</p></li><li local-id="810ac953-7d0f-37fc-b006-38b14b30dbc0"><p local-id="ed5b48c9-e8c9-3597-81b6-a2542064a4a7"><strong>LLM autonomy</strong>: it decides when and which tool to use, simplifying your app workflow.</p></li><li local-id="e6c4931b-248b-3b83-ba8a-2f0010244a83"><p local-id="05e1a2eb-b40b-31ea-b392-ab16b9bdfe6e"><strong>Native integration</strong>: leverage system APIs like MapKit, HealthKit, or local databases while keeping everything on-device and private.</p></li></ul><p local-id="a190436b-7af5-35a2-98ed-9cd00e79a520">In short, Tool Calling turns Foundation Models from a text generator into an orchestration hub. The LLM handles decision-making while your code delivers precise data and actions, all with just a few lines of Swift.</p><h2 local-id="9dd688a8-ef93-32e6-ad4a-9cb0260bffdc" id="FoundationModelsFramework-Basics-Conclusion">Conclusion</h2><p local-id="6b2e46d9-53ed-3d09-9781-ad405ba045a5">Foundation Models represents a milestone in Swift development for Apple platforms. For the first time, high-quality LLMs run 100 percent on-device with secure, strongly typed Swift APIs fully integrated with SwiftUI, Core ML, and Xcode. Combining Guided Generation, incremental Streaming, Stateful Sessions, and Tool Calling, the framework provides everything you need to build conversational assistants, content generators, and intelligent orchestrations entirely on the user’s device, preserving privacy and minimizing latency.</p>

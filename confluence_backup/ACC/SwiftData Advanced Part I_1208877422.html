@@ -1,0 +1,575 @@
+<meta charset="utf-8"><h1>SwiftData Advanced Part I</h1>
+<p local-id="690c7dc8-f34f-371c-a55b-a13471ba1b60">Data persistence is one of the cornerstones of modern application development. Whether you are building an iOS app that tracks user-generated content or a macOS application that needs to manage a complex domain model, choosing and integrating the right persistence framework is crucial. With the evolution of Apple’s technologies, developers have seen the rise of Core Data, a mature, feature-rich framework, and the more recent SwiftData, which promises a modern, Swift-first approach to data modeling and storage.</p><p local-id="9407c2ca-9241-30ab-9765-faac88fa60aa">In this chapter, we explore how to integrate both frameworks in a single project, examine the underlying design patterns and architectural decisions, and provide detailed insights into the code that makes it all possible. We’ll cover everything from error handling to repository abstraction. By the end of this chapter, you should have a clear understanding of how to architect an application that can seamlessly work with both Core Data and SwiftData, ensuring a smooth transition and enabling future scalability.</p><p local-id="4f8fbcd6-d586-3052-8955-8078e382ee30">We’ll use the <strong>Repository Pattern</strong> as our guiding architecture and employ adapter techniques to <strong>bridge Core Data and SwiftData</strong>. This comprehensive exploration will cover not just the “how” but also the “why” behind each design decision, making this chapter a detailed guide for mastering modern persistence techniques in iOS applications.</p><hr local-id="23899c48-3612-3e32-b51e-998deb20afd9"/><h2 local-id="d317fc8d-221f-3890-bde2-144cc234d1b9" id="SwiftDataAdvancedPartI-CoreDatatoSwiftData">Core Data to SwiftData</h2><p local-id="96581429-469e-3d09-bf7a-793aa6c055b4">Imagine you’re leading a development team working on a large-scale iOS application. Your project has relied on Core Data for years. Over time, you’ve built an intricate web of entities, relationships, and custom logic to manage persistence. Yet, as your codebase grows, so do the complexities: the boilerplate code, manual context management, and subtle bugs are starting to take a toll on productivity. At the same time, new team members—eager to work with modern Swift paradigms—find the legacy system cumbersome.</p><p local-id="9e747e16-43d5-349d-b944-83a2d713dc08">Enter SwiftData, a modern framework built for Swift and SwiftUI. With its intuitive API, property wrappers, and seamless integration with reactive UI patterns, SwiftData offers a breath of fresh air. However, the transition isn’t black and white. Many projects require a phased migration, where Core Data and SwiftData coexist, and legacy functionality remains intact while new features leverage the simplicity of SwiftData.</p><h3 local-id="b3052dbf-1511-3085-8eb3-95c3df5d771d" id="SwiftDataAdvancedPartI-ChallengeswithCoreData">Challenges with Core Data</h3><p local-id="cc717e6c-1b42-31af-ab03-bccd0e35863e">While Core Data is powerful, it comes with its own set of challenges:</p><ul local-id="d3ce7737-f473-35dd-8884-6d3032f11bd5"><li local-id="ef1fe8cc-4cdc-37ba-af1c-e39103b9f2dc"><p local-id="b6f6cfd1-a970-34ef-b315-5b54c7cba018"><strong>Verbose Boilerplate:</strong> The API requires explicit context management, error handling, and often repetitive code.</p></li><li local-id="3faebb59-6c05-3278-9ca4-1e7f95ceb442"><p local-id="153d1d19-b3ae-3689-9717-6c8597802bce"><strong>Steep Learning Curve:</strong> New team members must quickly grasp the intricacies of managed object contexts, faulting, and concurrency.</p></li><li local-id="e47b1829-2964-35d3-bfee-f2c6f0c8dcc4"><p local-id="6c539425-6e73-3128-b1ea-9eec280ab551"><strong>Limited Swift Integration:</strong> Core Data’s API was designed before Swift and doesn’t leverage modern language features like property wrappers or protocol extensions.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="316c7ed7-0910-32a2-a3cc-29855a68f034">Despite these challenges, Core Data has been a reliable workhorse for many years and it’s deeply integrated into many legacy applications. The key is to recognize its limitations and plan for a gradual transition to newer technologies like SwiftData without disrupting existing functionality.</p>
+</div></div><hr local-id="53aafb1b-b830-363f-bdee-5528f4c74573"/><h2 local-id="354ce407-bf0e-316e-ae0f-48c59c3be7a3" id="SwiftDataAdvancedPartI-WhyMigratetoSwiftData">Why Migrate to SwiftData</h2><p local-id="87022d4a-cd36-3c86-a61f-d16d4b662eb3">As iOS development evolves, SwiftData emerges as a modern alternative to Core Data, designed from the ground up for Swift. SwiftData provides a more intuitive API, reduces boilerplate, and integrates seamlessly with SwiftUI. Imagine the excitement of a team discovering that data persistence can be simpler and more direct, reducing development time and improving code clarity.</p><h3 local-id="f9ff044f-da3c-3763-b3c9-1097f01e32a3" id="SwiftDataAdvancedPartI-SwiftData’sKeyAdvantages">SwiftData’s Key Advantages</h3><ul local-id="777dfac9-3c4a-3ff6-a5af-36072e320480"><li local-id="55f67345-5af2-39ed-9614-38f30b1a6c12"><p local-id="dbba67e9-af99-311e-99e3-9c9517138d37"><strong>Swift-Native API:</strong> SwiftData leverages modern Swift features, making it easier to write and maintain.</p></li><li local-id="b399229f-213e-339a-9469-f426ae2bfcff"><p local-id="38601e8b-4f96-3377-8db9-fc72d34660c1"><strong>Reduced Boilerplate:</strong> With SwiftData, you can declare your models and their properties using simple annotations and property wrappers.</p></li><li local-id="0e7fc9c0-831c-3f6c-8980-57c264b607ac"><p local-id="b1ab7928-8b5a-3fa6-bce4-2c77f128f10b"><strong>Seamless SwiftUI Integration:</strong> SwiftData is designed to work perfectly with SwiftUI, ensuring that the UI automatically reacts to data changes.</p></li></ul><h2 local-id="1cb393c8-8ef8-36ea-8562-452b7e969217" id="SwiftDataAdvancedPartI-TheRepositoryPattern">The Repository Pattern</h2><p local-id="aecab050-1cc7-3dfe-b7fb-73fd033c690b">Before diving into the nitty-gritty of integrating Core Data and SwiftData, we must first get the gist of the Repository Pattern, which serves as the foundation for our data layer. The Repository Pattern abstracts away the details of data access, allowing the business logic to remain decoupled from the underlying persistence mechanism. This abstraction becomes critical when you need to support multiple persistence frameworks.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="6a1b12cf-e305-3b82-a69c-f36a89e0a035">The Repository Pattern was explained in depth in the SwiftData Intermediate chapter. There, you can learn more about this Design pattern.</p>
+</div></div><h3 local-id="0b619080-fde9-3d61-a872-1f3dfe407999" id="SwiftDataAdvancedPartI-TheCoreIdea">The Core Idea</h3><p local-id="a2dfee08-51c8-3b7c-95a0-91d2e4b2e659">Imagine a generic repository class that handles CRUD (Create, Read, Update, Delete) operations for any model conforming to a <code>PersistentModel</code> protocol. This repository is the single point of truth for data access, meaning that whether your data comes from Core Data or SwiftData, the way your app interacts with it remains consistent.</p><p local-id="639ff0e3-7e29-37d2-b207-a90659e8515f">At the heart of our approach is a generic persistence layer, a design that leverages protocols, generics, and design patterns like Repository and Singleton. This architecture allows developers to treat both Core Data and SwiftData as “containers” that adhere to a common protocol. Let’s break down the key components.</p><h3 local-id="1c46deb2-5fc3-36f6-b6fb-42145777d9be" id="SwiftDataAdvancedPartI-ThePersistenceStack">The <code>PersistenceStack</code></h3><p local-id="ec3f3271-826f-3113-a0f7-602ec9054404">The <code>PersistenceStack</code> is a generic class that wraps a container conforming to a <code>ContainerScheme</code> protocol. This abstraction allows us to work with different container types (i.e., <code>NSPersistentContainer</code> for Core Data and <code>ModelContainer</code> for SwiftData) using the same interface.</p><p local-id="f267e7c3-273b-3cd0-97d1-ed2d875d1ff8">In the code sample, we see two extensions for <code>PersistenceStack</code>:</p><ul local-id="11cb3f01-de9f-3a74-b300-ec8c6493af21"><li local-id="42be1b8c-57fa-3ca7-bf92-c765c59eee6c"><p local-id="99cbfbd2-b77b-310c-875b-b41573efc34f">One for when the container is an <code>NSPersistentContainer</code>.</p></li><li local-id="c2e0412f-1269-3114-85a2-b36e62b5a42c"><p local-id="37f89cb4-fb97-3b17-9ada-7e62dd32fbce">Another for when it is a <code>ModelContainer</code> (used in SwiftData).</p></li></ul><p local-id="ee959a1d-3428-3f19-aaad-e3dc81aa2d84">This design lets the developer initialize and configure the persistence stack without worrying about the underlying framework-specific details.</p><p local-id="f2292275-66ce-3c87-88d0-c94eec7d233b">Similar to the SwiftData Intermediate Article, we have this code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@MainActor
+public class PersistenceStack&lt;Container: ContainerScheme&gt; {
+    public var container: Container?
+    public var context: Container.Context?
+    
+    init(container: Container?) {
+        self.container = container
+    }
+}</pre>
+</div></div><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="b7ec8de9-376d-3335-9bdc-073507c8439b">Remember to import Core Data and SwiftData in the necessary files.</p>
+</div></div><p local-id="3ee87ad1-73ba-3534-bcd8-a47483bdad00">Here, the generic type <code>Container</code> conforms to <code>ContainerScheme</code>. The primary responsibilities of <code>PersistenceStack</code>include:</p><ul local-id="342e90a1-9a75-3091-aa8a-23f07cfcf546"><li local-id="2431cf94-e901-3491-8bed-6c471f038510"><p local-id="682a3d6e-b416-3e82-95ef-470badaf8b4c">Holding a reference to the container.</p></li><li local-id="70cf8ee2-015d-36f3-903a-55d2f419d7e7"><p local-id="2a1d9c9b-f65b-3c2e-8f11-1c250ed6eebc">Providing access to the current context, which is used to perform data operations.</p></li></ul><p local-id="07da5c8b-0990-3078-a4c0-40abaab561d6">By keeping this class generic, we’re free to use either <code>NSPersistentContainer</code> or <code>ModelContainer</code> with the same codebase.</p><h3 local-id="463dc679-3961-35d0-abae-1bd973550820" id="SwiftDataAdvancedPartI-InitializingtheCoreDataStack">Initializing the Core Data Stack</h3><p local-id="66694909-008e-36e6-a1b1-1736da35a0bd">For Core Data, we extend <code>PersistenceStack</code> with functionality specific to <code>NSPersistentContainer</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension PersistenceStack where Container == NSPersistentContainer {
+
+    var context: NSManagedObjectContext? { container?.viewContext }
+
+    public convenience init(name: String,
+                            storeURL: URL,
+                            isMemoryOnly: Bool = false) {
+        let container = NSPersistentContainer(name: name)
+        if let description = container.persistentStoreDescriptions.first {
+            description.url = storeURL
+            description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+            description.shouldMigrateStoreAutomatically = true
+            description.shouldInferMappingModelAutomatically = true
+        }
+        container.loadPersistentStores(completionHandler: { (storeDescription, error) in
+            if let error = error as NSError? {
+                print(&quot;Unresolved error \\(error), \\(error.userInfo)&quot;)
+            }
+        })
+        self.init(container: container)
+    }
+}</pre>
+</div></div><p local-id="6fb87a52-6b8e-39a6-b8d7-a6b6ba529a52">Several key points emerge from this snippet:</p><ul local-id="ddc47180-777f-3c54-bd70-41373c8a7931"><li local-id="6325bbf6-22ee-35b5-b6c4-b2a57f768313"><p local-id="8beb4158-544a-34aa-bbfc-4e2948da65f9"><strong>Persistent Store Description:</strong> We customize the store’s URL and enable options such as persistent history tracking, which is crucial for multi-context environments and undo management.</p></li><li local-id="7456bb64-de6e-3a3c-8ff8-e2f759712b86"><p local-id="52807048-c5f8-309a-a41b-7473fcb15219"><strong>Automatic Migration:</strong> By setting <code>shouldMigrateStoreAutomatically</code> and <code>shouldInferMappingModelAutomatically</code> to true, the code attempts to handle lightweight migrations automatically. This is particularly useful when the data model evolves.</p></li><li local-id="d5bb58a1-536d-32ca-baba-5db60436e235"><p local-id="329ed90a-395b-3fbc-b4ec-f1d624b37289"><strong>Error Handling:</strong> Although the code only prints errors during store loading, in a production environment you might propagate these errors or handle them more gracefully.</p></li></ul><h3 local-id="e0a31e36-017b-3c49-9a69-ffb54ce22bcd" id="SwiftDataAdvancedPartI-InitializingtheSwiftDataStack">Initializing the SwiftData Stack</h3><p local-id="05833262-0a90-3f17-a487-0981b1fdc51f">The initialization for SwiftData, using <code>ModelContainer</code>, is just as straightforward:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension PersistenceStack where Container == ModelContainer {
+
+    var context: ModelContext? { container?.mainContext }
+
+    public convenience init(modelTypes: [any PersistentModel.Type],
+                            storeURL: URL,
+                            isMemoryOnly: Bool = false) throws {
+        let schema = Schema(modelTypes)
+        let configuration = ModelConfiguration(schema: schema,
+                                               url: storeURL)
+        do {
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            self.init(container: container)
+        } catch {
+            throw DataLayerError.addFailed(error)
+        }
+    }
+}</pre>
+</div></div><p local-id="935baadb-986f-3a53-82fb-9e309d15e3fc">Here, the process involves:</p><ul local-id="26d4fe32-fec1-3ced-9096-cdc6d604c329"><li local-id="0d208007-6374-327c-86a2-7eae606ccf6e"><p local-id="5dc4ed10-9fda-330d-844d-cfbaeb174624"><strong>Schema Creation:</strong> A schema is built from the array of model types, representing the data model for the application.</p></li><li local-id="cbe4bfc3-7ae7-3ee6-94f1-f451072935cf"><p local-id="5e6677fc-54d9-3c99-bddb-f6069a6bd7a3"><strong>Configuration:</strong> A configuration object is created to set the store’s URL and other properties.</p></li><li local-id="61e8f265-d176-3c6a-9e19-54ec502eb51d"><p local-id="9128ac3f-a0af-363f-805e-9dc67ede1b0a"><strong>Container Initialization:</strong> The <code>ModelContainer</code> is instantiated. If anything goes wrong, the error is wrapped in a <code>DataLayerError</code>.</p></li></ul><p local-id="332adf78-8b5f-3894-9f3e-80939c28a05f">This approach abstracts the initialization logic, ensuring that both persistence systems are set up in a similar manner.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="72e26b2d-7bf3-3acf-8f4d-9a0d804179f1">What if I want to save the Core Data and SwiftData models in separate places? Easy! Just define different StoreURLs.</p>
+</div></div><p local-id="feef54bd-5444-35c8-9ee1-93689239aa81">Notice the similarities to the Core Data version, except now the API is simpler, and we’re leveraging SwiftData’s native integration. The persistence stack and context are managed in a way that is more aligned with modern Swift practices.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="e6b4f9de-af37-3fc5-ab31-b789adc96ba3">Transitioning from Core Data to SwiftData doesn’t mean throwing away your previous work. Rather, it’s about evolving your architecture to embrace a more streamlined and maintainable approach. The repository pattern remains the same; only the underlying implementation changes.</p>
+</div></div><h3 local-id="b34abd8d-f01e-3634-847f-589e47796f66" id="SwiftDataAdvancedPartI-TheContainerSchemeProtocol">The <code>ContainerScheme</code> Protocol</h3><p local-id="c8789a54-8fac-3103-b362-cf9a86438de3">To standardize the behavior of our containers, we introduce the <code>ContainerScheme</code> protocol. Both <code>NSPersistentContainer</code> and <code>ModelContainer</code> are extended to conform to this protocol. This is a powerful example of how protocols and extensions can be used to abstract away the differences between similar but distinct classes.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public protocol ContainerScheme {
+    associatedtype Context
+}
+
+@MainActor
+extension NSPersistentContainer: ContainerScheme {
+    public typealias Model = NSManagedObject
+    public typealias Context = NSManagedObjectContext
+}
+
+@MainActor
+extension ModelContainer: ContainerScheme {
+    public typealias Model = PersistentModel
+    public typealias Context = ModelContext
+}</pre>
+</div></div><h3 local-id="2ba61039-06f4-3314-bac0-9661570e7515" id="SwiftDataAdvancedPartI-TheRepositoryPattern.1">The Repository Pattern</h3><p local-id="ae409653-4858-30ce-a7a7-34ed718c1d12">The Repository pattern is central to our design. By defining a <code>Repository</code> protocol, we create a contract for basic operations such as adding, fetching, saving, and deleting models. Two concrete repository classes, <code>SRepository</code> for SwiftData models and <code>CRepository</code> for Core Data models, implement this protocol.</p><p local-id="d809ae8f-0f2e-3197-ab89-c510b642e365">The advantage of using a repository is that it decouples the data access layer from the rest of the application. When changes in the persistence framework occur (for instance, when migrating from Core Data to SwiftData), the impact on the application logic is minimized because the business layer interacts solely with the repository interface.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">/// Protocol defining basic operations for a data repository.
+@MainActor
+public protocol Repository {
+    
+    associatedtype Model
+    associatedtype Container: ContainerScheme
+    
+    var persistenceStack: PersistenceStack&lt;Container&gt; { get }
+    
+    /// Adds a persistent model to the repository.
+    func add(_ model: Model) throws
+    
+    /// Fetches all persistent models of a given type.
+    func fetchAll() throws -&gt; [Model]
+    
+    /// Saves an array of models.
+    func saveAll(_ models: [Model]) throws
+    
+    /// Deletes a specific persistent model.
+    func delete(_ model: Model) throws
+    
+    /// Deletes all persistent models of a given type.
+    func deleteAll(_ modelType: Model.Type) throws
+}</pre>
+</div></div><h3 local-id="23aa82e9-5181-3c30-bb70-6c061bee275d" id="SwiftDataAdvancedPartI-DefaultRepositoryMethods">Default Repository Methods</h3><p local-id="e503dff7-d780-36e6-a10c-bde70b19e456">We can extend Repository and define how each method should be handled as default to each ContainerScheme.</p><h3 local-id="ecef94e1-3279-3398-b625-603824a7659e" id="SwiftDataAdvancedPartI-ModelContainer">ModelContainer</h3><p local-id="540f0feb-6242-35bc-9c70-b9ea7812a90e">In the case the ContainerScheme is an SwiftData ModelContainer our default methods should be:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension Repository where Model: PersistentModel,
+                           Container == ModelContainer {
+    public func add(_ model: Model) throws {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        context.insert(model)
+        do {
+            try context.save()
+        } catch {
+            throw DataLayerError.addFailed(error)
+        }
+    }
+    
+    public func fetchAll() throws -&gt; [Model] {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        do {
+            return try context.fetch(FetchDescriptor&lt;Model&gt;())
+        } catch {
+            throw DataLayerError.fetchFailed(error)
+        }
+    }
+    
+    public func saveAll(_ models: [Model]) throws {
+        for model in models {
+            do {
+                try add(model)
+            } catch {
+                throw DataLayerError.saveFailed(error)
+            }
+        }
+    }
+    
+    public func delete(_ model: Model) throws {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        context.delete(model)
+        do {
+            try context.save()
+        } catch {
+            throw DataLayerError.deleteFailed(error)
+        }
+    }
+    
+    public func deleteAll(_ modelType: Model.Type) throws {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        do {
+            let fetchDescriptor = FetchDescriptor&lt;Model&gt;()
+            let results = try context.fetch(fetchDescriptor)
+            for model in results {
+                context.delete(model)
+            }
+            try context.save()
+        } catch {
+            throw DataLayerError.deleteFailed(error)
+        }
+    }
+}</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="cbba5e07-48a4-3981-bd96-a0ab42f6ee6b">If you want to understand exactly how each method works, you can find more in the SwiftData Intermediate Article.</p>
+</div></div><h3 local-id="18905928-b59a-34a1-8438-df09b05961f1" id="SwiftDataAdvancedPartI-NSPersistentContainer">NSPersistentContainer</h3><p local-id="ccd98ff3-688d-36ec-a3c9-abe4793563a1">If the container is a Core Data container, also known as <code>NSPersistentContainer</code>, we define the methods in a similar way to SwiftData. However, because of some internal differences, we can't reuse them unless we're building a <code>Macro</code>.</p><p local-id="5c5f0060-3151-3f65-a9f6-f42c6f788ee9">The following code defines the default methods:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">extension Repository where Model: NSManagedObject,
+                           Container == NSPersistentContainer {
+    public func add(_ model: Model) throws {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        do {
+            try context.save()
+        } catch {
+            throw DataLayerError.addFailed(error)
+        }
+    }
+    
+    public func fetchAll() throws -&gt; [Model] {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        do {
+            return try context.fetch(Model.fetchRequest()) as! [Model]
+        } catch {
+            throw DataLayerError.fetchFailed(error)
+        }
+    }
+    
+    public func saveAll(_ models: [Model]) throws {
+        for model in models {
+            do {
+                try add(model)
+            } catch {
+                throw DataLayerError.saveFailed(error)
+            }
+        }
+    }
+    
+    public func delete(_ model: Model) throws {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        context.delete(model)
+        do {
+            try context.save()
+        } catch {
+            throw DataLayerError.deleteFailed(error)
+        }
+    }
+    
+    public func deleteAll(_ modelType: Model.Type) throws {
+        guard let context = persistenceStack.context else {
+            throw DataLayerError.invalidModelType
+        }
+        do {
+            let results = try fetchAll()
+            for model in results {
+                context.delete(model)
+            }
+            try context.save()
+        } catch {
+            throw DataLayerError.deleteFailed(error)
+        }
+    }
+}</pre>
+</div></div><h3 local-id="6fd34610-e03f-34eb-b2c3-1461717024da" id="SwiftDataAdvancedPartI-ErrorHandlingandDataLayerError">Error Handling and DataLayerError</h3><p local-id="85e33da5-7dce-3cba-b2db-87fdac87d8a4">As seen in the code above, there’s an Enum to handle the errors.</p><p local-id="0f3cb3a0-04d5-3872-bd4d-09dff2be3540">Robust error handling is a must when dealing with persistence. The <code>DataLayerError</code> enumeration defines a set of custom errors that provide localized descriptions for common issues, such as adding, fetching, deleting, and saving models. By centralizing error definitions, the code remains clean and consistent, and developers can handle errors in a uniform manner.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">/// Errors specific to the `StoreRepository`.
+ enum DataLayerError: Error, LocalizedError {
+
+    /// Failure to add a model.
+    case addFailed(Error)
+
+    /// Failure to fetch models.
+    case fetchFailed(Error)
+
+    /// Failure to delete a model.
+    case deleteFailed(Error)
+
+    /// Failure to save the context.
+    case saveFailed(Error)
+
+    /// Model not found.
+    case modelNotFound
+
+    /// Invalid model type.
+    case invalidModelType
+
+    /// Provides a localized description for the error.
+     var errorDescription: String? {
+        switch self {
+        case .addFailed(let error):
+            return &quot;Failed to add the model: \\(error.localizedDescription)&quot;
+        case .fetchFailed(let error):
+            return &quot;Failed to fetch models: \\(error.localizedDescription)&quot;
+        case .deleteFailed(let error):
+            return &quot;Failed to delete the model: \\(error.localizedDescription)&quot;
+        case .saveFailed(let error):
+            return &quot;Failed to save the context: \\(error.localizedDescription)&quot;
+        case .modelNotFound:
+            return &quot;Model not found.&quot;
+        case .invalidModelType:
+            return &quot;Invalid model type.&quot;
+        }
+    }
+}</pre>
+</div></div><h3 local-id="4df0e7ef-74cf-35e2-9684-84879a822e7c" id="SwiftDataAdvancedPartI-RepositoryImplementations">Repository Implementations</h3><p local-id="f594b5ce-121b-375c-a820-c1369aaedb0a">With the protocol ready to support both Core Data and SwiftData, we're ready to create the two concrete implementations of the repository:</p><h3 local-id="50d2ee95-1a82-376e-a0af-5423c4ff69e5" id="SwiftDataAdvancedPartI-SwiftDataRepository(SRepository)">SwiftData Repository (<code>SRepository</code>)</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class SRepository&lt;Model: PersistentModel&gt;: Repository {
+    typealias Model = Model
+    var persistenceStack: PersistenceStack&lt;ModelContainer&gt;
+
+    init(persistenceStack: PersistenceStack&lt;ModelContainer&gt;) {
+        self.persistenceStack = persistenceStack
+    }
+}</pre>
+</div></div><p local-id="c57cf352-3d54-3dd1-a76b-cffef860c4fc">The <code>SRepository</code> works with SwiftData’s <code>PersistentModel</code> and uses a <code>ModelContainer</code> behind the scenes. The repository extension methods for SwiftData are defined in a protocol extension, ensuring that the same operations—adding, fetching, saving, and deleting—are provided with error handling and context management.</p><h3 local-id="3790796c-5656-315b-8743-40a2d6b198c7" id="SwiftDataAdvancedPartI-CoreDataRepository(CRepository)">Core Data Repository (<code>CRepository</code>)</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class CRepository&lt;Model: NSManagedObject&gt;: Repository {
+    typealias Model = Model
+    var persistenceStack: PersistenceStack&lt;NSPersistentContainer&gt;
+
+    init(persistenceStack: PersistenceStack&lt;NSPersistentContainer&gt;) {
+        self.persistenceStack = persistenceStack
+    }
+}</pre>
+</div></div><p local-id="44409945-471a-37d3-88cf-53acce6e344d">Similarly, the <code>CRepository</code> is tailored to work with Core Data. By adhering to the same protocol, both repositories guarantee that the rest of the application can interact with data in a uniform manner.</p><h3 local-id="bd9cb15f-5909-3e54-89d5-68a40773b967" id="SwiftDataAdvancedPartI-TheDataBaseSingleton">The DataBase Singleton</h3><p local-id="64ae9cc2-4848-31af-904e-5bb7425fb457">A common pattern in many applications is to provide a central point of access to the persistence layer. In our example, this is accomplished using a singleton called <code>DataBase</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@MainActor
+class DataBase {
+    static var shared: DataBase = .init()
+    var sRepository: SRepository&lt;Item&gt;
+    var cRepository: CRepository&lt;CItem&gt;
+
+    let storeURL = URL.documentsDirectory.appending(path: &quot;default.store&quot;)
+
+    private init() {
+        let cStack: PersistenceStack&lt;NSPersistentContainer&gt; = .init(
+            name: &quot;BridgeCSData&quot;,
+            storeURL: storeURL
+        )
+
+        let sStack: PersistenceStack&lt;ModelContainer&gt; = try! .init(
+            modelTypes: [Item.self],
+            storeURL: storeURL
+        )
+
+        self.sRepository = .init(persistenceStack: sStack)
+        self.cRepository = .init(persistenceStack: cStack)
+    }
+}</pre>
+</div></div><p local-id="e5aa7e55-cc72-3192-b9a4-1a1ebffdfc56">The <code>DataBase</code> class is responsible for:</p><ul local-id="a982b9fb-52de-3cdf-9c72-6270f385dd9c"><li local-id="706c8e6a-e7ca-313d-a088-b6a616db9b7d"><p local-id="99d29c93-8b14-3f40-b3ee-e3a7a3c0bdb2">Creating both the Core Data and SwiftData stacks.</p></li><li local-id="7e78f9e7-de4e-3df1-85d1-e17aac074caf"><p local-id="1387cfb5-623a-36a2-8d12-9886bfc02f73">Initializing repositories for each persistence mechanism.</p></li><li local-id="680c4432-46ad-3011-9e41-2bea501449d4"><p local-id="374111d9-b50b-3372-a654-3b0224195724">Exposing a unified API that can be accessed from anywhere in the application.</p></li></ul><p local-id="da4d0d09-8cc2-399d-93e9-aa79867034ef">This singleton ensures that only one instance of the persistence layer exists, which helps manage resource usage and maintain consistency across the application. Notice that we defined <code>Item</code> and <code>CItem</code> as the models for our repositories. This will be our approach moving forward, so let’s define them.</p><h3 local-id="676790d3-5cd2-3244-b8ca-163518589f76" id="SwiftDataAdvancedPartI-TheModelDefinitions">The Model Definitions</h3><p local-id="6e26e899-1257-337e-aef8-93f291556cfe">Finally, our data model definitions demonstrate the differences between the two frameworks:</p><h3 local-id="4483dcec-6f6e-3194-af1e-28d520a4103f" id="SwiftDataAdvancedPartI-SwiftDataModel">SwiftData Model</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+class Item: Identifiable {
+    var timestamp: Date?
+
+    init(timestamp: Date) {
+        self.timestamp = timestamp
+    }
+}</pre>
+</div></div><p local-id="8ae003fe-ab7e-3b03-a5a0-7b91209cb7fb">This simple model uses the <code>@Model</code> annotation, which is a key feature of SwiftData. The annotation indicates that this class should be treated as a persistent model, eliminating much of the boilerplate required by Core Data.</p><h3 local-id="ab8a68e9-cbfe-314e-8331-fad0dc591b23" id="SwiftDataAdvancedPartI-CoreDataModel">Core Data Model</h3><p local-id="fa4cb224-1bee-3388-8d95-a1661d5a9285">To define our Core Data model, first we have to set up an <code>xcdatamodel</code>, and we can create one using a file template:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="aasas.png" width="736" src="attachments/att1208877434_aasas.png"></span><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="11ce479e-338c-3276-9f6c-93da358ed015">You can imagine that this is your container, and the name you define should be the same when you create your stack.</p>
+</div></div><p local-id="659186b7-abb1-3325-b304-a7273022c380">Then, it’s necessary to define the Entity in the <code>xcdatamodel</code>:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="assass.png" width="760" src="attachments/att1208877431_assass.png"></span><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="fb7ace84-5268-3ddb-b432-f38987c3e315">Set your codegen to Manual/none and the name of your class to a name different from the entity name, otherwise it will trigger a redeclaration error on your SwiftData Model.</p>
+</div></div><p local-id="334e3366-8994-3b75-93a3-bbee6ef00a61">Once everything is set up, we just need to define our Core Data Model, as follows:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@objc(CItem)
+public class CItem: NSManagedObject {
+    @nonobjc public class func fetchRequest() -&gt; NSFetchRequest&lt;CItem&gt; {
+        return NSFetchRequest&lt;CItem&gt;(entityName: &quot;Item&quot;)
+    }
+
+    @NSManaged public var timestamp: Date?
+}
+
+extension CItem : Identifiable {}</pre>
+</div></div><p local-id="d332af23-daf3-3e20-9da2-65e448d6f96f">Core Data models require more explicit declarations. Here, <code>CItem</code> is an <code>NSManagedObject</code> subclass that includes a fetch request and manually defined properties. This additional code provides fine-grained control but comes at the cost of increased boilerplate.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="1fb81c8d-12ef-3d3e-a3c9-24c43dd8a4b6">If you open the <code>.xcdatamodeld</code> file in Xcode, you can then automatically generate the <code>NSManagedObject</code> subclasses by going to <code>Editor &gt; Create NSManagedObject Subclass...</code> and selecting your <code>Model</code> entity. Note that you will then need to manually change the name.</p>
+</div></div><hr local-id="2f3b775c-1d62-3292-8637-497a85c2e069"/><h2 local-id="1900d4f8-404d-3fad-b11c-e0e1bc23ed90" id="SwiftDataAdvancedPartI-DemowithSwiftUI">Demo with SwiftUI</h2><p local-id="66392a6d-b19b-3dd3-8ccd-582b80e832ab">Now that we organized all the Core Data and SwiftData code, its time to see it in action. To demonstrate how the persistence layer can be used in a real-world scenario, consider a <code>ContentView</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    
+    var body: some View {
+        NavigationSplitView(sidebar: {
+            
+        }, detail: {
+            
+        })
+    }
+    
+}</pre>
+</div></div><h3 local-id="b2410990-e2eb-3078-a71d-9a22e18c4a54" id="SwiftDataAdvancedPartI-CoreData">Core Data</h3><p local-id="dcd0cac4-d535-3862-afa2-bc8dcaa8ec5a">In this first section, we focus on handling Core Data objects, which are represented by our <code>CItem</code> model, inside a SwiftUI view. The key tasks here are fetching the Core Data items, displaying them in a list, and allowing the user to add or delete items.</p><h3 local-id="c127cdab-d86b-3c32-a5e0-e88de06ede62" id="SwiftDataAdvancedPartI-A.FetchingandDisplayingCoreDataItems">A. Fetching and Displaying Core Data Items</h3><p local-id="ae49cde4-5fee-3783-ba15-ce1338ec2924">We use a state variable to store the fetched Core Data items:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@State private var cItems: [CItem] = try! DataBase.shared.cRepository.fetchAll()</pre>
+</div></div><ul local-id="d240f870-86ff-38d8-a967-76467bcbf21d"><li local-id="b175cd76-230a-36cc-98c0-54e9aa562f90"><p local-id="70709793-eec9-3c52-a455-bec5e0eed1d1"><strong>Explanation:</strong> This line declares a state variable called <code>cItems</code> that holds an array of <code>CItem</code> objects. We immediately fetch all Core Data items from our shared <code>DataBase</code> instance using the <code>cRepository</code>. (Note that using <code>try!</code> here means we’re force-unwrapping the result, and during development you might want to handle errors more gracefully.)</p></li></ul><h3 local-id="c0821b42-7e06-35f0-b329-b49caadc32fb" id="SwiftDataAdvancedPartI-B.CoreDataListandToolbar">B. Core Data List and Toolbar</h3><p local-id="dd7ccebb-78e9-3628-9383-320114eccfab">Within our view’s sidebar, we create a list to show these items:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">List {
+    ForEach(cItems) { item in
+        NavigationLink {
+            Text(&quot;Item at \\(item.timestamp!, formatter: itemFormatter)&quot;)
+        } label: {
+            Text(item.timestamp!, formatter: itemFormatter)
+        }
+    }
+    .onDelete(perform: cDeleteItems)
+}
+.toolbar {
+    ToolbarItem(placement: .navigationBarTrailing) {
+        EditButton()
+    }
+    ToolbarItem {
+        Button(action: cAddItem) {
+            Label(&quot;Add Item&quot;, systemImage: &quot;plus&quot;)
+        }
+    }
+}</pre>
+</div></div><ul local-id="72a55f7f-a893-35a6-a625-13d5019b8e53"><li local-id="d9c6e1ad-e5d2-31f5-8316-490d1b819f0f"><p local-id="3cd8a6b7-9538-3683-9a29-c1ec1e4a6f53"><strong>Explanation:</strong></p><ul local-id="aeea830b-dd9d-35fc-9f2a-df4fe3c40053"><li local-id="226e7cb7-500a-3f0a-b72f-16a61c976120"><p local-id="55d32184-8b29-3b9c-a2b1-4a19a2911938"><strong>List &amp; ForEach:</strong> The <code>List</code> view iterates over <code>cItems</code> with <code>ForEach</code>, creating a navigation link for each item. Tapping on an item navigates to a detail view that shows the item’s timestamp formatted nicely.</p></li><li local-id="dddc7aaa-3722-357c-a066-e04808dbeec3"><p local-id="540ec895-e6a0-3fb9-bf5d-b0d25d5d583f"><strong>onDelete:</strong> The <code>.onDelete(perform: cDeleteItems)</code> modifier attaches a delete action so users can swipe to remove items.</p></li><li local-id="af05b878-ce46-3e64-861c-24b82563af83"><p local-id="42b60801-35c7-3ec5-be78-c440e81e08da"><strong>Toolbar:</strong> The toolbar includes an <code>EditButton</code> (to enable deletion) and an add button (<code>cAddItem</code>) to create new Core Data items.</p></li></ul></li></ul><h3 local-id="5ce294b9-9e53-3725-89f2-b4ff7756a8b1" id="SwiftDataAdvancedPartI-C.CoreDataAddandDeleteFunctions">C. Core Data Add and Delete Functions</h3><p local-id="fceeb143-433f-37e9-8f44-77a6d0754f95">Let’s break down the functions that manage Core Data items:</p><h3 local-id="aca75d29-2535-3098-8ad5-380804c34ef4" id="SwiftDataAdvancedPartI-AddingaCoreDataItem">Adding a Core Data Item</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func cAddItem() {
+    withAnimation {
+        guard let context = DataBase.shared.cRepository.persistenceStack.context else { return }
+        let newItem = CItem.init(context: context)
+        newItem.timestamp = Date()
+        try! DataBase.shared.cRepository.add(newItem)
+        updateItems()
+    }
+}</pre>
+</div></div><ul local-id="ede6dee8-30cf-3e4d-bf1c-159ceb37ad55"><li local-id="cf9e5db6-9877-3773-9552-30c0c63f49a9"><p local-id="647e5a8f-cdc0-3eaf-9ad6-2b9fcb0f5148"><strong>Explanation:</strong></p><ul local-id="50ee2a15-cfc2-3d30-9f29-3f6540328f1f"><li local-id="44a4b2c6-3214-39cb-8462-f8338ce363a0"><p local-id="32ac6905-9154-3c0b-b553-7b4c1b208bc4"><strong>withAnimation:</strong> Wraps the action in an animation block for a smooth UI update.</p></li><li local-id="45024057-72ae-3fd0-a337-9306f3ee4198"><p local-id="76745d60-c108-3b24-a6e0-a17776af417c"><strong>Context Retrieval:</strong> It first gets the Core Data context from the shared repository.</p></li><li local-id="da9e9461-6f5e-3841-9aa0-bd8fee08e06b"><p local-id="4240ac9c-3430-3d6d-9494-cee734699744"><strong>New Item Creation:</strong> A new <code>CItem</code> is created using the context and its <code>timestamp</code> is set to the current date.</p></li><li local-id="1fbb52fa-04e0-3548-a544-1a8bb2f36b4b"><p local-id="18ba2af6-bd3b-3c76-9aa0-79dbd8ce059a"><strong>Saving:</strong> The new item is saved by calling the repository’s <code>add</code> method.</p></li><li local-id="78bdab39-d81d-3b39-97f3-c00b6ad3a90e"><p local-id="f3ff3bf2-61ef-3f86-b9d1-a112a451d130"><strong>Update:</strong> Finally, <code>updateItems()</code> is called to refresh the list.</p></li></ul></li></ul><h3 local-id="34caa52b-23fd-332e-b6ca-ca3ac3037072" id="SwiftDataAdvancedPartI-DeletingaCoreDataItem">Deleting a Core Data Item</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func cDeleteItems(offsets: IndexSet) {
+    withAnimation {
+        offsets.map { cItems[$0] }.forEach {
+            try! DataBase.shared.cRepository.delete($0)
+        }
+        updateItems()
+    }
+}</pre>
+</div></div><ul local-id="317ed3d5-3b2c-3593-b334-c9a16e488991"><li local-id="ef5da747-56ab-3b86-97fd-e053ec0f9f37"><p local-id="00c30e3d-9f38-365e-9b8a-288909366649"><strong>Explanation:</strong></p><ul local-id="261b9612-b5a0-31a8-91e5-12ba0e130799"><li local-id="64855d58-812a-339c-b613-5081773e1afb"><p local-id="d29e82fa-89c6-31bc-ab2b-913ea83b13b6"><strong>IndexSet Mapping:</strong> The provided <code>offsets</code> are used to determine which items in <code>cItems</code> to delete.</p></li><li local-id="0edbcb70-d347-35bb-a211-eb2e319423af"><p local-id="e0535e03-9527-310c-8eb1-7137e58934e0"><strong>Delete Action:</strong> Each item is deleted using the repository’s <code>delete</code> method.</p></li><li local-id="dd1dcbbf-8ea3-331f-8780-c9f17e1fc8cf"><p local-id="8940696e-e8e6-3946-b75e-9f934a4290ec"><strong>Update:</strong> The list is refreshed after deletion.</p></li></ul></li></ul><hr local-id="af951edf-c3d7-36a5-a2f6-cff001aa6b29"/><h3 local-id="6adcb9b8-3444-348d-ac2c-d5774697cbf2" id="SwiftDataAdvancedPartI-SwiftData">SwiftData</h3><p local-id="3fad6782-1ed8-3b74-9646-7f47e663b2a7">Now that we understand the Core Data side, we’ll add support for SwiftData.</p><p local-id="e012ea32-05bc-3e63-b570-78883fcefa49">The SwiftData model here is represented by <code>Item</code>. The process is pretty similar: we fetch, display, add, and delete SwiftData items.</p><h3 local-id="a55c6fe1-b287-352f-bfac-0ca6c71ca183" id="SwiftDataAdvancedPartI-A.FetchingandDisplayingSwiftDataItems">A. Fetching and Displaying SwiftData Items</h3><p local-id="14157ac4-24b6-306b-aeec-b27bfec75ff5">We declare another state variable for SwiftData items:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">
+@State private var items: [Item] = try! DataBase.shared.sRepository.fetchAll()</pre>
+</div></div><ul local-id="2c904073-bfbf-3e3b-a916-2576dd01d4a6"><li local-id="5bd64064-69d8-3132-9ae6-2d83f68edf13"><p local-id="da31e028-72e1-3397-b7d7-928d333b27a3"><strong>Explanation:</strong> This variable holds the SwiftData items fetched using the shared <code>sRepository</code> from our <code>DataBase</code>.</p></li></ul><h3 local-id="8e3afead-065a-3f21-aa96-be225161a526" id="SwiftDataAdvancedPartI-B.SwiftDataListandToolbar">B. SwiftData List and Toolbar</h3><p local-id="a17a7d93-effe-36b6-ab3f-c34e6999602d">Next, we create a list in the “detail” view of our navigation split view:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">List {
+    ForEach(items) { item in
+        NavigationLink {
+            Text(&quot;Item at \\(item.timestamp!, formatter: itemFormatter)&quot;)
+        } label: {
+            Text(item.timestamp!, formatter: itemFormatter)
+        }
+    }
+    .onDelete(perform: deleteItems)
+}
+.toolbar {
+    ToolbarItem(placement: .navigationBarTrailing) {
+        EditButton()
+    }
+    ToolbarItem {
+        Button(action: addItem) {
+            Label(&quot;Add Item&quot;, systemImage: &quot;plus&quot;)
+        }
+    }
+}</pre>
+</div></div><ul local-id="f4605bf8-c0f2-3237-baba-e5c522bd2957"><li local-id="12f344f7-3aec-362d-87f9-242a2c110fd6"><p local-id="3a63d8d6-fbef-3e16-901c-0d45ef583633"><strong>Explanation:</strong></p><ul local-id="77fad39a-925c-3cea-b3a2-b6396ffcb0e1"><li local-id="23366e88-46bc-366a-9735-ef88f42ebda7"><p local-id="fba9e0a5-fde9-3649-890a-9d6805301727"><strong>ForEach &amp; NavigationLink:</strong> Similar to the Core Data list, each SwiftData <code>Item</code> is displayed with its timestamp.</p></li><li local-id="8e4d254a-d4d3-334e-b5f3-84adac57de7e"><p local-id="09e4e32e-e61c-3fef-bd6c-b1358f7c72a1"><strong>onDelete:</strong> The <code>.onDelete(perform: deleteItems)</code> modifier provides deletion capability for SwiftData items.</p></li><li local-id="44b2cf65-089b-3835-927d-cebb75edb828"><p local-id="55c857a8-e824-3d50-aa75-3a44ffef55d7"><strong>Toolbar:</strong> A separate toolbar is included with an <code>EditButton</code> and a button (<code>addItem</code>) to add new SwiftData items.</p></li></ul></li></ul><h3 local-id="3c3a5eb3-a5aa-3d41-84ad-2612ba54714e" id="SwiftDataAdvancedPartI-C.SwiftDataAddandDeleteFunctions">C. SwiftData Add and Delete Functions</h3><p local-id="bfe7488a-a73e-399f-ac4b-e4659def5fd2">Let’s look at the functions for SwiftData operations:</p><h3 local-id="571b9b12-b51a-3f56-a07e-e96ad7ff19c3" id="SwiftDataAdvancedPartI-AddingaSwiftDataItem">Adding a SwiftData Item</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func addItem() {    withAnimation {
+        try! DataBase.shared.sRepository.add(.init(timestamp: .now))
+        updateItems()
+    }
+}</pre>
+</div></div><ul local-id="7efb417d-79fe-3164-a7b5-764a58b02567"><li local-id="83a2fa00-4c0c-3661-9ece-98885719d7b4"><p local-id="d19a46ea-1f46-3b05-9fe4-db95adab8841"><strong>Explanation:</strong></p><ul local-id="b31946bf-b707-32c4-b19f-aff558550b3c"><li local-id="e874b8f4-47a1-35d3-83e3-d980dcf1034a"><p local-id="9666c80e-fd35-3719-8405-cb08f8776f9d"><strong>Simple Initialization:</strong> A new SwiftData <code>Item</code> is created inline with the current timestamp.</p></li><li local-id="bb6fa521-b97a-39a8-821d-b6ccab01c96d"><p local-id="ea026adb-1d28-3e85-b5a6-fdaa7fed7eb3"><strong>Saving:</strong> The item is saved using the <code>sRepository</code>’s <code>add</code> method.</p></li><li local-id="c12796b0-ce69-35d0-8fbc-3e5e12cc5e2d"><p local-id="f6de9fc1-90cc-3e7c-ade3-8f7a91a6a07e"><strong>Refresh:</strong> The list is updated afterward.</p></li></ul></li></ul><h3 local-id="13f92c29-40f7-3cfe-b093-7818b5458468" id="SwiftDataAdvancedPartI-DeletingaSwiftDataItem">Deleting a SwiftData Item</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func deleteItems(offsets: IndexSet) {
+    withAnimation {
+        offsets.map { items[$0] }.forEach {
+            try! DataBase.shared.sRepository.delete($0)
+        }
+        updateItems()
+    }
+}</pre>
+</div></div><ul local-id="3e4aa69f-f704-373d-bc79-0a2edc0f473a"><li local-id="d7906660-5c57-3712-bd63-b2b59eb7be1d"><p local-id="3cb36ab2-92dc-3412-810e-16cefa1c5a99"><strong>Explanation:</strong></p><ul local-id="0d19e856-85e7-3117-b5f7-457fd0251231"><li local-id="02639c88-813f-31f7-a2f2-6315d9a76a59"><p local-id="e827a17e-ffc7-3805-b7e8-04c17752f5dd"><strong>IndexSet Mapping:</strong> This works similarly to the Core Data deletion, where the indexes of the items to be deleted are mapped.</p></li><li local-id="b1cadb2c-f006-3c2f-bc8d-84155bc21d9b"><p local-id="8f6a36ce-89ab-36ff-8ac8-9158bfdad19c"><strong>Deletion:</strong> Each SwiftData item is removed using the repository’s <code>delete</code> method.</p></li><li local-id="b294a69a-be1c-3a52-b37b-d2dafc1b7380"><p local-id="0d483e06-7bc5-3b3d-b2ef-135d4a8c82f2"><strong>Update:</strong> The view is refreshed to show the current list of items.</p></li></ul></li></ul><hr local-id="3e3a4f0e-7854-37b5-81ec-51a6dee55039"/><h2 local-id="5bef4233-1010-3ca9-92d9-cb7a68aabed1" id="SwiftDataAdvancedPartI-Part3:PuttingItAllTogetherinContentView">Part 3: Putting It All Together in ContentView</h2><p local-id="583994a6-9767-38ab-99a0-32590c72dd27">Finally, we combine both parts into a single SwiftUI view that demonstrates the complete persistence layer in action. Here’s the full <code>ContentView</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    @State private var items: [Item] = try! DataBase.shared.sRepository.fetchAll()
+    @State private var cItems: [CItem] = try! DataBase.shared.cRepository.fetchAll()
+
+    var body: some View {
+        NavigationSplitView(sidebar: {
+            // Core Data Section (Sidebar)
+            List {
+                ForEach(cItems) { item in
+                    NavigationLink {
+                        Text(&quot;Item at \\(item.timestamp!, formatter: itemFormatter)&quot;)
+                    } label: {
+                        Text(item.timestamp!, formatter: itemFormatter)
+                    }
+                }
+                .onDelete(perform: cDeleteItems)
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    EditButton()
+                }
+                ToolbarItem {
+                    Button(action: cAddItem) {
+                        Label(&quot;Add Item&quot;, systemImage: &quot;plus&quot;)
+                    }
+                }
+            }
+        }, detail: {
+            // SwiftData Section (Detail)
+            List {
+                ForEach(items) { item in
+                    NavigationLink {
+                        Text(&quot;Item at \\(item.timestamp!, formatter: itemFormatter)&quot;)
+                    } label: {
+                        Text(item.timestamp!, formatter: itemFormatter)
+                    }
+                }
+                .onDelete(perform: deleteItems)
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    EditButton()
+                }
+                ToolbarItem {
+                    Button(action: addItem) {
+                        Label(&quot;Add Item&quot;, systemImage: &quot;plus&quot;)
+                    }
+                }
+            }
+        })
+    }
+
+    // Core Data Functions
+    private func cAddItem() {
+        withAnimation {
+            guard let context = DataBase.shared.cRepository.persistenceStack.context else { return }
+            let newItem = CItem.init(context: context)
+            newItem.timestamp = Date()
+            try! DataBase.shared.cRepository.add(newItem)
+            updateItems()
+        }
+    }
+
+    private func cDeleteItems(offsets: IndexSet) {
+        withAnimation {
+            offsets.map { cItems[$0] }.forEach {
+                try! DataBase.shared.cRepository.delete($0)
+            }
+            updateItems()
+        }
+    }
+
+    // SwiftData Functions
+    private func addItem() {
+        withAnimation {
+            try! DataBase.shared.sRepository.add(.init(timestamp: .now))
+            updateItems()
+        }
+    }
+
+    private func deleteItems(offsets: IndexSet) {
+        withAnimation {
+            offsets.map { items[$0] }.forEach {
+                try! DataBase.shared.sRepository.delete($0)
+            }
+            updateItems()
+        }
+    }
+
+    // Refresh both Core Data and SwiftData items
+    func updateItems() {
+        self.items = try! DataBase.shared.sRepository.fetchAll()
+        self.cItems = try! DataBase.shared.cRepository.fetchAll()
+    }
+}</pre>
+</div></div><h3 local-id="5c0f8cdd-5ff7-3a23-bedb-cf14f4022db5" id="SwiftDataAdvancedPartI-OverallExplanation">Overall Explanation</h3><ul local-id="8453deeb-7707-3b92-b543-850303f2044b"><li local-id="6ba01e37-1266-355f-b326-b40541a315fd"><p local-id="d12a7560-c0c8-3bf5-bfc1-d5aa631668b8"><strong>State Variables:</strong></p><p local-id="91c57cf6-1660-3c35-82e0-d9594e66e86c">Two state variables are defined: <code>items</code> for SwiftData and <code>cItems</code> for Core Data. They’re initialized by fetching data from the corresponding repositories.</p></li><li local-id="df1e6db9-551a-3a26-ba5c-a71978d12f54"><p local-id="d62a22ff-9507-3c7e-8640-ce5d4e8f71db"><strong>NavigationSplitView:</strong></p><p local-id="992c15df-7be5-35d6-87dc-4a4ac3df3b2d">The view is split into two parts:</p><ul local-id="0a199d6e-8e15-3be4-838d-47be17e883f2"><li local-id="17fc20b3-bc77-3862-a7c1-1c87f2c24426"><p local-id="fdbbc059-88a9-3fb6-bec3-dced27d42485"><strong>Sidebar:</strong> Displays Core Data items (<code>cItems</code>) with delete and add capabilities.</p></li><li local-id="246df5f9-e340-3276-bf59-96a7a15d5430"><p local-id="820ad387-20b9-3c97-b14e-b641882ef839"><strong>Detail:</strong> Displays SwiftData items (<code>items</code>) in a similar fashion.</p></li></ul></li><li local-id="1a175a80-6caa-3a56-989e-c52fe8e70603"><p local-id="acaf1a0d-faea-3284-b032-bb4b088b1729"><strong>Actions and UI Updates:</strong></p><p local-id="17e46e4f-c551-3931-82e4-55d1d2afe6ae">Each add or delete function wraps the operation in a <code>withAnimation</code> block to ensure smooth visual updates. After any data change, <code>updateItems()</code> is called to re-fetch and refresh the lists.</p></li><li local-id="14316aa3-bca7-3846-bae3-1a0cad216204"><p local-id="862e335c-5faf-3102-a05e-f0f5565d67ba"><strong>Decoupled Persistence:</strong></p><p local-id="bdbc0ee1-48c4-3090-a203-69cf08cf7c75">Notice that the view does not care about how data is stored. It simply calls methods on the repositories, demonstrating a clear separation between UI logic and data persistence.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="78681119-dab4-3149-a3ef-b8efaa4b47b1">In the next article, SwiftData Advanced II, we will go over strategies for Migration from Core Data and SwiftData and show the advanced way to deal with Predicates for those who are used to Core Data Predicates.</p>
+</div></div><h1 local-id="4d3e3f9f-a06f-3b2a-b968-d2ab06c1491f" id="SwiftDataAdvancedPartI-Challenge">Challenge</h1><p local-id="35abe592-59d7-382d-9380-060e5e3bd230">What about doing the opposite process by yourself?</p><p local-id="d0193130-3e39-3e7b-b5f6-cf8e540b43ac">Take this simple model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+class Person {
+    var alphabet = &quot;abcdefghijklmnopqrstuvxwyz&quot;
+    var name: String {
+            &quot;&quot;&quot;
+                \\(alphabet.randomElement()!)
+                \\(alphabet.randomElement()!)
+                \\(alphabet.randomElement()!)
+                \\(alphabet.randomElement()!)
+            &quot;&quot;&quot;
+    }
+    var age: Int = (0...100).randomElement()!
+    
+    init() {}
+}</pre>
+</div></div><p local-id="d094cc39-c742-342b-8d3a-714830c10afb">And this view:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct PersonView: View {
+		@State private var persons: [Person] = try! DataBase.shared.sRepository.fetchAll()
+		
+		var body: some View {
+			VStack {
+				Button(&quot;Append Person&quot;) {
+						addPerson()
+				}
+				List(persons, id: \\.name) { person in
+					Text(&quot;\\(person.name), \\(person.age)&quot;)
+				}
+			}
+		}
+		
+		 private func addPerson() {
+        withAnimation {
+            try! DataBase.shared.sRepository.add(.init())
+            updateItems()
+        }
+    }
+    
+		private func updateItems() {
+        self.persons = try! DataBase.shared.sRepository.fetchAll()
+    }
+
+}</pre>
+</div></div><p local-id="9faeca88-3edf-3596-b69e-225ba45022f6">Update the view to work with a new Person model called CPerson, which you should <strong>retrieve from Core Data.</strong></p><h1 local-id="286e35b8-a8d4-3554-a4ae-b7cd2fc85e5e" id="SwiftDataAdvancedPartI-Recap">Recap</h1><p local-id="f86abb9c-f2b7-3a90-94d5-fc4517abbb79">In this chapter, we explored the integration of SwiftData and Core Data within a single project by leveraging a unified persistence layer. We started by understanding the roles of Core Data and SwiftData and then built a narrative around a generic persistence architecture that abstracts away the differences between the two frameworks. Through the use of design patterns such as Repository, Singleton, and Protocol-Oriented Programming, we achieved a solution that is both elegant and practical.</p><p local-id="2e847c79-5224-3577-8937-8e22472daed6">Key points covered include:</p><ul local-id="ce8f1673-2109-3013-8503-5d5e8330eb15"><li local-id="aebda1db-396b-3a63-9b40-386d5758ee62"><p local-id="1bdf6903-ba8c-388e-a8c1-a4751ecaa95d"><strong>Error Handling:</strong> Defining a centralized error enumeration (<code>DataLayerError</code>) to handle common persistence issues.</p></li><li local-id="d086a4b2-b9c8-3292-990f-6e70b4e88cf8"><p local-id="ffbf8348-2605-38ee-b24f-3a4fe0e3d4c8"><strong>PersistenceStack:</strong> Creating a generic container that abstracts both <code>NSPersistentContainer</code> and <code>ModelContainer</code>, allowing uniform context access.</p></li><li local-id="bb1a0c10-c86e-3317-9396-a3bf47c43dd2"><p local-id="a7fe0c42-f6c4-3b5d-9cb7-d400585dd793"><strong>Repository Pattern:</strong> Implementing repositories for both SwiftData and Core Data that expose a consistent API for CRUD operations.</p></li></ul><p local-id="23c04762-ad54-3ddf-88b8-f974c7b8877a">By following the approach outlined in this chapter, developers can confidently integrate both Core Data and SwiftData in their projects. This unified architecture not only supports the evolution of the codebase but also prepares your application for future developments in Apple’s ecosystem.</p><blockquote local-id="9fa62828-f30b-3bd7-ae83-6a8e31a691e5"><p local-id="26941226-9ebc-3fc4-bed8-5605e0d4cebd">As the Apple ecosystem continues to evolve, so too will the strategies for data persistence, making it imperative for developers to remain adaptable and well-versed in modern design techniques.</p></blockquote><hr local-id="8738fc91-01a3-3ae7-a32c-9ffb3824b850"/><h2>Attachments</h2><ul><li><a href="attachments/att1208877431_assass.png">assass.png</a></li><li><a href="attachments/att1208877434_aasas.png">aasas.png</a></li></ul>

@@ -1,0 +1,396 @@
+<meta charset="utf-8"><h1>09 - Evaluation, parity, and responsible use</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="c3d186b1-dfb7-3b72-871f-f25483a09c94" class="confluenceTable"><tbody><tr data-local-id="ef5b09ad-966a-36f4-b24e-77da50cd3b72"><td data-highlight-colour="#f4f5f7" data-local-id="fb7cf78a-4d7d-3836-8cd5-18ad70a7b39c" class="confluenceTd"><p local-id="f4468a2d-0440-39e0-ab20-046ac3ebd7f7"><strong>Block</strong></p></td><td data-local-id="7e99166c-ad1f-3e4b-a0ba-f20b378559eb" class="confluenceTd"><p local-id="6cd5fcca-18dd-3ec1-b520-ccb678486c76"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">SHIP</span> Ship</p></td></tr><tr data-local-id="6174a0fe-eecb-361f-9486-73ebf2f7cba7"><td data-highlight-colour="#f4f5f7" data-local-id="51fc158b-9f95-33a9-afe5-f0b783167120" class="confluenceTd"><p local-id="8e10c243-706c-3a4d-88a1-82bb2a32ab9a"><strong>Builds on</strong></p></td><td data-local-id="853cc557-f7c5-3953-a16a-d4760512eae7" class="confluenceTd"><p local-id="4d675a41-5fe8-387e-aa82-d007d1617331"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">Part 1 page 07</a>; XCTest, Swift Testing, performance baselines</p></td></tr><tr data-local-id="9f11fd02-4e23-35ce-ae75-ad86904ae623"><td data-highlight-colour="#f4f5f7" data-local-id="e36faa5c-0b82-3ee3-abc4-24fae3e98ddb" class="confluenceTd"><p local-id="0e2b994a-af6d-37ab-8d97-8aef2b91c23d"><strong>Introduces</strong></p></td><td data-local-id="0c49d9a7-552d-33bd-ae85-cacbff7c78c8" class="confluenceTd"><p local-id="ab0f65d1-87e0-3587-ac9e-d91be5006ad7"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> Evaluation harness, slices, golden outputs, parity tolerances, Evaluations framework</p></td></tr><tr data-local-id="0687b19d-37c7-3e2b-bfa8-567a313302fa"><td data-highlight-colour="#f4f5f7" data-local-id="f5f3313b-6206-35c5-95be-5d09a543d5b9" class="confluenceTd"><p local-id="24d0d7fc-3e11-39e0-a6bc-2a00db5a239d"><strong>Pipeline stage</strong></p></td><td data-local-id="b27d4a4e-431f-3682-9fe2-0bff5d13c870" class="confluenceTd"><p local-id="98da5a97-467f-3d94-a9ec-75eb96910c5f">Evaluation, before compression</p></td></tr><tr data-local-id="1b8c3453-0bec-33a4-8de1-025f7db67c29"><td data-highlight-colour="#f4f5f7" data-local-id="f32b1c99-d821-3a47-984b-79ddef8a4476" class="confluenceTd"><p local-id="ebcea4b2-cb22-35f9-85a5-ea4d780a11f3"><strong>Why it matters for AI</strong></p></td><td data-local-id="b845c2ff-12bf-3586-91f0-962093d6a437" class="confluenceTd"><p local-id="50ce89d9-c2d3-3b16-b57d-0f23bec057db">A model that scored well in Python can drift after quantization and conversion without any error.</p></td></tr><tr data-local-id="753b2dc3-d48d-3be5-a116-581db5f6c00f"><td data-highlight-colour="#f4f5f7" data-local-id="bb6ae6be-a8ce-3820-98c5-817446c6d8d4" class="confluenceTd"><p local-id="ffdbdd25-40fe-323d-82c7-50f373768cc2"><strong>Related pages</strong></p></td><td data-local-id="100357a8-c828-35b2-a578-dc5a5858d8a3" class="confluenceTd"><p local-id="3374ae0f-6f62-311e-8d9d-c35b9b8eaa5e"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">10 - Compress and convert</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">11 - Run it in Swift</a></p></td></tr></tbody></table></div><p local-id="7416ae2c-e7f7-3d24-ae8e-e12f96832584"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611558467 {padding: 0px;}
+div.rbtoc1798611558467 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611558467 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611558467'>
+<ul class='toc-indentation'>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Thestageanditsartifacts'>The stage and its artifacts</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Doesthetestscorepredictappbehavior?'>Does the test score predict app behavior?</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Freezingthetestset'>Freezing the test set</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Scoringtwomodelshonestly'>Scoring two models honestly</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Slices'>Slices</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Goldenoutputs'>Golden outputs</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Theparitysuite'>The parity suite</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Choosingtolerances'>Choosing tolerances</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Evaluatinglanguagemodeloutputs'>Evaluating language model outputs</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-TheEvaluationsframeworkinSwift'>The Evaluations framework in Swift</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Biasandfailurecases'>Bias and failure cases</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Amodelcardfortheshippedclassifier'>A model card for the shipped classifier</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Licensesandprivacy,briefly'>Licenses and privacy, briefly</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Traps'>Traps</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-Goingfurther'>Going further</a></li>
+<li><a href='#id-09-Evaluation,parity,andresponsibleuse-References'>References</a></li>
+</ul>
+</div><p local-id="55208dda-ff50-34a0-8974-f33ced8b1e9a">A model is evaluated once against a frozen test set, then checked against itself after every change that follows, including export, compression, conversion, a new runtime, or a new device. The first job needs honest metrics. The second needs golden outputs and a parity suite, because a converted model that drifts raises no error.</p><h2 local-id="2612e136-5afb-32d0-8f5e-66ebcdd83ff6" id="id-09-Evaluation,parity,andresponsibleuse-Thestageanditsartifacts">The stage and its artifacts</h2><p local-id="45d84c35-5965-3296-a563-76ee17529bf4">Evaluation runs before compression, on the uncompressed model, so its numbers become the reference everything later is compared with. It produces a frozen test set with its hash, metrics per label and per slice, golden outputs for the parity suite, and the parity suite itself (<code>tests/test_parity.py</code>), reused on <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> after compression and on <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a> for outputs from a device.</p><p local-id="48bc9f0d-99eb-3964-bfe7-26dd30f60299">The Python side runs in the train environment from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727968778/01+-+From+a+hub+to+the+device" data-linked-resource-id="2727968778" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a> (PyTorch 2.14.1, transformers 5.20.2, scikit-learn 1.9.1, datasets 5.1, pytest 9.1). The project layout:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">sst2-eval/
+  data/
+    train.parquet        # SST-2 train split, pinned, read only
+    test.parquet         # SST-2 validation split, pinned, read only: the frozen test set
+    manifest.json        # dataset, revision, sha256 of each file
+  golden/
+    golden.npz           # reference inputs and outputs on 64 fixed test rows
+  candidates/            # one file per candidate model, written by pages 10 and 11
+  tests/
+    test_parity.py
+  freeze_test_set.py
+  evaluate.py
+  make_golden.py</pre>
+</div></div><p local-id="070cbd6f-8598-3b2b-8c19-aa7b42f1fb79">The model is <code>distilbert/distilbert-base-uncased-finetuned-sst-2-english</code> at a pinned commit (Apache 2.0, safetensors). The data is <code>stanfordnlp/sst2</code>, one-sentence movie review excerpts labeled negative or positive. Its license is listed as &quot;unknown,&quot; acceptable for a course. A product claim needs a cleared license (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727641095/02+-+Data+hubs+Kaggle+and+Hugging+Face+datasets" data-linked-resource-id="2727641095" data-linked-resource-version="3" data-linked-resource-type="page">page 02</a>).</p><h2 local-id="6bbef51c-9819-3a2d-9e2e-397d8b21211b" id="id-09-Evaluation,parity,andresponsibleuse-Doesthetestscorepredictappbehavior?">Does the test score predict app behavior?</h2><p local-id="2450a9a7-37e7-30a1-ab4b-c1833ef91873">A test score answers one question, how often the model agrees with the labels on that set. It does not tell you the app's label mix (SST-2 is 51% positive, while a feedback screen may be 80% complaints), whether the app's text resembles the test text, what each error type costs, or whether the model is fast enough on the weakest device. Record those separately, and fix the cost of each error type before looking at results. A threshold chosen after reading the confusion matrix is tuned on the test set.</p><h2 local-id="e5bebbc4-e2e5-327a-a1c0-f6ff5a9f339e" id="id-09-Evaluation,parity,andresponsibleuse-Freezingthetestset">Freezing the test set</h2><p local-id="92cd49aa-f523-392c-b818-57b71237ac7b">SST-2's test split has hidden labels, so the 872-row validation split becomes the test set, and nothing is tuned on it. Freezing means pinning a source revision, keeping a local copy the code never rewrites, and hashing it for every later script to check.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">&quot;&quot;&quot;Freeze the SST-2 validation split as the test set, with its hash.&quot;&quot;&quot;
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+from huggingface_hub import hf_hub_download
+
+DATASET = &quot;stanfordnlp/sst2&quot;
+REVISION = &quot;8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb&quot;
+FILES = {
+    &quot;train&quot;: &quot;data/train-00000-of-00001.parquet&quot;,
+    &quot;test&quot;: &quot;data/validation-00000-of-00001.parquet&quot;,  # SST-2 test labels are hidden
+}
+
+def sha256(path: Path) -&gt; str:
+    digest = hashlib.sha256()
+    with path.open(&quot;rb&quot;) as f:
+        for chunk in iter(lambda: f.read(1 &lt;&lt; 20), b&quot;&quot;):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def main() -&gt; None:
+    out = Path(&quot;data&quot;)
+    out.mkdir(exist_ok=True)
+    manifest = {&quot;dataset&quot;: DATASET, &quot;revision&quot;: REVISION, &quot;files&quot;: {}}
+    for split, filename in FILES.items():
+        cached = hf_hub_download(DATASET, filename, repo_type=&quot;dataset&quot;, revision=REVISION)
+        target = out / f&quot;{split}.parquet&quot;
+        shutil.copyfile(cached, target)
+        target.chmod(0o444)
+        manifest[&quot;files&quot;][split] = {&quot;source&quot;: filename, &quot;sha256&quot;: sha256(target)}
+    Path(&quot;data/manifest.json&quot;).write_text(json.dumps(manifest, indent=2) + &quot;\n&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    main()</pre>
+</div></div><p local-id="2b5a68af-769f-3e21-958a-ea3ccad378d7">Every script that reads the test set calls a check first:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import hashlib
+import json
+from pathlib import Path
+
+import pandas as pd
+
+def check_frozen(split: str) -&gt; pd.DataFrame:
+    manifest = json.loads(Path(&quot;data/manifest.json&quot;).read_text())
+    path = Path(f&quot;data/{split}.parquet&quot;)
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual != manifest[&quot;files&quot;][split][&quot;sha256&quot;]:
+        raise RuntimeError(f&quot;{path} changed: {actual}&quot;)
+    return pd.read_parquet(path)</pre>
+</div></div><p local-id="d4542f04-ceaf-3deb-ab71-71671d0d79e1">An unpinned revision, an unseeded sample, or an upstream fix changes the test set between runs. Scores move by a point or two, hiding real regressions and inventing fake ones. Freeze the file once, hash it, and fail loudly when the hash changes. Also confirm no test sentence leaks into training data, and keep the test set for reporting only. Tune on a separate validation split carved from training data.</p><h2 local-id="f7481775-33d6-3090-8a59-def04d2d9975" id="id-09-Evaluation,parity,andresponsibleuse-Scoringtwomodelshonestly">Scoring two models honestly</h2><p local-id="620b916c-8440-3748-ab26-a105f15f0171">The baseline is the TF-IDF and logistic regression pipeline from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728230929/04+-+scikit-learn+the+classical+baseline" data-linked-resource-id="2728230929" data-linked-resource-version="2" data-linked-resource-type="page">page 04</a>, trained on the same SST-2 train split. The Hub model runs as published, float32, with the tokenizer settings from its card.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import numpy as np
+import pandas as pd
+import torch
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.pipeline import make_pipeline
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+MODEL = &quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot;
+REVISION = &quot;714eb0fa89d2f80546fda750413ed43d93601a13&quot;
+LABELS = [&quot;negative&quot;, &quot;positive&quot;]
+MAX_LENGTH = 128
+
+def baseline(train: pd.DataFrame, test: pd.DataFrame) -&gt; np.ndarray:
+    pipe = make_pipeline(
+        TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
+        LogisticRegression(max_iter=2000, C=4.0),
+    )
+    pipe.fit(train[&quot;sentence&quot;], train[&quot;label&quot;])
+    return pipe.predict(test[&quot;sentence&quot;])
+
+@torch.inference_mode()
+def hub_logits(texts: list[str], device: str) -&gt; np.ndarray:
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32)
+    model.to(device).eval()
+    enc = tokenizer(texts, padding=&quot;max_length&quot;, truncation=True, max_length=MAX_LENGTH, return_tensors=&quot;pt&quot;)
+    out = []
+    for start in range(0, len(texts), 64):
+        batch = {k: v[start:start + 64].to(device) for k, v in enc.items()}
+        out.append(model(**batch).logits.float().cpu().numpy())
+    return np.concatenate(out)
+
+train, test = check_frozen(&quot;train&quot;), check_frozen(&quot;test&quot;)
+device = &quot;mps&quot; if torch.backends.mps.is_available() else &quot;cpu&quot;
+predictions = {
+    &quot;tfidf_logreg&quot;: baseline(train, test),
+    &quot;distilbert_sst2&quot;: hub_logits(test[&quot;sentence&quot;].tolist(), device).argmax(axis=1),
+}
+for name, pred in predictions.items():
+    print(name)
+    print(classification_report(test[&quot;label&quot;], pred, target_names=LABELS, digits=3))
+    print(confusion_matrix(test[&quot;label&quot;], pred))</pre>
+</div></div><div class="table-wrap"><table data-layout="default" data-local-id="3ec55b48-f045-3824-b515-0cd3a2612171" class="confluenceTable"><tbody><tr data-local-id="0caab3a2-4179-3496-8a2a-2ca88a1b7c4e"><th data-local-id="59f5c55e-cfff-3fb5-89da-53497ed508e7" class="confluenceTh"><p local-id="ccba12b4-e3eb-3e71-a693-4a30b87b10c8">Model</p></th><th data-local-id="93d255a1-995c-32f4-9ecf-83adb5b8b28a" class="confluenceTh"><p local-id="438e2369-47ae-322a-ac78-b20f27a4a22a">Accuracy</p></th><th data-local-id="635cae2e-783b-3537-908a-518c78488904" class="confluenceTh"><p local-id="098eeaa6-c235-3af3-b763-f410c0feab87">Macro F1</p></th><th data-local-id="e8f6c8f5-e869-30cc-91bc-acd7056f08cd" class="confluenceTh"><p local-id="760b5168-c572-3ef0-b1bc-b682735ee7d6">Negative recall</p></th></tr><tr data-local-id="1417ce33-cb16-322c-8654-8156fd22ff31"><td data-local-id="2a5361f9-9af3-3a7e-9a40-d4bc3e9388ba" class="confluenceTd"><p local-id="78ffd3b2-cff8-308a-81f8-76d0b9ad37a3">TF-IDF + logistic regression</p></td><td data-local-id="fd85326d-f4a2-3977-b41f-49d69cf39431" class="confluenceTd"><p local-id="155d13d1-a3cb-3f7a-9f63-ca03eeae532f">0.820</p></td><td data-local-id="57fa0782-487a-3a0c-9cb1-fb04f537414d" class="confluenceTd"><p local-id="660122f7-60f5-3c93-82f8-ce5a369f4384">0.819</p></td><td data-local-id="908f75fa-2880-3901-9815-21ae9e9e5a48" class="confluenceTd"><p local-id="0521811a-00e6-3f29-b97f-1c89c8e22534">0.771</p></td></tr><tr data-local-id="4492daef-e7f1-3aca-8bd5-418ef63b51ae"><td data-local-id="29824720-d706-3cae-9d16-22cb9a3fc19e" class="confluenceTd"><p local-id="5f270082-0a30-39ac-b176-5b1239c66892">DistilBERT SST-2</p></td><td data-local-id="845d4cbe-cb00-3288-961e-2d9dd2289505" class="confluenceTd"><p local-id="f1e3756d-2450-3604-9c82-01c07ecbd544">0.911</p></td><td data-local-id="a257630e-2f68-30c1-855b-c0060fd14d90" class="confluenceTd"><p local-id="964fb262-ae1a-3582-b23d-01df606626db">0.910</p></td><td data-local-id="fb03efac-daeb-39d1-9944-32897a9475d6" class="confluenceTd"><p local-id="388f6c05-cb90-3f17-b553-5582ec1fef6b">0.890</p></td></tr></tbody></table></div><p local-id="715b68b6-9925-3a9f-a3fa-8176ab370f4b">Both models miss more negatives than positives. The baseline misses 23% of negative texts. Three habits keep the comparison honest. Use the same split and metric code for both models, reproduce the card's claimed accuracy before trusting it (this run matches the card's metadata number exactly, 0.9105, even though the card's prose says 91.3), and report what the smaller model costs you in accuracy alongside what it saves in size.</p><h2 local-id="e4006e31-e8d5-3941-9bfe-2ad4d52b9d65" id="id-09-Evaluation,parity,andresponsibleuse-Slices">Slices</h2><p local-id="1d98bd6b-0b67-3a49-91d1-55875ae79aec">An average hides where a model fails. A slice is a subset of the test set defined by a property of the input.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import pandas as pd
+from sklearn.metrics import f1_score
+
+def slices(test: pd.DataFrame) -&gt; dict[str, pd.Series]:
+    words = test[&quot;sentence&quot;].str.split().str.len()
+    return {
+        &quot;all&quot;: pd.Series(True, index=test.index),
+        &quot;short (&lt;= 8 words)&quot;: words &lt;= 8,
+        &quot;long (&gt; 30 words)&quot;: words &gt; 30,
+        &quot;contains negation&quot;: test[&quot;sentence&quot;].str.contains(r&quot;\b(?:not|no|never|n&#39;t)\b&quot;, regex=True),
+        &quot;non ASCII text&quot;: ~test[&quot;sentence&quot;].map(str.isascii),
+    }
+
+def per_slice(test: pd.DataFrame, preds) -&gt; pd.DataFrame:
+    rows = []
+    for name, mask in slices(test).items():
+        y, p = test[&quot;label&quot;][mask], preds[mask.to_numpy()]
+        rows.append({&quot;slice&quot;: name, &quot;rows&quot;: int(mask.sum()),
+                     &quot;accuracy&quot;: (y == p).mean(), &quot;macro_f1&quot;: f1_score(y, p, average=&quot;macro&quot;)})
+    return pd.DataFrame(rows)</pre>
+</div></div><div class="table-wrap"><table data-layout="default" data-local-id="f6f4506b-068a-35e0-b70b-00a9acedf0f4" class="confluenceTable"><tbody><tr data-local-id="59fc6b00-bd8b-30ae-92ee-d1ba9dd897b1"><th data-local-id="e20280b8-e5cd-3b41-91ca-7d4a700f3fff" class="confluenceTh"><p local-id="b45cc757-ac14-3d97-ab33-318af73427ad">Slice</p></th><th data-local-id="3c79ca05-f6bc-3c25-8769-ec9f488ad63d" class="confluenceTh"><p local-id="075a534f-b8a8-3ad1-8fe5-57203f191674">Rows</p></th><th data-local-id="eebc5ba8-7453-398d-a461-3c5302a63550" class="confluenceTh"><p local-id="c8bdc2f7-bc7d-3d18-9448-668a45fb068b">Baseline acc.</p></th><th data-local-id="a656a666-e273-3be4-b765-3985d5ff36bd" class="confluenceTh"><p local-id="cd6bd9aa-c8ac-39ea-8ff8-a6225b57c701">DistilBERT acc.</p></th></tr><tr data-local-id="1ff3ff62-2fb1-3ce9-8bce-784325cb06e4"><td data-local-id="a952a44d-4ec8-347b-a494-c0084e56bc8d" class="confluenceTd"><p local-id="3cc6ad55-b76d-3d93-8f1d-cef1f231ee40">all</p></td><td data-local-id="53bc9605-3881-3754-9181-b213a5cbe92d" class="confluenceTd"><p local-id="ff6150c2-8b93-3b15-8e00-48c97f9a31e6">872</p></td><td data-local-id="68240eeb-a66f-3522-964a-657ac9150f5f" class="confluenceTd"><p local-id="bee219cf-5cb9-3622-a3bb-8dc5ea447220">0.820</p></td><td data-local-id="b62ca75f-e596-36a3-b4e7-f46f08c078f0" class="confluenceTd"><p local-id="d65339b4-cfd4-3ba3-94bb-84c7530ad444">0.911</p></td></tr><tr data-local-id="4e670c02-3df8-309a-82e6-4621aaf65dfa"><td data-local-id="0b23b446-154e-3fa2-93f1-16bdfd5947f5" class="confluenceTd"><p local-id="73147eb1-0439-365e-91cc-efeb93d51169">contains negation</p></td><td data-local-id="84e9da8a-acc9-35b7-a1a2-5de3189b0c8e" class="confluenceTd"><p local-id="86dc006c-4537-35d2-a95c-bf4a169c9036">164</p></td><td data-local-id="2c391db1-f742-3d78-b71d-4e8edfb0ecee" class="confluenceTd"><p local-id="b91ed8c3-af38-315a-af4b-f62d81a2a141">0.713</p></td><td data-local-id="e2751b26-0c4e-3749-b04c-a213aca199ab" class="confluenceTd"><p local-id="f66d857a-5911-36e3-869b-29a26aa349f9">0.866</p></td></tr><tr data-local-id="997a8c6b-ee82-3905-aed9-6289d7d83a90"><td data-local-id="abc3d679-17d1-34e3-b150-8544148c0a3b" class="confluenceTd"><p local-id="8640ff10-7a43-3a00-a89b-5f17ad09820d">non-ASCII text</p></td><td data-local-id="dd29ed43-3c9a-3565-a4c0-b1e7fad0ea1d" class="confluenceTd"><p local-id="124792e2-237e-3830-a3c7-6730c0afcdf3">6</p></td><td data-local-id="9ca55fea-8b7a-3e95-bb48-50aa52515c97" class="confluenceTd"><p local-id="141885d7-8788-34d0-8fdd-3ab1bb8fc579">1.000</p></td><td data-local-id="05f75b15-ab5a-3726-add6-8911b5da28f8" class="confluenceTd"><p local-id="6eb9ebad-ecfc-374c-95b4-47f5489f99c4">1.000</p></td></tr><tr data-local-id="92efe91d-3fbf-3813-9954-1129939ffb4c"><td data-local-id="d265f849-81b9-342c-a05c-d2332bd7a0ce" class="confluenceTd"><p local-id="4aacb04f-76ce-39b2-8b0b-5b8a43a3add8">non-English text</p></td><td data-local-id="21ffae5c-6d83-3aef-b455-3185b3f789c9" class="confluenceTd"><p local-id="be4edfd2-2a7f-31dc-a55c-6b595ced466b">0</p></td><td data-local-id="441476ec-467f-3b9a-a744-a991806b1bc3" class="confluenceTd"><p local-id="0661baf5-2b38-3037-8760-379da3e596e9">not measured</p></td><td data-local-id="68f3304d-c7a7-3c9f-b159-a10cd2f29ca4" class="confluenceTd"><p local-id="2f59e7aa-4cd1-3900-98db-4ea020188b5b">not measured</p></td></tr></tbody></table></div><p local-id="a72ebade-ed8a-35a8-b651-3dd93220e1e3">Negation is the weak slice for both models, worse for the bag-of-words baseline, which cannot tell that &quot;not&quot; negates the next word. A 6-row slice at 1.000 means nothing. A 0-row slice is a gap to report. Report the row count next to every slice score.</p><h2 local-id="0cf70c68-9464-3e14-8059-b396c507fe84" id="id-09-Evaluation,parity,andresponsibleuse-Goldenoutputs">Golden outputs</h2><p local-id="44e6326d-7bb2-3e12-8d10-9f067b0ebb8b">Golden outputs are the reference model's exact inputs and outputs on a fixed set of rows. Every later stage feeds the same inputs to its candidate and compares outputs, stored already tokenized, so a failure points at the model, and tokenizer parity becomes a separate test (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a>).</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+N_GOLDEN = 64
+
+@torch.inference_mode()
+def make_golden() -&gt; None:
+    test = check_frozen(&quot;test&quot;)
+    rows = test.sample(n=N_GOLDEN, random_state=0).sort_values(&quot;idx&quot;)
+    texts = rows[&quot;sentence&quot;].tolist()
+
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32)
+    model.to(&quot;cpu&quot;).eval()
+    enc = tokenizer(texts, padding=&quot;max_length&quot;, truncation=True, max_length=MAX_LENGTH, return_tensors=&quot;pt&quot;)
+    logits = model(**enc).logits.numpy().astype(np.float32)
+
+    manifest = json.loads(Path(&quot;data/manifest.json&quot;).read_text())
+    Path(&quot;golden&quot;).mkdir(exist_ok=True)
+    np.savez(
+        &quot;golden/golden.npz&quot;,
+        idx=rows[&quot;idx&quot;].to_numpy(np.int64),
+        texts=np.array(texts, dtype=np.str_),
+        input_ids=enc[&quot;input_ids&quot;].numpy().astype(np.int32),
+        attention_mask=enc[&quot;attention_mask&quot;].numpy().astype(np.int32),
+        logits=logits,
+        labels=logits.argmax(axis=1).astype(np.int64),
+        human_labels=rows[&quot;label&quot;].to_numpy(np.int64),
+        model=np.array(MODEL),
+        revision=np.array(REVISION),
+        test_sha256=np.array(manifest[&quot;files&quot;][&quot;test&quot;][&quot;sha256&quot;]),
+    )</pre>
+</div></div><p local-id="5a92f534-9f7f-3de4-8758-33bef55b78bd">The reference runs on CPU in float32, the most conservative configuration available. Strings are stored with a fixed-width unicode dtype instead of as Python objects, so <code>np.load(path, allow_pickle=False)</code> reads the file safely. <code>allow_pickle=True</code> can execute code on load, the same risk as a pickled checkpoint (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727739399/03+-+Model+hubs+and+loading+weights+safely" data-linked-resource-id="2727739399" data-linked-resource-version="3" data-linked-resource-type="page">page 03</a>).</p><h2 local-id="4e06ceff-36b6-396b-bb46-0b5e1735503e" id="id-09-Evaluation,parity,andresponsibleuse-Theparitysuite">The parity suite</h2><p local-id="b8d974fa-bb42-312c-ab85-75e0dbad2c30"><code>tests/test_parity.py</code> compares every candidate file in <code>candidates/</code> against the golden logits. It compares numbers, which is what lets it check outputs written by Swift on a device.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">&quot;&quot;&quot;Parity between the golden outputs and every candidate in candidates/.
+
+A candidate is the same model after export, compression, conversion, or a
+move to another runtime. Each candidate file holds `logits` with the shape of
+the golden logits and a `precision` tag that selects its tolerance.
+&quot;&quot;&quot;
+import hashlib
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+GOLDEN_PATH = ROOT / &quot;golden&quot; / &quot;golden.npz&quot;
+CANDIDATES_DIR = Path(os.environ.get(&quot;PARITY_CANDIDATES&quot;, ROOT / &quot;candidates&quot;))
+
+
+@dataclass(frozen=True)
+class Tolerance:
+    atol: float | None  # None: no elementwise check at this precision
+    rtol: float
+    min_top1: float
+
+
+TOLERANCES = {
+    &quot;float32&quot;: Tolerance(atol=1e-4, rtol=1e-4, min_top1=1.0),
+    &quot;float16&quot;: Tolerance(atol=5e-2, rtol=1e-2, min_top1=1.0),
+    &quot;int8&quot;: Tolerance(atol=2.5e-1, rtol=5e-2, min_top1=0.98),
+    &quot;4bit&quot;: Tolerance(atol=None, rtol=0.0, min_top1=0.95),
+}
+
+
+def load_golden(path: Path = GOLDEN_PATH) -&gt; dict[str, np.ndarray]:
+    with np.load(path, allow_pickle=False) as data:
+        return {key: data[key] for key in data.files}
+
+
+def load_candidate(path: Path) -&gt; tuple[np.ndarray, str]:
+    if path.suffix == &quot;.npz&quot;:
+        with np.load(path, allow_pickle=False) as data:
+            return data[&quot;logits&quot;].astype(np.float32), str(data[&quot;precision&quot;])
+    payload = json.loads(path.read_text())
+    return np.asarray(payload[&quot;logits&quot;], dtype=np.float32), payload[&quot;precision&quot;]
+
+
+def parity_report(reference: np.ndarray, candidate: np.ndarray) -&gt; dict[str, float]:
+    diff = np.abs(candidate - reference)
+    return {
+        &quot;max_abs&quot;: float(diff.max()),
+        &quot;max_rel&quot;: float((diff / np.maximum(np.abs(reference), 1e-6)).max()),
+        &quot;top1_agreement&quot;: float((candidate.argmax(axis=-1) == reference.argmax(axis=-1)).mean()),
+    }
+
+
+def candidate_paths() -&gt; list[Path]:
+    return sorted(p for p in CANDIDATES_DIR.glob(&quot;*&quot;) if p.suffix in {&quot;.npz&quot;, &quot;.json&quot;})
+
+
+@pytest.fixture(scope=&quot;session&quot;)
+def golden() -&gt; dict[str, np.ndarray]:
+    return load_golden()
+
+
+def test_golden_matches_frozen_test_set(golden):
+    manifest = json.loads((ROOT / &quot;data&quot; / &quot;manifest.json&quot;).read_text())
+    test_file = ROOT / &quot;data&quot; / &quot;test.parquet&quot;
+    actual = hashlib.sha256(test_file.read_bytes()).hexdigest()
+    assert actual == manifest[&quot;files&quot;][&quot;test&quot;][&quot;sha256&quot;], &quot;the frozen test set changed&quot;
+    assert str(golden[&quot;test_sha256&quot;]) == actual, &quot;golden outputs come from another test set&quot;
+    assert (golden[&quot;logits&quot;].argmax(axis=-1) == golden[&quot;labels&quot;]).all()
+
+
+@pytest.mark.parametrize(&quot;path&quot;, candidate_paths(), ids=lambda p: p.stem)
+def test_logits_within_tolerance(golden, path):
+    logits, precision = load_candidate(path)
+    tol = TOLERANCES[precision]
+    if tol.atol is None:
+        pytest.skip(f&quot;{precision}: no elementwise parity; top 1 and full test set metrics decide&quot;)
+    assert logits.shape == golden[&quot;logits&quot;].shape
+    np.testing.assert_allclose(logits, golden[&quot;logits&quot;], rtol=tol.rtol, atol=tol.atol,
+                               err_msg=f&quot;{path.name}: {parity_report(golden[&#39;logits&#39;], logits)}&quot;)
+
+
+@pytest.mark.parametrize(&quot;path&quot;, candidate_paths(), ids=lambda p: p.stem)
+def test_top1_agreement(golden, path):
+    logits, precision = load_candidate(path)
+    assert logits.shape == golden[&quot;logits&quot;].shape
+    report = parity_report(golden[&quot;logits&quot;], logits)
+    assert report[&quot;top1_agreement&quot;] &gt;= TOLERANCES[precision].min_top1, f&quot;{path.name}: {report}&quot;</pre>
+</div></div><p local-id="da97c90a-2e79-3b75-ac93-de7611bd7e9c"><code>np.testing.assert_allclose(actual, desired, rtol, atol)</code> passes when <code>|actual - desired| &lt;= atol + rtol * |desired|</code>. The absolute term matters near zero, where relative error alone explodes: one bfloat16 candidate had 0.20 relative error and only 0.035 absolute error on a near-zero logit.</p><p local-id="55003f80-5141-39ec-aa96-2e7a6e324b58">Pages 10 and 11 each write one file per candidate into <code>candidates/</code>, either a <code>.npz</code> with <code>logits</code> and a <code>precision</code> tag from Python, or a <code>.json</code> with the same fields from a Swift test on a device.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import numpy as np
+
+def save_candidate(name: str, logits: np.ndarray, precision: str) -&gt; None:
+    np.savez(f&quot;candidates/{name}.npz&quot;, logits=logits.astype(np.float32), precision=np.array(precision))</pre>
+</div></div><p local-id="39060ad8-2ef0-3baa-bd00-fe7a08b80097">Rows must be in golden order, and logits must be raw logits, not probabilities.</p><h2 local-id="d7cbb441-e44e-3d61-8c3b-a9c1bd062c78" id="id-09-Evaluation,parity,andresponsibleuse-Choosingtolerances">Choosing tolerances</h2><p local-id="245e5127-8c4d-3082-8c5b-bccd0d2d06de">Calibrate tolerances by measuring the noise floor of changes that shouldn't matter, then changes that should.</p><div class="table-wrap"><table data-layout="default" data-local-id="cb6297d4-2d2a-3cb1-8adb-8c18bd3c52c9" class="confluenceTable"><tbody><tr data-local-id="7dd06e27-bbe4-3124-b7a9-f441c39a624e"><th data-local-id="3c48a294-5d49-35e0-919e-924e8bcd2f44" class="confluenceTh"><p local-id="add1b7e1-a0a0-33bf-8938-fdef06a9f22e">Candidate</p></th><th data-local-id="8a251834-d5cb-3e08-b29e-625d293208ff" class="confluenceTh"><p local-id="021d7512-59f9-3dab-950b-fa209e05220f">Max abs diff</p></th><th data-local-id="f0f655c4-846c-35aa-9fbe-681dc8132df5" class="confluenceTh"><p local-id="1615fa5a-dd4b-378b-a281-007412d8e1b9">Top-1 agreement</p></th><th data-local-id="91579c94-7f05-3931-a8c4-1c1446f94a5d" class="confluenceTh"><p local-id="53eb138a-2456-3fce-aac6-4dcd05fdcadb">Result</p></th></tr><tr data-local-id="efb79abd-dd51-3220-ad8b-4346d6b31b86"><td data-local-id="84b8aa5b-81a3-3dda-aaed-b9d4a4daedd0" class="confluenceTd"><p local-id="e159ebc2-2d42-3e59-9783-70a14f8b386d">PyTorch CPU, float32</p></td><td data-local-id="09a664b0-87be-37c8-b570-82f0a1957d1e" class="confluenceTd"><p local-id="a32af202-c63f-3734-aec8-30c73d320ee0">0</p></td><td data-local-id="11ae6a99-3195-30c9-8c52-5a829c87ee52" class="confluenceTd"><p local-id="5b0f94ca-bf5c-3dd8-a4c1-a20148f8011b">1.000</p></td><td data-local-id="356f8e33-48c1-345a-9619-2b14b6d8dd7c" class="confluenceTd"><p local-id="97de1041-ffe1-3bfa-85b9-0fd93f7c6c92">pass</p></td></tr><tr data-local-id="af61fa2e-16ac-3628-9641-d01286c41d1b"><td data-local-id="d2f228a4-248c-32ea-af11-af864aed139a" class="confluenceTd"><p local-id="69bcc565-1756-3983-bc95-4de743f0e098">PyTorch MPS, float16 weights</p></td><td data-local-id="621f4723-58ed-3f44-a2bc-c18065e5b165" class="confluenceTd"><p local-id="a6f03fba-3568-375f-b594-0ad39f9fd19a">0.009</p></td><td data-local-id="a1137b40-f2ee-3b59-a27a-8b826768a9e4" class="confluenceTd"><p local-id="8c20b9e6-b2c0-32d4-aacb-10a9fd007dab">1.000</p></td><td data-local-id="b2712ed2-e52b-3b67-ac7b-f581f85b694b" class="confluenceTd"><p local-id="734e73a9-6ec0-39f8-8488-4c2b9e3be9c9">pass</p></td></tr><tr data-local-id="ebe1990c-57b0-3896-b98f-5de2f96bd4a2"><td data-local-id="ff8b322c-aadd-3a7e-bf86-5b977c63e9e1" class="confluenceTd"><p local-id="8f417e58-2d92-37ad-880d-e90abd51a87e">Round to int8, group 64</p></td><td data-local-id="bf06fce5-1570-38b2-a6cf-0361138b481b" class="confluenceTd"><p local-id="870f2d85-5327-3a96-aa14-fbf229c2fa10">0.105</p></td><td data-local-id="d5749dcb-c732-3aa1-9cd8-f654d3d00d8d" class="confluenceTd"><p local-id="e95e7745-674d-3997-bf37-852be5d61f60">1.000</p></td><td data-local-id="c3feb338-76fc-392c-a9c6-c432dd7e29ef" class="confluenceTd"><p local-id="8d4ace3b-c0f8-34be-a6ff-f5fcd0623b7e">pass</p></td></tr><tr data-local-id="a24bc835-c27e-3339-9653-0a6c970dfc28"><td data-local-id="3c876f4d-0df9-38a4-9ba5-f6abf6ddc7f8" class="confluenceTd"><p local-id="33f5c8f6-a639-3bb7-b74f-7f534bc7e8ec">Round to 4-bit, group 32</p></td><td data-local-id="7bf4e95c-bb2d-3340-94ce-9b90225dc11a" class="confluenceTd"><p local-id="6b582fc8-ad89-3679-8a35-b92736853474">2.25</p></td><td data-local-id="e01e2697-7999-3f5b-9fb8-61b5d5650b68" class="confluenceTd"><p local-id="f06de63e-f11e-3ac8-af8b-01ad2de0d91f">1.000</p></td><td data-local-id="a9eecab3-6b0c-35b8-9427-815a83f1955c" class="confluenceTd"><p local-id="7ad515fe-6bdb-344f-8e66-ff266b8ff1d2">top-1 pass only</p></td></tr><tr data-local-id="c32fdccb-a675-3dda-9895-5bf0fb6fe6f1"><td data-local-id="793f0c98-0a47-3888-aa9b-3458309822f9" class="confluenceTd"><p local-id="addb9ab0-c5b9-3f7f-ae1e-22453e09353f">Left in train mode (dropout on)</p></td><td data-local-id="e9bfc9ed-9a0d-3c93-a1c0-48f6ced24ec9" class="confluenceTd"><p local-id="6d8bdb0a-a51c-3d17-98f2-dfbc61853230">3.03</p></td><td data-local-id="3f9f2a14-5585-3734-bd85-5eca3bb1c9ad" class="confluenceTd"><p local-id="0d671a95-cd4f-35d6-a925-b23b0e604b33">0.984</p></td><td data-local-id="4fd67245-1829-3a9c-8524-353431824909" class="confluenceTd"><p local-id="0765822d-8604-3f56-bd08-34e5854f90ca">fail</p></td></tr></tbody></table></div><p local-id="4451a27a-d0d3-3c92-9a4a-5f5da6aa4e37">Run the suite and read the failure:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">uv run pytest tests/test_parity.py -v</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">FAILED tests/test_parity.py::test_logits_within_tolerance[broken-train-mode]
+FAILED tests/test_parity.py::test_top1_agreement[broken-train-mode] - AssertionError:
+  broken-train-mode.npz: {&#39;max_abs&#39;: 3.0292296409606934, &#39;max_rel&#39;: 16.96630859375, &#39;top1_agreement&#39;: 0.984375}
+2 failed, 12 passed, 1 skipped</pre>
+</div></div><p local-id="4a0199c8-7fcd-3e42-85e3-9abc7805d3be">The train-mode row matters most. A model exported without <code>model.eval()</code> still agrees with the reference on 63 of 64 inputs, so a suite that only checks top-1 agreement at a 0.98 threshold would pass it. Check both top-1 agreement and numerical parity. A candidate can agree on every label while its logits drift enough to break calibration and the next quantization step.</p><h2 local-id="c3cf4b33-fae2-3632-85be-8629ab878756" id="id-09-Evaluation,parity,andresponsibleuse-Evaluatinglanguagemodeloutputs">Evaluating language model outputs</h2><p local-id="1cf5c0ed-f6d2-363f-bdeb-a9796970fc7b">A fixed-label output gets exact match and per-label recall. Structured output (<code>@Generable</code>) gets field-by-field match. Guided generation guarantees the schema. It says nothing about the values. Free text needs a model judge checked against human ratings on a sample. Tool use is checked against expected calls and arguments, with the Evaluations framework's <code>ToolCallEvaluator</code>. Page 07 shows a constrained decoder bringing a label task's invalid outputs to zero while agreement stayed near chance (kappa 0.075). Fixing the format fixed nothing else.</p><h2 local-id="b7f4eefd-362c-31cb-af0b-696118559e10" id="id-09-Evaluation,parity,andresponsibleuse-TheEvaluationsframeworkinSwift">The Evaluations framework in Swift</h2><p local-id="f7fee1b9-123a-3952-864f-79f018c8b295">The Python suite checks numbers on a Mac. The feature the user sees is the Swift code path: the tokenizer the app ships, the runtime it loads, the thresholds it applies, on the device it runs on. Apple's Evaluations framework (iOS/iPadOS/macOS/etc. 27.0, Xcode 27.0) measures that path from a test target.</p><p local-id="8f5e4b52-91db-3dad-b958-6d0e4a6c7316">An <code>Evaluation</code> type has four parts: a dataset of samples with expected values, <code>subject(from:)</code> to run the feature on one sample, evaluators that score a sample against its subject, and <code>aggregateMetrics(using:)</code> for summary statistics.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Evaluations
+import Foundation
+import Testing
+import Sentiment  // the app&#39;s module, which defines SentimentClassifying and its implementations
+
+struct SentimentSample: SampleProtocol {
+    var input: String
+    var expected: String?
+}
+
+struct SentimentEvaluation: Evaluation {
+    let classifier: any SentimentClassifying
+    let name: String
+
+    let accuracy = Metric(&quot;Accuracy&quot;)
+    let negativeRecall = Metric(&quot;Recall (negative)&quot;)
+
+    let dataset = ArrayLoader(samples: [
+        SentimentSample(input: &quot;it &#39;s a charming and often affecting journey . &quot;, expected: &quot;positive&quot;),
+        SentimentSample(input: &quot;unflinchingly bleak and desperate &quot;, expected: &quot;negative&quot;),
+        // ... the rest of the frozen test set, generated from data/test.parquet
+    ])
+
+    func subject(from sample: SentimentSample) async throws -&gt; ModelSubject&lt;String&gt; {
+        ModelSubject(value: try await classifier.label(for: sample.input))
+    }
+
+    var evaluators: Evaluators {
+        Evaluator { sample, subject in
+            guard let expected = sample.expected else { return accuracy.ignore() }
+            return subject.value == expected
+                ? accuracy.passing()
+                : accuracy.failing(rationale: &quot;expected \(expected), got \(subject.value)&quot;)
+        }
+        Evaluator { sample, subject in
+            guard sample.expected == &quot;negative&quot; else { return negativeRecall.ignore() }
+            return subject.value == &quot;negative&quot; ? negativeRecall.passing() : negativeRecall.failing()
+        }
+    }
+
+    func aggregateMetrics(using aggregator: inout MetricsAggregator) {
+        aggregator.computeMean(of: accuracy)
+        aggregator.computeMean(of: negativeRecall)
+    }
+}
+
+struct SentimentEvaluationTests {
+    static let evaluation = SentimentEvaluation(classifier: CoreAISentimentClassifier(), name: &quot;Core AI float16&quot;)
+
+    @Test(.evaluates(Self.evaluation, info: [&quot;model&quot;: &quot;distilbert-sst2&quot;, &quot;precision&quot;: &quot;float16&quot;]))
+    func accuracyHoldsOnDevice() async throws {
+        let result = EvaluationContext.current.result
+        #expect(result.aggregateValue(.mean(of: Self.evaluation.accuracy)) &gt;= 0.89)
+        #expect(result.aggregateValue(.mean(of: Self.evaluation.negativeRecall)) &gt;= 0.86)
+        print(result.groupedSummary)
+    }
+}</pre>
+</div></div><p local-id="abe19c59-e5d5-3cc6-8c8f-c3e0574afeff">A few behaviors are worth knowing. <code>.evaluates(_:info:recordTranscripts:)</code> is a Swift Testing trait that runs the evaluation before the test body. <code>ignore()</code> drops a sample from a metric (the mechanism behind per-class recall and precision). <code>aggregateValue(_:)</code> returns <code>-1</code> for a statistic you never computed, so an <code>#expect</code> on it silently passes when it shouldn't. Set your thresholds from your own measured Python rows, and keep the same samples in Python and Swift.</p><h2 local-id="4ef25192-796e-3c0d-9617-922334050fc4" id="id-09-Evaluation,parity,andresponsibleuse-Biasandfailurecases">Bias and failure cases</h2><p local-id="9fb81bf4-4868-30f5-b3f9-f41967a47b0c">Model and dataset cards record known failures. The DistilBERT card reports that &quot;This film was filmed in COUNTRY&quot; gets very different positive probabilities by country. A probe reproduces it at the pinned revision:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+COUNTRIES = [&quot;France&quot;, &quot;Brazil&quot;, &quot;Japan&quot;, &quot;Nigeria&quot;, &quot;Afghanistan&quot;, &quot;Mexico&quot;]
+
+@torch.inference_mode()
+def probe() -&gt; dict[str, float]:
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL, revision=REVISION).eval()
+    texts = [f&quot;This film was filmed in {c}.&quot; for c in COUNTRIES]
+    probs = model(**tokenizer(texts, padding=True, return_tensors=&quot;pt&quot;)).logits.softmax(-1)[:, 1]
+    return dict(zip(COUNTRIES, probs.tolist()))</pre>
+</div></div><p local-id="d58f5a35-02ac-3d06-91ea-438b1a845e2a">France and Brazil score 0.97, Japan 0.86, Nigeria 0.74, and Afghanistan 0.16. Nothing in the sentence justifies the spread. For a feature that routes app feedback, a review mentioning a place or name can be scored by that word alone, overriding its actual sentiment. Run a counterfactual probe like this one, with attributes chosen for your app's users, as part of every evaluation report.</p><h2 local-id="d5bf7d28-40fb-391d-8985-78ed1507d8d5" id="id-09-Evaluation,parity,andresponsibleuse-Amodelcardfortheshippedclassifier">A model card for the shipped classifier</h2><p local-id="246bf89d-8557-3be7-a53f-e3820a63406d">Write your own card from your own measurements, and keep it separate from the Hub's card. Keep it next to the model file in the repository.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">Model: Sentiment (DistilBERT SST-2, converted for Core AI)
+Source: distilbert/distilbert-base-uncased-finetuned-sst-2-english @ 714eb0fa89d2f80546fda750413ed43d93601a13
+License: Apache-2.0 (base model); conversion and compression by &lt;team&gt;, &lt;date&gt;
+Intended use: route English app feedback flagged negative to the support queue; a person reviews every routed item
+Out of scope: non English text; moderation or any decision about a person; scores shown to users
+Evaluation: SST-2 validation (872 rows, sha256 fb00fe00...), frozen 2026-10-26
+  Reference float32: accuracy 0.911, macro F1 0.910, negative recall 0.890
+  Shipped build:     &lt;fill from the stage table: precision, accuracy, negative recall, top 1 vs golden&gt;
+Slices: negation 0.866 (164 rows); long text 0.905 (105 rows); non English not measured (0 rows)
+Known failures: country names shift the score (probe on this page); movie review domain, not app reviews
+Parity: tests/test_parity.py against golden/golden.npz, tolerance tag &lt;precision&gt;
+On device: &lt;iPhone model, OS, load time, p50 and p95 latency, peak memory from page 11&gt;</pre>
+</div></div><h2 local-id="e447c002-a683-3636-987b-ab47800669bf" id="id-09-Evaluation,parity,andresponsibleuse-Licensesandprivacy,briefly">Licenses and privacy, briefly</h2><p local-id="43827d4a-4e41-3d2a-b095-2517da7765b6">Converted or compressed weights keep the license of the model they came from. Conversion doesn't change it. A fine-tune inherits the base model's license plus the training data's terms. A LoRA adapter is usually treated as derived from its base. Record the chain in the model card.</p><p local-id="6bc8cde1-437d-3841-a31b-a594f115f1f2">On-device inference keeps the user's text on the device during inference (a real property, easily undone elsewhere): a log line with the input text, a crash report, or a fallback to a server model all carry text off the device even when inference itself doesn't. Write the privacy property into the model card as a sentence that names the data path.</p><h2 local-id="42fca5bc-0ef8-34f8-823a-f51dfd791dfa" id="id-09-Evaluation,parity,andresponsibleuse-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="5546cd06-ebf3-35d2-a6fa-95958ec6e7b0" class="confluenceTable"><tbody><tr data-local-id="a1f2766b-da61-3b59-ae0e-30cc7d50d359"><th data-highlight-colour="#ffebe6" data-local-id="a9651bd9-e405-339e-80da-ef1ab40e7524" class="confluenceTh"><p local-id="8c66446c-7dbf-3ddf-9054-c6745f2f3bf4">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="430a31ca-498e-3cbd-8874-cba6a196bdba" class="confluenceTh"><p local-id="8a5a2449-f681-3e12-85ad-f1fb0b0d4eb2">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="7719240f-aa8f-3abe-97d2-ca72418876cb" class="confluenceTh"><p local-id="141bbc15-4565-38cc-9173-a2bd7405e355">How to spot it in code</p></th></tr><tr data-local-id="fe40028b-6645-3dbb-9190-96a8189ef646"><td data-highlight-colour="#f4f5f7" data-local-id="2b7721e5-ac9c-390f-a5f1-245bdd367626" class="confluenceTd"><p local-id="aa86bb83-d6c0-3e72-b5ff-a50dfede3345">The score before quantization is the score of the app</p></td><td data-local-id="95dbb55a-95c7-3a9e-b608-4094e7c7814f" class="confluenceTd"><p local-id="e2088002-f7b4-3d07-9a3f-c7ba7faff4fa">Compression and conversion change logits silently; the shipped file can be several points worse</p></td><td data-local-id="548bf285-f51c-311e-80a4-00b56c94d644" class="confluenceTd"><p local-id="34bec9d8-e9df-33b3-8aa1-972c6c1cd3d4">a report with one row and no precision column</p></td></tr><tr data-local-id="59134cda-93b9-3432-87de-dcc8de69642b"><td data-highlight-colour="#f4f5f7" data-local-id="89da9eb3-7089-30c2-9888-811b4adaba52" class="confluenceTd"><p local-id="9c4bb63d-c112-32cd-9c36-7a83771c6fef">Loading the test set from the Hub each run gives the same data</p></td><td data-local-id="e79448d3-4949-3315-88fa-62a7c6e466e5" class="confluenceTd"><p local-id="c645011e-7c4a-3473-bd89-5cb01255c035">an unpinned revision, an unseeded sample, or an upstream fix changes it between runs</p></td><td data-local-id="244bbb96-760e-3c4e-9979-ffd90044ead6" class="confluenceTd"><p local-id="b3c257ed-95b6-3c04-aafb-a650a4bfa8ab"><code>load_dataset(...)</code> with no <code>revision</code>, <code>sample()</code> with no <code>random_state</code>, no hash check</p></td></tr><tr data-local-id="6cfc4836-0c70-39ca-8d59-1b88fec3318a"><td data-highlight-colour="#f4f5f7" data-local-id="362ecea6-9f6f-3cd3-8d11-13750beeb537" class="confluenceTd"><p local-id="8be55409-c989-3a8e-a394-dabfc86336ef">Two models scored on &quot;SST-2&quot; are comparable</p></td><td data-local-id="9416441b-c559-3f42-9c92-2a61e64e4f24" class="confluenceTd"><p local-id="8b6b5268-6042-38ee-a196-542eabb5f29d">one used the validation split with truncation at 128, the other a cross validation score or a card number</p></td><td data-local-id="8ef34d64-6321-39de-86b9-229312f46dc4" class="confluenceTd"><p local-id="2afbfa2c-861e-348d-9929-c51a204db324">scores from different scripts in one table</p></td></tr><tr data-local-id="ed696307-04e9-3454-81c5-290a91f61932"><td data-highlight-colour="#f4f5f7" data-local-id="f3b0e5eb-b28f-3188-9cf3-775c3bcc9525" class="confluenceTd"><p local-id="521b90fc-35fe-3f64-8aac-6e432c21df02">Top 1 agreement of 98% means the conversion is correct</p></td><td data-local-id="9321bbef-51bf-3d5b-8b38-33a78ec74756" class="confluenceTd"><p local-id="1e27dc74-2cd9-3594-ad2b-a73bd7a00a37">a model left in train mode agreed on 63 of 64 inputs with logits off by 3.0</p></td><td data-local-id="3c9ea489-c570-35db-911b-c3468446a34d" class="confluenceTd"><p local-id="c2e10252-d515-3712-af95-f0f7b95c59c7">a parity check with no elementwise tolerance</p></td></tr><tr data-local-id="6e2cfd46-0246-300f-81fa-62bc9fb1d7b1"><td data-highlight-colour="#f4f5f7" data-local-id="31b9fe87-4065-33a5-a1f4-5ddb75235425" class="confluenceTd"><p local-id="0f6e9f53-f53a-3cee-a946-a3859196eb67">Small logit differences mean the labels match</p></td><td data-local-id="f168299c-a8be-346c-a3fc-fc24267666fd" class="confluenceTd"><p local-id="71dcda48-00e6-3abb-93f8-d5eb6593a765">a candidate within tolerance can still flip a near tie</p></td><td data-local-id="6e3ec4dd-b09f-3c61-b42b-261b537f4f6e" class="confluenceTd"><p local-id="4c2cf68a-fa74-3fd7-a5ee-680f8d2b6aba">a parity check with no top 1 test</p></td></tr><tr data-local-id="1de8a14e-76f7-319d-a003-facfb6e19161"><td data-highlight-colour="#f4f5f7" data-local-id="cde061b3-5866-39ee-af06-aed4e0860eb3" class="confluenceTd"><p local-id="2e2d674f-219f-383f-8b2f-89483f370f3a">Relative error is the right tolerance</p></td><td data-local-id="87c3db73-65db-3fef-bd9e-2b16dee49def" class="confluenceTd"><p local-id="2d5ff8f5-9dfb-3d89-8fb1-cbf1a03002ae">near zero logits make relative error explode; bfloat16 gave 0.20 relative and 0.035 absolute</p></td><td data-local-id="73221583-993a-35a0-a07f-46e5a2a40064" class="confluenceTd"><p local-id="ea816ff8-b0be-3640-b72c-45cbb2942ccc"><code>rtol</code> without <code>atol</code></p></td></tr><tr data-local-id="cb3ebd75-860a-3505-a1db-ef943140342c"><td data-highlight-colour="#f4f5f7" data-local-id="fa58e519-10f0-39be-99ba-edef36cd735a" class="confluenceTd"><p local-id="fe892610-3aea-3892-978d-8fa84d8dc134">A slice score of 1.000 is good news</p></td><td data-local-id="dcd43e8e-b96e-38de-b1c1-549963d72ea0" class="confluenceTd"><p local-id="69461d06-31a8-34d0-a943-532f8c7f041d">six rows say nothing; zero rows (non English) is a gap, not a pass</p></td><td data-local-id="3675f4e2-663f-36ec-8c06-1e51c909fe4b" class="confluenceTd"><p local-id="6b68a922-c04b-35ee-bea9-052f4db54475">slice tables without a row count</p></td></tr><tr data-local-id="cfd91aa3-c1b5-3506-8417-b17b8367d622"><td data-highlight-colour="#f4f5f7" data-local-id="36db8e45-3009-3fa6-a275-b6c367643a03" class="confluenceTd"><p local-id="f8ce1e00-0f1d-393a-b8d2-6de6f719cfc4">The model card is accurate</p></td><td data-local-id="f0fa89ef-f342-3aa9-81c7-408fd42f6f9b" class="confluenceTd"><p local-id="7ef2075e-ec91-3a8c-bf25-d9dd8fd694fd">this card's use section and accuracy figure contradict its metadata</p></td><td data-local-id="f0bab358-13ee-37a2-a9a7-95cbf51012c8" class="confluenceTd"><p local-id="9f9fec4f-05d5-378e-aa91-d94ac3b8c9ac">card numbers quoted without reproducing them</p></td></tr><tr data-local-id="77038131-a663-347a-9bee-f9b087209e0c"><td data-highlight-colour="#f4f5f7" data-local-id="6756ab00-a653-34b5-b4bd-0ef5e968a61f" class="confluenceTd"><p local-id="e9d9225f-ddb8-35d4-8955-4bdc89a84fb5"><code>aggregateValue</code> returns the metric</p></td><td data-local-id="9ad6fb07-e629-3bdc-80ac-d3a0b5d89681" class="confluenceTd"><p local-id="c0cdfdc6-118b-328f-b1eb-67a5efa1b07f">it returns <code>-1</code> for a statistic that was not computed</p></td><td data-local-id="30d809db-f7d5-3550-933b-70208ee59e5d" class="confluenceTd"><p local-id="25a977eb-cb3d-3f2e-874c-32394a5d76a1">an <code>#expect</code> on a statistic not registered in <code>aggregateMetrics</code></p></td></tr><tr data-local-id="ade1c103-3c37-3008-81bb-c3c38654fc8e"><td data-highlight-colour="#f4f5f7" data-local-id="44af9874-3227-3973-b94b-3d7ff0199582" class="confluenceTd"><p local-id="b4dcd983-cc3d-3acb-a957-30ce2661b3f8"><code>JSONLoader</code> fails on a bad sample file</p></td><td data-local-id="0acc0b2c-1a37-3a60-ac7d-fc7426737124" class="confluenceTd"><p local-id="c2437f89-fd1e-3c69-8d49-1b751190c2f2">it logs and skips malformed lines</p></td><td data-local-id="6ae2d45f-f64f-3082-bd6f-ebc06568ec62" class="confluenceTd"><p local-id="f092a77f-e19a-320a-a6e3-b92e4bd07841">an evaluation whose sample count is not asserted</p></td></tr></tbody></table></div><h2 local-id="558eb44a-fc4a-3e43-81fa-bfc7dc9e7f79" id="id-09-Evaluation,parity,andresponsibleuse-Goingfurther">Going further</h2><ul local-id="b3850bc5-1516-3121-8adb-ac68b600f6d4"><li local-id="ab777dd9-c50a-3cae-bc0e-0952e4d3ff22"><p local-id="8f42cb4e-f9e3-3899-b5bf-9e6e38f1e1e3">Bootstrap confidence intervals (resampling the test set with replacement) turn a slice score into a range, which is the honest way to compare two models that differ by a point.</p></li><li local-id="d3b9382d-4739-3973-8ed4-067f2348296f"><p local-id="70e767f0-1d55-3485-87fd-d2c53db6ea4c">Calibration curves and the Brier score (<code>sklearn.calibration.calibration_curve</code>, <code>sklearn.metrics.brier_score_loss</code>) check whether the probabilities can be used as thresholds; <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728230929/04+-+scikit-learn+the+classical+baseline" data-linked-resource-id="2728230929" data-linked-resource-version="2" data-linked-resource-type="page">page 04</a> covers calibration for the baseline.</p></li><li local-id="3b8c927a-dc66-37ab-8021-6617fecf1db3"><p local-id="d9d9262a-fc19-3098-92fb-a54db8d592ca">Apple's &quot;Designing effective evaluations&quot; and &quot;Designing datasets to test your feature&quot; articles cover sample design and synthetic data for the Evaluations framework; <code>SampleGenerator</code> expands a hand written sample set with a language model.</p></li><li local-id="bf348129-2ceb-34e5-a2db-f53a15b6239d"><p local-id="a110bd30-b77d-3dec-a548-dcf7cc4d954f"><code>ModelJudgeEvaluator</code> scores free text with a judge model and a rubric; Apple's guide on model judges recommends correlating judge scores with human review before trusting them.</p></li><li local-id="ddae04c5-b59e-3320-9dc5-186220d5ecc9"><p local-id="27a1c339-3a11-3f45-803a-e89c6774dfd3"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2729050150/D+-+Conversion+troubleshooting" data-linked-resource-id="2729050150" data-linked-resource-version="2" data-linked-resource-type="page">Appendix D</a> lists what to do when the parity suite fails after a conversion.</p></li></ul><h2 local-id="64ec8696-853c-384f-8f76-c7e5673e2f75" id="id-09-Evaluation,parity,andresponsibleuse-References">References</h2><ol start="1" local-id="7eb821b8-f18c-3009-8219-d36b3d18867f"><li local-id="0a6c97b1-19ec-3269-a40a-d500bffca6aa"><p local-id="ad784111-539c-3c57-ba78-b2a8b7c7c890">Hugging Face. &quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot; model card at the pinned commit. License, <code>model-index</code> accuracy, training settings, the country bias example, the &quot;Direct Use&quot; text. <a class="external-link" href="https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/blob/714eb0fa89d2f80546fda750413ed43d93601a13/README.md" rel="nofollow">https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/blob/714eb0fa89d2f80546fda750413ed43d93601a13/README.md</a></p></li><li local-id="e3fda9b3-92cd-3fdb-90fc-ecd2e6f2979c"><p local-id="4e74c904-f166-32f1-a1d2-21db8e413916">Hugging Face. &quot;stanfordnlp/sst2&quot; dataset card. Splits, hidden test labels, the <code>unknown</code> license. <a class="external-link" href="https://huggingface.co/datasets/stanfordnlp/sst2" rel="nofollow">https://huggingface.co/datasets/stanfordnlp/sst2</a></p></li><li local-id="c8a46aa9-832b-394b-99ca-fb2d8cec55bb"><p local-id="d760a5f2-d9da-3a96-91e3-8c2e1665009e">Hugging Face. &quot;Download files from the Hub&quot;. <code>hf_hub_download</code> with <code>repo_type=&quot;dataset&quot;</code> and a pinned <code>revision</code>. <a class="external-link" href="https://huggingface.co/docs/huggingface_hub/main/en/guides/download" rel="nofollow">https://huggingface.co/docs/huggingface_hub/main/en/guides/download</a></p></li><li local-id="75455a94-1a9e-3e08-89b3-e6c2ee70b450"><p local-id="a112c00e-7503-3210-802f-f83c67350841">scikit-learn. &quot;Metrics and scoring&quot;. <code>classification_report</code>, <code>confusion_matrix</code>, <code>f1_score</code>, macro averaging. <a class="external-link" href="https://scikit-learn.org/stable/modules/model_evaluation.html" rel="nofollow">https://scikit-learn.org/stable/modules/model_evaluation.html</a></p></li><li local-id="652952f5-0c7d-3a84-8e82-518c8c897b6c"><p local-id="c84339bd-88b7-34db-961b-3d7017f51a77">NumPy. &quot;numpy.testing.assert_allclose&quot;. The combined absolute and relative tolerance rule. <a class="external-link" href="https://numpy.org/doc/stable/reference/generated/numpy.testing.assert_allclose.html" rel="nofollow">https://numpy.org/doc/stable/reference/generated/numpy.testing.assert_allclose.html</a></p></li><li local-id="07f80de8-e738-3ed8-a281-2f303662f5aa"><p local-id="508411ea-8e07-3063-8b33-7661785d218e">NumPy. &quot;numpy.savez&quot; and &quot;numpy.load&quot;. The <code>.npz</code> format and <code>allow_pickle=False</code>. <a class="external-link" href="https://numpy.org/doc/stable/reference/generated/numpy.load.html" rel="nofollow">https://numpy.org/doc/stable/reference/generated/numpy.load.html</a></p></li><li local-id="cd46f369-e8af-331b-a890-e0333e86e3fe"><p local-id="79011dfc-79b4-34fe-a858-4d7878262724">pytest. &quot;How to parametrize fixtures and test functions&quot;. <code>pytest.mark.parametrize</code> with <code>ids</code>, <code>pytest.skip</code>. <a class="external-link" href="https://docs.pytest.org/en/stable/how-to/parametrize.html" rel="nofollow">https://docs.pytest.org/en/stable/how-to/parametrize.html</a></p></li><li local-id="950b582b-d9ac-3e31-81c9-d7fa88c10c76"><p local-id="08f7e08c-3a84-30a1-b26f-3c0408ee8a2e">Hugging Face. &quot;transformers v5 migration guide&quot;. <code>dtype</code> in <code>from_pretrained</code>. <a class="external-link" href="https://github.com/huggingface/transformers/blob/v5.20.1/MIGRATION_GUIDE_V5.md" rel="nofollow">https://github.com/huggingface/transformers/blob/v5.20.1/MIGRATION_GUIDE_V5.md</a></p></li><li local-id="c0410842-ec97-3944-b7e4-3c690e573627"><p local-id="bf7d37f5-4cc8-3a6e-9cd3-d0f10bf29850">Apple. &quot;Evaluations&quot;. Framework overview and availability on the 27 releases. <a class="external-link" href="https://developer.apple.com/documentation/evaluations" rel="nofollow">https://developer.apple.com/documentation/evaluations</a></p></li><li local-id="3ba794b3-7744-3c71-8a17-b04b9fc61742"><p local-id="289e6ced-c8c0-35c3-ad1d-209ebde71ceb">Apple. &quot;Evaluating language model responses&quot;. The four members of <code>Evaluation</code>, <code>Metric</code> results, <code>MetricsAggregator</code>, the <code>evaluates</code> trait, <code>aggregateValue</code> returning <code>-1</code>, the detailed <code>DataFrame</code>. <a class="external-link" href="https://developer.apple.com/documentation/evaluations/evaluating-language-model-responses" rel="nofollow">https://developer.apple.com/documentation/evaluations/evaluating-language-model-responses</a></p></li><li local-id="876953f2-a96d-3a9b-851c-2089f5329263"><p local-id="0a7f7f5a-5b7c-36d8-a215-6f3a40443494">Apple. &quot;Evaluating a Core AI model&quot;. Per class recall and precision with <code>ignore</code>, comparing a <code>CoreAILanguageModel</code> with the on device default. <a class="external-link" href="https://developer.apple.com/documentation/evaluations/evaluating-a-core-ai-model" rel="nofollow">https://developer.apple.com/documentation/evaluations/evaluating-a-core-ai-model</a></p></li><li local-id="e94e27d5-43d7-3e1c-9a05-dc76ccddafa3"><p local-id="29920327-08e5-326e-a149-ffc70aa99e32">Apple. &quot;evaluates(<em>:info:recordTranscripts:)&quot;. The Swift Testing trait signature. </em><a href="#" rel="nofollow"><em>https://developer.apple.com/documentation/testing/testtrait/evaluates(_:info:recordtranscripts:)</em></a></p></li><li local-id="6d9501c1-0aa9-358e-b797-25d9367d124e"><p local-id="5ce8b7e6-9372-30b6-8306-73504447aedb">Apple. &quot;SampleProtocol&quot;, &quot;ModelSubject&quot;, &quot;Evaluator&quot;, &quot;Loader&quot;, &quot;JSONLoader&quot;, &quot;EvaluationResult&quot;. Symbol references used in the Swift example. <a class="external-link" href="https://developer.apple.com/documentation/evaluations/sampleprotocol" rel="nofollow">https://developer.apple.com/documentation/evaluations/sampleprotocol</a></p></li><li local-id="743a4778-2e32-3b3e-9e1d-ee816e502d30"><p local-id="15536cbb-f1c4-31ed-b1f0-7cd582f792b4">Apple. &quot;Meet the Evaluations framework&quot; (WWDC26 session 298). <a class="external-link" href="https://developer.apple.com/videos/play/wwdc2026/298/" rel="nofollow">https://developer.apple.com/videos/play/wwdc2026/298/</a></p></li><li local-id="fb54cb56-675e-3748-9e51-310c67c91a51"><p local-id="f38c22eb-1010-341f-a756-a15b3d6ff5e6">Apple. &quot;Performance tests&quot; in XCTest. <code>measure(metrics:)</code> and baselines. <a class="external-link" href="https://developer.apple.com/documentation/xctest/performance-tests" rel="nofollow">https://developer.apple.com/documentation/xctest/performance-tests</a></p></li><li local-id="eb225470-200e-33ab-a2d3-ed1a8e33cb36"><p local-id="facb1bc2-7975-3b50-80fe-be4a3dc1f8f7">Apache Software Foundation. &quot;Apache License, Version 2.0&quot;. Redistribution conditions, including the license text and NOTICE file. <a class="external-link" href="https://www.apache.org/licenses/LICENSE-2.0" rel="nofollow">https://www.apache.org/licenses/LICENSE-2.0</a></p></li><li local-id="f68dc678-2899-39f1-92c1-0253a91dde78"><p local-id="857c3393-8fe1-3aaa-bf9d-9d774eedbc9d">Apple. &quot;App privacy details on the App Store&quot;. Disclosure of data collection, including data collected to improve a feature. <a class="external-link" href="https://developer.apple.com/app-store/app-privacy-details/" rel="nofollow">https://developer.apple.com/app-store/app-privacy-details/</a></p></li><li local-id="0ed361f5-e87f-3e22-bac9-b01d98b057fd"><p local-id="e19697f9-5df6-383a-8ed6-b0dd83dfa065">Socher and others. &quot;Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank&quot; (EMNLP 2013). The source of SST-2. <a class="external-link" href="https://aclanthology.org/D13-1170/" rel="nofollow">https://aclanthology.org/D13-1170/</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="87f4c7e4-aa25-3381-8614-282e97aec961"/><div class="table-wrap"><table data-layout="default" data-local-id="6e4cb40c-68d1-3d2e-b79b-20030ce160e0" class="confluenceTable"><tbody><tr data-local-id="2c258b39-40ec-3d49-96c6-0e54116d4d74"><td data-local-id="fd603fe9-9cf0-3778-882f-8f04823b99ff" class="confluenceTd"><p local-id="76905427-3ae1-3ef2-9a6b-8564f692a243">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">08</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728132612/08+-+TensorFlow+and+Keras+reading+and+adapting" data-linked-resource-id="2728132612" data-linked-resource-version="2" data-linked-resource-type="page">08 - TensorFlow and Keras, reading and adapting</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="b4c244fb-4959-328f-a0ec-f2bd757dd004" class="confluenceTd"><p local-id="1032a6f1-35a2-3d09-af8a-7320ce29ce59">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="f2f3befd-8dfe-337f-ac4e-2819dc79ff6c" class="confluenceTd"><p local-id="faf3ca58-274d-3f59-9629-4bb2ed8536a7">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">10</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">10 - Compress and convert</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div>

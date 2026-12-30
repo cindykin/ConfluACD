@@ -1,0 +1,73 @@
+<meta charset="utf-8"><h1>Error Handling</h1>
+<p local-id="e3712939-ff45-3153-8e4d-28ac37488d8a">Error handling involves addressing issues that might occur in your program, providing a way to manage and recover from problems during runtime.</p><p local-id="377a74ce-9851-357f-8475-d8f387d8bd0e">Swift provides a robust system for error handling, supporting features like throwing, catching, and recovering from errors. This ensures that your application remains responsive and stable even when things go wrong.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="03f84eff-96ac-31f4-9fdc-98c7058f3b8d">Optionals, another feature in Swift, help represent the absence of value and are used to prevent null errors. Although optionals help represent the absence of a value, they don’t explain <em>why</em> something failed. Knowing the cause of a failure can be crucial for making your code respond intelligently.</p>
+</div></div><p local-id="a24bfab0-adff-3aff-889e-21909e04e5e7">Take reading data from a file as an example. A number of things could go wrong—maybe the file doesn’t exist at the specified location, maybe the app doesn’t have permission to read it, or perhaps the file’s format is incompatible. By identifying these specific issues, your program can determine how to respond—whether it’s retrying the operation, addressing the issue, or notifying the user about the problem.</p><h2 local-id="edf99be6-2b03-3e73-817e-fe5681c3fae1" id="ErrorHandling-CreatingErrors">Creating Errors</h2><p local-id="35dd1d5c-86de-32bc-9847-6072ee6b7d65">Errors in Swift are represented by types conforming to the <code>Error</code> protocol. You can define custom error types to describe issues specific to your application.</p><h3 local-id="0167ad0f-302d-3d46-b693-c1735de6adb5" id="ErrorHandling-Example:CustomErrorEnum">Example: Custom Error Enum</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">enum FileError: Error {
+    case fileNotFound
+    case unreadable
+    case invalidFormat
+}</pre>
+</div></div><p local-id="df53f84e-e134-31a5-8d73-ecf84e2857bb">In this example:</p><ul local-id="85695906-ca8d-3df3-a334-6d14dda65835"><li local-id="30823401-5c2b-312d-a418-df6a12f23abb"><p local-id="961650cd-e798-38ae-a72a-5da92edf1314"><code>fileNotFound</code> represents a missing file.</p></li><li local-id="85012319-c1fc-3eee-a909-89cee32cd629"><p local-id="3bc7206c-4ade-3b25-a09d-b16f28876a8b"><code>unreadable</code> represents a file permission issue.</p></li><li local-id="cd16bd6b-edd9-33b7-a103-8a78cde64999"><p local-id="78a63968-1adc-3489-861b-fa91149de371"><code>invalidFormat</code> represents data that can’t be interpreted.</p></li></ul><p local-id="aabe67e9-fe9f-38a2-bf21-973884edff34">This approach makes your code self-explanatory and aligns error messages with your application’s domain.</p><h2 local-id="2d4f8e02-df48-3cf3-80db-1e2450f250fd" id="ErrorHandling-ThrowingErrors">Throwing Errors</h2><p local-id="2c20aee7-c54b-3892-b0b1-f98c1c5d1bfa">When something goes wrong, you can use the <code>throw</code> keyword to signal the issue. This halts the normal program flow and transfers control to an error handler.</p><h3 local-id="078ed50e-9758-335d-a553-5627b6c667f1" id="ErrorHandling-Example:SimulatingFileReadErrors">Example: Simulating File Read Errors</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">
+func readFile(at path: String) throws -&gt; String {
+    guard FileManager.default.fileExists(atPath: path) else {
+        throw FileError.fileNotFound
+    }
+
+    let hasPermission = Bool.random() // Simulating permission check
+    if !hasPermission {
+        throw FileError.unreadable
+    }
+
+    return &quot;File content&quot;
+}
+</pre>
+</div></div><p local-id="3b0c1a0a-f2f5-33eb-bc98-8fde26101521">Here’s what’s happening:</p><ol start="1" local-id="61c0d6d0-1ec1-3889-8b15-e58af69a750c"><li local-id="2131df9e-27bb-38bd-bc3a-10e4abd34dd1"><p local-id="e7391455-1985-39a9-a105-1067f5284574">If the file doesn’t exist, the function throws <code>FileError.fileNotFound</code>.</p></li><li local-id="35a0acf3-b6e6-37ed-b5bb-dd86ba84db10"><p local-id="b992c340-6141-38dd-8964-9d7885286570">If the app lacks permission to read the file, it throws <code>FileError.unreadable</code>.</p></li><li local-id="b326b01b-7371-306d-b2e7-dce8ab51cb82"><p local-id="8824ba18-505b-36bb-8058-bc6db0f69e25">Otherwise, it returns dummy file content.</p></li></ol><p local-id="89e53aae-770c-3733-8354-cb8758159f41">This pattern ensures errors are flagged immediately when detected.</p><h2 local-id="ebfdafb0-29b5-35e2-8c95-f7f8ea98f5f4" id="ErrorHandling-HandlingErrors">Handling Errors</h2><p local-id="84009fcb-8edd-353a-94e8-f75d3d029629">Errors can be handled using <code>do-catch</code> blocks. This lets you run code that might throw errors and handle specific error types as needed.</p><h3 local-id="c3c02317-e7e8-3a2d-b3a4-e027ff0dee31" id="ErrorHandling-Example:HandlingDifferentErrors">Example: Handling Different Errors</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">do {
+    let content = try readFile(at: &quot;/path/to/file.txt&quot;)
+    print(&quot;File content: \\(content)&quot;)
+} catch FileError.fileNotFound {
+    print(&quot;The specified file was not found.&quot;)
+} catch FileError.unreadable {
+    print(&quot;You don’t have permission to read the file.&quot;)
+} catch {
+    print(&quot;An unexpected error occurred: \\(error)&quot;)
+}</pre>
+</div></div><ul local-id="99ac2a05-3a8b-3aee-a4fd-af7fb64507a5"><li local-id="05ee6575-4508-38ee-ba95-0caf6d851076"><p local-id="b813ae0c-1e1c-3281-a5d2-0a62cdb1e809"><code>do</code><strong> block</strong>: Contains code that might throw errors.</p></li><li local-id="d81eb428-9f20-3db7-be42-9c29935c11c2"><p local-id="e3e33a4c-e219-3f33-ae84-14621d058706"><code>catch</code><strong> blocks</strong>: Handle specific error cases, with a generic catch-all block for unexpected errors.</p></li></ul><p local-id="661e82b2-ab9e-37d6-857f-b75f01beefb1">This approach keeps your code resilient and user-friendly.</p><h2 local-id="c29cceb2-1346-303f-946c-f2b60f1f8048" id="ErrorHandling-PropagatingErrors">Propagating Errors</h2><p local-id="d89b2910-2189-3022-9669-9b623de3d76b">Sometimes, it’s better to let the calling function handle errors instead of dealing with them immediately. You can propagate errors by marking your function with the <code>throws</code> keyword.</p><h3 local-id="a506b1d5-6b07-3dc4-a2a3-c370602a53a2" id="ErrorHandling-Example:PassingErrorsUptheChain">Example: Passing Errors Up the Chain</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func processFile(at path: String) throws {
+    let content = try readFile(at: path)
+    print(&quot;Processing file content: \\(content)&quot;)
+}
+
+do {
+    try processFile(at: &quot;/path/to/file.txt&quot;)
+} catch {
+    print(&quot;Error while processing file: \\(error)&quot;)
+}</pre>
+</div></div><p local-id="731af137-1fa5-3860-b7da-bb8b5e601e44">By propagating errors, you delegate responsibility to the caller, promoting better code reuse and separation of concerns.</p><h3 local-id="d5012091-8536-3614-9c89-f297e1fa456b" id="ErrorHandling-DisablingErrorPropagation">Disabling Error Propagation</h3><p local-id="416e8091-639b-3634-96b0-456f6262d675">If you’re confident an operation won’t fail (e.g., during testing or with guaranteed input), you can use <code>try!</code> to bypass error propagation. However, this should be used cautiously, as it will crash the app if an error occurs.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let content = try! readFile(at: &quot;/path/to/file.txt&quot;)
+print(&quot;Guaranteed file content: \\(content)&quot;)</pre>
+</div></div><p local-id="cd03bce2-6982-3144-9033-fa570b4dbe1a">Although risky, this approach is valid when you are certain the operation is safe.</p><h2 local-id="2d568840-ced9-311f-86e7-052325f25a3b" id="ErrorHandling-ErrorsandOptionals">Errors and Optionals</h2><p local-id="d69e133b-0596-3d3f-8cba-e2d7c954af3e">In cases where errors aren’t critical, you can convert them to optional values using <code>try?</code>. If an error is thrown, the result will simply be <code>nil</code>.</p><h3 local-id="f6716f15-db76-3cf8-8120-703994255527" id="ErrorHandling-Example:ConvertingErrorstoOptionals">Example: Converting Errors to Optionals</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let content = try? readFile(at: &quot;/invalid/path.txt&quot;)
+if let content = content {
+    print(&quot;File content: \\(content)&quot;)
+} else {
+    print(&quot;Failed to read the file.&quot;)
+}</pre>
+</div></div><p local-id="d2998d1e-405c-3b0a-87b7-a78a43085732">This approach is useful when failure is acceptable, such as displaying default values if something goes wrong.</p><h2 local-id="8a3af781-8bbf-382e-a81d-56852b15d898" id="ErrorHandling-SpecifyingErrors">Specifying Errors</h2><p local-id="e4f7cd6a-5250-3d17-a590-2d3b40680b7f">Swift’s flexibility lets you document specific error types thrown by a function. This adds clarity to your code and makes error handling more predictable.</p><h3 local-id="ccd0af57-f238-38dd-a216-d50e2097f80c" id="ErrorHandling-Example:SpecifiedErrorTypes">Example: Specified Error Types</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func fetchData(from url: String) throws -&gt; Data {
+    guard url.starts(with: &quot;http&quot;) else {
+        throw URLError(.badURL)
+    }
+    return Data()
+}
+
+do {
+    let data = try fetchData(from: &quot;invalid_url&quot;)
+    print(&quot;Fetched data: \\(data)&quot;)
+} catch URLError.badURL {
+    print(&quot;The URL provided is invalid.&quot;)
+} catch {
+    print(&quot;An unexpected error occurred.&quot;)
+}</pre>
+</div></div><p local-id="14d0a0a1-994c-3b09-8200-69dab28baefb">Here, specifying <code>URLError</code> clarifies what kind of errors the function might throw.</p><h1 local-id="210ca770-b32e-3376-94f1-ebb33178a0e9" id="ErrorHandling-Challenge">Challenge</h1><p local-id="d6237a4d-1857-326d-a88e-bb34deb87a6a">Write a function to calculate the total size of files in a directory. The function should throw errors for missing directories, permission issues, and empty directories. Test your implementation using <code>do-catch</code> blocks to handle these scenarios.</p><h1 local-id="b6eef900-8464-3268-896e-5820518a09db" id="ErrorHandling-Recap">Recap</h1><ul local-id="863120d6-0cec-3ec1-b3c3-f41b335a1d1f"><li local-id="3c4b98af-d2c5-30b7-a42f-de601bb5a09c"><p local-id="b14b13e8-4ef4-3a22-8d2e-4f30d0ae2f4f"><strong>Error Handling</strong>: Vital for managing unexpected issues in your app.</p></li><li local-id="c3587d2f-0edc-3b3e-ab4a-31cf84d8b44f"><p local-id="908aa9d9-61fa-3f96-8b4e-f45ea180c8c1"><strong>Creating Errors</strong>: Define custom error types with the <code>Error</code> protocol.</p></li><li local-id="15a26bbe-349c-3fec-aa46-9a1b22e7654b"><p local-id="73dfa5ed-dca8-3160-9132-b04bf34d98a8"><strong>Throwing Errors</strong>: Use <code>throw</code> to signal problems.</p></li><li local-id="f3daab9b-e5c0-337f-95bd-8c80b464b891"><p local-id="d5415bdf-8624-3c8b-9e68-0d4f5dcdc33c"><strong>Handling Errors</strong>: Manage errors with <code>do-catch</code>.</p></li><li local-id="2deda1c5-4933-3f88-a78f-e41f7c5b4b33"><p local-id="4e529f51-503a-3582-b172-ac6752363c0b"><strong>Propagating Errors</strong>: Pass errors to the caller when handling them immediately isn’t ideal.</p></li><li local-id="d42ed181-884a-3290-9a07-b1f19586b829"><p local-id="cf722617-43f5-3b5c-a7e3-fccb4c97a308"><strong>Optionals and Errors</strong>: Convert errors to optionals with <code>try?</code>.</p></li><li local-id="740cffba-16b4-35ac-a4c0-fa00319766ae"><p local-id="c273f4b1-f360-324a-b20b-d3b8cfb1437e"><strong>Disabling Error Propagation</strong>: Use <code>try!</code> cautiously for guaranteed success.</p></li><li local-id="09724a3e-83f1-3b7c-9623-8e693237012a"><p local-id="dbcd3c70-813a-35d8-a443-73d4487c6064"><strong>Specifying Errors</strong>: Clearly document the errors a function might throw.</p></li></ul><p local-id="0497ffd0-e668-32d3-bf5e-6831456bc02b">By mastering error handling in Swift, you’ll be able to write more reliable and user-friendly code, ensuring your application gracefully manages unexpected situations.</p>

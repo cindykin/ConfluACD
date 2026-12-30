@@ -1,0 +1,335 @@
+<meta charset="utf-8"><h1>04 - Collections and iteration</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="f4c5f7fa-945d-3ad6-988a-bd2d9bfc8f7a" class="confluenceTable"><tbody><tr data-local-id="aaaf339f-f358-382a-bb1a-e67e76032a2b"><td data-highlight-colour="#f4f5f7" data-local-id="b43f94f4-9a46-3dd1-b634-47e0a1433b6f" class="confluenceTd"><p local-id="a18d1c20-f099-32e2-a3d8-33ee5c34fadc"><strong>Block</strong></p></td><td data-local-id="8cd5a4e2-e3fc-3a27-a58b-21a9399a8dbf" class="confluenceTd"><p local-id="2170d431-3fd5-3295-9a15-f3994a1ba3cf"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">LANGUAGE</span>
+ Language</p></td></tr><tr data-local-id="543c6bf1-4ba7-39f8-a3cb-9ffa6bbfa76c"><td data-highlight-colour="#f4f5f7" data-local-id="d3528b9b-214e-3c81-a581-ed7663361979" class="confluenceTd"><p local-id="57852f39-4a7d-3a4a-bdd8-85cfda9a07dc"><strong>Builds on</strong></p></td><td data-local-id="949bef8c-a977-3d23-8e3e-1cb2aec8944e" class="confluenceTd"><p local-id="d2d1d7e7-ac30-3a56-8318-5272ad13bf3d"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+ Array, Dictionary, Set, copy on write, enumerated, zip, map and filter, Sequence</p></td></tr><tr data-local-id="5df1b107-cf02-3ec3-9c8e-560f614b17a6"><td data-highlight-colour="#f4f5f7" data-local-id="72d64c1e-fdad-35a4-8a69-775a94d0bef1" class="confluenceTd"><p local-id="ff5814c9-5f0c-3bb2-b3d3-73584b9ddf43"><strong>Introduces</strong></p></td><td data-local-id="11d09fa6-9a39-37cf-871e-0e544cc98107" class="confluenceTd"><p local-id="67b840d9-315e-3b9b-af20-3e391769cc50"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+ Reference semantics for collections, slicing, comprehensions, iterator protocol, yield</p></td></tr><tr data-local-id="10443410-f089-3cfa-a9da-f0635994a0c5"><td data-highlight-colour="#f4f5f7" data-local-id="f2310aa8-7f9b-3684-aca0-d97084f57cae" class="confluenceTd"><p local-id="09a8c450-ab67-3eb8-82ac-dcfdce8f2ebb"><strong>Why it matters for AI</strong></p></td><td data-local-id="75a32f15-5290-3e2a-9bd4-bf62c6b35698" class="confluenceTd"><p local-id="eaf37bfb-0de0-36c8-ad58-01f1fcc75520">Datasets are lists of dicts, batches come from generators, and NumPy slicing extends Python slicing.</p></td></tr><tr data-local-id="a5df6c39-d558-382f-9d1f-90801fae67c3"><td data-highlight-colour="#f4f5f7" data-local-id="517989a1-2f67-3a0c-bcca-c07f7b3e54ab" class="confluenceTd"><p local-id="c4276359-a55b-331e-9987-835ce1e6471f"><strong>Related pages</strong></p></td><td data-local-id="f6391e0f-5097-3f31-ac76-d980ef14afeb" class="confluenceTd"><p local-id="f20157d0-4b41-32e9-98e7-406f77882f36"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">03 - Functions, closures, and higher-order functions</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574909515/11+-+NumPy+for+Swift+developers" data-linked-resource-id="2574909515" data-linked-resource-version="2" data-linked-resource-type="page">11 - NumPy for Swift developers</a></p></td></tr></tbody></table></div><p local-id="a9ee10a2-d85d-3105-830a-843494f51a63"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611381780 {padding: 0px;}
+div.rbtoc1798611381780 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611381780 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611381780'>
+<ul class='toc-indentation'>
+<li><a href='#id-04-Collectionsanditeration-WhatyoualreadyknowfromSwift'>What you already know from Swift</a></li>
+<li><a href='#id-04-Collectionsanditeration-ThefourcollectionsbesideSwift&#39;sthree'>The four collections beside Swift&#39;s three</a></li>
+<li><a href='#id-04-Collectionsanditeration-Referencesemantics'>Reference semantics</a></li>
+<li><a href='#id-04-Collectionsanditeration-Indexingandslicing'>Indexing and slicing</a></li>
+<li><a href='#id-04-Collectionsanditeration-MutatingmethodsreturnNone'>Mutating methods return None</a></li>
+<li><a href='#id-04-Collectionsanditeration-Theiterationtoolkit'>The iteration toolkit</a></li>
+<li><a href='#id-04-Collectionsanditeration-Dictionaries'>Dictionaries</a></li>
+<li><a href='#id-04-Collectionsanditeration-Comprehensions'>Comprehensions</a></li>
+<li><a href='#id-04-Collectionsanditeration-Theiteratorprotocol'>The iterator protocol</a></li>
+<li><a href='#id-04-Collectionsanditeration-Generators'>Generators</a></li>
+<li><a href='#id-04-Collectionsanditeration-Unpacking'>Unpacking</a></li>
+<li><a href='#id-04-Collectionsanditeration-Modifyingalistwhileiteratingit'>Modifying a list while iterating it</a></li>
+<li><a href='#id-04-Collectionsanditeration-TrapsforSwiftdevelopers'>Traps for Swift developers</a></li>
+<li><a href='#id-04-Collectionsanditeration-Goingfurther'>Going further</a></li>
+<li><a href='#id-04-Collectionsanditeration-References'>References</a></li>
+</ul>
+</div><p local-id="7463a693-18d8-351d-9fc2-18f6f029cbaf">Although Python's built-in collections look like Swift's, they are shared by reference instead of copied on assignment. Once that is settled, the rest of the page is idiom, and those idioms are what every dataset loader, training loop, and preprocessing script is built from.</p><h2 local-id="656edcd5-a0b6-362b-8aed-09972995c559" id="id-04-Collectionsanditeration-WhatyoualreadyknowfromSwift">What you already know from Swift</h2><p local-id="7895d1d5-c765-3275-8d66-2c70a4627343">You know <code>Array</code>, <code>Dictionary</code>, and <code>Set</code> as value types with copy-on-write storage. You know that <code>var copy = original</code> gives you an independent collection, that <code>enumerated()</code> and <code>zip</code> exist, that <code>sorted(by:)</code> returns a new array while <code>sort()</code> mutates in place, and that <code>map</code>, <code>filter</code>, and <code>compactMap</code> return arrays. You know <code>Sequence</code> and <code>IteratorProtocol</code>, and you have probably written a <code>lazy</code> chain to avoid intermediate arrays.</p><p local-id="0f76c9bb-1f39-35cd-aa4f-c514422097cc">Every one of those ideas has a Python counterpart. In Python, collections are reference types, and Python prefers comprehensions and generators where Swift prefers method chains.</p><h2 local-id="599bdb8d-85e5-3f1b-8808-f576f80f0e03" id="id-04-Collectionsanditeration-ThefourcollectionsbesideSwift&#39;sthree">The four collections beside Swift's three</h2><div class="table-wrap"><table data-layout="default" data-local-id="5f4da9be-e07d-3f57-b73a-b578404dc187" class="confluenceTable"><tbody><tr data-local-id="f4228ba3-249d-3837-af89-0f9bf36c8827"><th data-highlight-colour="#deebff" data-local-id="d6622a55-6260-3c36-bd67-38ef1d2acc71" class="confluenceTh"><p local-id="4e9b53a6-15f6-31df-b826-7fae2345bde5">Python</p></th><th data-highlight-colour="#deebff" data-local-id="1b44b199-4352-3b2d-9b0f-3e0271b66ffa" class="confluenceTh"><p local-id="08189788-efe7-3216-839f-0b84b3a79eea">Swift analog</p></th><th data-highlight-colour="#deebff" data-local-id="41d4c77f-5324-3eab-8c4d-16c99099a085" class="confluenceTh"><p local-id="fcffa195-76db-3235-82b2-8d22ebcc8f22">Mutable</p></th><th data-highlight-colour="#deebff" data-local-id="67dba48c-994b-37a4-a820-4efe8623b988" class="confluenceTh"><p local-id="6164c4d7-538c-31dd-94f1-fcfa5244e2ec">Ordered</p></th><th data-highlight-colour="#deebff" data-local-id="56f008cc-9d70-3cbc-8f80-305680e04032" class="confluenceTh"><p local-id="b19f6302-a215-3737-809f-2c262c04e3d9">Literal</p></th><th data-highlight-colour="#deebff" data-local-id="c4e1c302-d0ae-3796-9e38-86f29d95e2db" class="confluenceTh"><p local-id="494d331c-4f45-3023-aca8-e4ba52f1433a">Usable as dict key</p></th></tr><tr data-local-id="859d627d-6bf1-3f52-bb65-69baa73badf8"><td data-local-id="05b1f04e-8cab-3f8f-9d56-99084673a179" class="confluenceTd"><p local-id="a9a01412-5cf9-3f03-9b4e-47806228c159"><code>list</code></p></td><td data-local-id="0cf070b4-2ffe-371c-8602-12ba346ce0d3" class="confluenceTd"><p local-id="7762d4da-255b-357e-8a34-c7954d13e26d"><code>Array</code></p></td><td data-local-id="95e72322-37c3-3cf4-b9f0-beb64510d906" class="confluenceTd"><p local-id="43db5f88-50e5-3c8f-9d0f-ec87142b76e6">yes</p></td><td data-local-id="433a00d4-354c-3dc3-be74-c7ad03f484bb" class="confluenceTd"><p local-id="48dd5b47-64e9-38e8-bf81-049acb865c9b">yes</p></td><td data-local-id="56162303-d136-3694-8a98-288718d0dfe3" class="confluenceTd"><p local-id="edaa59db-9909-35c4-a0a8-739f72c18cd4"><code>[1, 2, 3]</code></p></td><td data-local-id="e3dd23b0-8e9e-3789-ac24-2ef8d8bb4a75" class="confluenceTd"><p local-id="48650f35-8a04-39b3-9ec4-f2cc07eec5ca">no</p></td></tr><tr data-local-id="51a5f725-7c35-326f-b568-585e5ad81902"><td data-local-id="6d4484ca-4d6a-3ad6-b8c3-185dadf3524d" class="confluenceTd"><p local-id="63753bbe-18b8-3e1f-8c1f-adf6c7081b5d"><code>tuple</code></p></td><td data-local-id="81832718-08b7-30f2-a549-161761f28b7c" class="confluenceTd"><p local-id="c84beeb2-ce91-330d-9dc9-afb089b97a04">tuple, or a small struct</p></td><td data-local-id="8990866d-3415-3d20-b7c0-1ee3ad292a06" class="confluenceTd"><p local-id="cddbbb5e-0d0c-3f0a-9205-81366b05677a">no</p></td><td data-local-id="c0b6cb06-0d69-336a-8b5a-8c7e9cbefeb0" class="confluenceTd"><p local-id="04f76066-5cd2-366c-aa9b-f14bf748909c">yes</p></td><td data-local-id="f701be43-e83b-30c5-89f2-4055763b4eb8" class="confluenceTd"><p local-id="f86a45cd-ff3a-3cc3-81b5-9f3a04386c16"><code>(1, 2, 3)</code> or <code>1, 2, 3</code></p></td><td data-local-id="5ee84ce9-d2e1-3ea3-95f2-e36efa0a2e8f" class="confluenceTd"><p local-id="5e0a1553-9c3c-3c84-b44c-80a066ce06f6">yes, if its items are</p></td></tr><tr data-local-id="be5e79bc-4309-3bcc-99bf-f33e2f54e5b2"><td data-local-id="7e7acaf7-7db7-3b9a-bb5f-dc19e123a0bc" class="confluenceTd"><p local-id="6055fccc-2e0d-3c1b-8b4d-e8d529a3e446"><code>set</code></p></td><td data-local-id="300614bf-6498-348e-b62e-ac457d968383" class="confluenceTd"><p local-id="1d67a91c-2e7e-3745-b902-096afe7405b8"><code>Set</code></p></td><td data-local-id="f5fcdcd3-cd17-3bcc-952e-070b3825938b" class="confluenceTd"><p local-id="d9a11b52-e989-34a5-9e43-f77102f3b469">yes</p></td><td data-local-id="17a9e79d-4e30-30e0-870f-14b93a4fc086" class="confluenceTd"><p local-id="adfa5518-17a3-3b08-bbc8-8ddf36c58156">no</p></td><td data-local-id="2c349a67-2787-33f3-a16c-40b56f616784" class="confluenceTd"><p local-id="eeb24107-4d3e-3061-8c48-5a3adb2f30b3"><code>{1, 2, 3}</code></p></td><td data-local-id="92acf369-42c1-3fd4-81d0-87424a18e761" class="confluenceTd"><p local-id="d4fcd2f4-63bc-3f5e-a24e-8b3eb7d54686">no</p></td></tr><tr data-local-id="e6a734f1-87d0-341a-919b-825909ba752f"><td data-local-id="c2e4010e-3f15-3a8f-97d2-51aaa78fd519" class="confluenceTd"><p local-id="a33a840b-9f79-380a-888b-a9e3d1c04a7d"><code>dict</code></p></td><td data-local-id="1399b128-f712-33d1-919c-76f0e6b05981" class="confluenceTd"><p local-id="83db9e1e-4ae4-37b0-82ec-c22fef57b612"><code>Dictionary</code></p></td><td data-local-id="9d98c90d-0af1-3bc3-8958-3b2609eb046f" class="confluenceTd"><p local-id="08c56b8c-a1d0-3511-befe-ec178c7d0ac8">yes</p></td><td data-local-id="0a6e3681-a88a-321d-9351-2c3d61c73bb4" class="confluenceTd"><p local-id="9d730fea-c301-397e-b926-2281b263ba49">insertion order</p></td><td data-local-id="eed4e7b9-5bd9-399f-a27b-92718de3de6d" class="confluenceTd"><p local-id="2f5b634e-3df4-3b39-9512-8b1a3c855862"><code>{&quot;a&quot;: 1}</code></p></td><td data-local-id="306b4e51-e176-32cf-8729-a6e1d1c86910" class="confluenceTd"><p local-id="678fedda-1320-30b2-9ff9-9188dad3347d">no</p></td></tr></tbody></table></div><p local-id="d7ec4299-4831-3389-9200-e245247d679b">A <code>dict</code> preserves insertion order, guaranteed by the language since Python 3.7, so iterating a dict yields keys in the order they were added. A <code>tuple</code> is the immutable sibling of <code>list</code>, and immutability is what makes it hashable and therefore usable as a dict key or a set member.</p><p local-id="c7fdfd51-ebe2-3ac2-87d8-6f73084fcff5">Swift has no separate immutable array type because <code>let</code> freezes the binding. Python has no <code>let</code>, so immutability has to live in the type. That is the reason <code>tuple</code> exists.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">review = (&quot;Crashes when I open settings&quot;, &quot;bug&quot;)   # a tuple
+reviews = [review]                                 # a list of tuples
+seen = {&quot;bug&quot;, &quot;praise&quot;}                           # a set
+counts = {&quot;bug&quot;: 1, &quot;praise&quot;: 0}                   # a dict
+empty_dict = {}                                    # a dict, not a set
+empty_set = set()                                  # the only way to write an empty set</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="db04a965-9f5d-346a-8055-e2fc04fc41bc"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ <code>{}</code> is an empty dict, never an empty set. Python's dict literal came first, and sets borrowed the braces later.</p></div></div><h2 local-id="e6a8e68c-b553-3b98-907b-2522a76566f1" id="id-04-Collectionsanditeration-Referencesemantics">Reference semantics</h2><p local-id="a9369e33-87bd-308d-9933-4669f64f2e69">In Swift, assigning an array copies it (lazily, through copy-on-write, but the observable behavior is a copy). In Python, assigning a list binds a second name to the same object, as <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a> established for every object.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="7c2a9e33-72eb-34ff-9a6e-bab07b027463"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var original = [&quot;bug&quot;, &quot;praise&quot;]
+var copy = original
+copy.append(&quot;feature&quot;)
+print(original.count)  // 2</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="ed3d2f37-54a5-3063-b0ed-aebea88bec42"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">original = [&quot;bug&quot;, &quot;praise&quot;]
+alias = original
+alias.append(&quot;feature&quot;)
+print(len(original))  # 3, both names see the same list</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="64e975f9-08b9-3563-b641-994575516ce5">When you want an independent collection, ask for one explicitly:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import copy
+
+labels = [&quot;bug&quot;, &quot;praise&quot;]
+nested = [{&quot;text&quot;: &quot;Crashes&quot;, &quot;tags&quot;: [&quot;bug&quot;]}]
+
+shallow_1 = list(labels)        # new list, same item objects
+shallow_2 = labels[:]           # same thing, older idiom
+shallow_3 = copy.copy(nested)   # new outer list, shared inner dicts
+deep = copy.deepcopy(nested)    # everything duplicated, recursively</pre>
+</div></div><p local-id="4ef8581b-f4d0-3c00-a165-2dded616bc5d">A shallow copy is enough for a list of strings or numbers, because those items are immutable and can't be corrupted through sharing. A list of dicts or a list of lists needs <code>deepcopy</code> if the inner objects will be mutated. Python does this because copying is expensive and rarely wanted. Most code passes collections around to read them, and a copy on every assignment would double memory for no benefit. The cost is that you have to make the copy.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="44b6958a-b454-3911-a7cd-33377cd1f95c"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ Passing a list to a function and mutating it inside the function mutates the caller's list. There is no <code>inout</code>. Every argument is already a reference.</p></div></div><h2 local-id="d21ff925-7a19-393a-b1f5-c4609c194207" id="id-04-Collectionsanditeration-Indexingandslicing">Indexing and slicing</h2><p local-id="db4ffd01-4b76-3399-b9a0-6b1e71f985f6">Indexing matches Swift for non-negative positions. Negative positions count from the end, and slices take a start, a stop, and a step, any of which you can omit.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">reviews = [&quot;r0&quot;, &quot;r1&quot;, &quot;r2&quot;, &quot;r3&quot;, &quot;r4&quot;, &quot;r5&quot;]
+
+reviews[0]        # &quot;r0&quot;
+reviews[-1]       # &quot;r5&quot;, the last item
+reviews[1:3]      # [&quot;r1&quot;, &quot;r2&quot;], stop is exclusive
+reviews[:2]       # [&quot;r0&quot;, &quot;r1&quot;]
+reviews[-100:]    # the last 100 items, or all of them if there are fewer
+reviews[::2]      # [&quot;r0&quot;, &quot;r2&quot;, &quot;r4&quot;], every second item
+reviews[::-1]     # reversed copy</pre>
+</div></div><p local-id="1a6c9845-d533-3803-95e1-cae93637fd17">Slices past the end are safe and return what exists. Indexing past the end raises <code>IndexError</code>. A slice of a list is a new list. A slice of a NumPy array is a view into the same memory, which <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574909515/11+-+NumPy+for+Swift+developers" data-linked-resource-id="2574909515" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a> treats as the first NumPy trap.</p><p local-id="80923018-92d9-3467-a349-6911860b1601">Slices can also be assigned to, which replaces a range in place:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">reviews[1:3] = [&quot;new1&quot;, &quot;new2&quot;, &quot;new3&quot;]   # the list grows by one</pre>
+</div></div><p local-id="a76a3af2-1782-3605-9800-f4885b5433bd">Membership uses <code>in</code> for every collection, and it is the idiomatic way to test presence:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">if &quot;bug&quot; in seen:
+    print(&quot;already labeled&quot;)
+if &quot;text&quot; in review_dict:      # tests keys, not values
+    print(review_dict[&quot;text&quot;])</pre>
+</div></div><h2 local-id="120555e2-ce58-360a-bd7d-2a0c6da5f7d2" id="id-04-Collectionsanditeration-MutatingmethodsreturnNone">Mutating methods return None</h2><p local-id="0636be5f-a66a-3ce3-a822-576f77197e9e">Swift makes the distinction visible in the name: <code>sort()</code> mutates, <code>sorted()</code> returns. Python does the same, and adds a rule that catches everyone once: methods that mutate in place return <code>None</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">labels = [&quot;praise&quot;, &quot;bug&quot;, &quot;feature&quot;]
+
+labels.sort()               # mutates, returns None
+ordered = sorted(labels)    # new list, original untouched
+labels.append(&quot;other&quot;)      # returns None
+labels.extend([&quot;a&quot;, &quot;b&quot;])   # returns None
+last = labels.pop()         # the exception: pop returns the removed item</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="4923ef3f-a45f-3ffc-a04d-62d025d25946"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ <code>labels = labels.sort()</code> sets <code>labels</code> to <code>None</code>. The design rule is that a method returns either a new object or <code>None</code>, never the mutated receiver, so you can't mistake a call for a copy.</p></div></div><h2 local-id="e919a6e6-50ff-3801-83e7-67a300d6d9fd" id="id-04-Collectionsanditeration-Theiterationtoolkit">The iteration toolkit</h2><p local-id="8092c83a-15fa-3897-a88e-45c8cc8bf2be">The functions below appear in nearly every training loop and preprocessing script. The Python spelling is a free function that takes the collection as its first argument.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">texts = [&quot;Crashes on launch&quot;, &quot;Love the new widget&quot;, &quot;Add dark mode&quot;]
+labels = [&quot;bug&quot;, &quot;praise&quot;, &quot;feature&quot;]
+
+for index, text in enumerate(texts, start=1):
+    print(f&quot;{index}. {text}&quot;)
+
+for text, label in zip(texts, labels):
+    print(f&quot;{label:&lt;8} {text}&quot;)
+
+pairs = list(zip(texts, labels))        # [(&quot;Crashes on launch&quot;, &quot;bug&quot;), ...]</pre>
+</div></div><p local-id="2d06403d-818a-3ff4-bfa9-a48dc312aca3"><code>zip</code> stops at the shortest input. Pass <code>strict=True</code> (Python 3.10 and later) when a length mismatch would be a bug rather than a feature, which is nearly always the case for texts and labels.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">pairs = list(zip(texts, labels, strict=True))   # raises ValueError on mismatch</pre>
+</div></div><p local-id="ecdbdf68-789f-3660-9fa4-c279880e6e21">Sorting and selection take a <code>key</code> function, the Python spelling of Swift's <code>sorted(by:)</code> comparator, except that <code>key</code> maps each item to a sort value instead of comparing two items:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">by_length = sorted(texts, key=len)
+longest_first = sorted(texts, key=len, reverse=True)
+longest = max(texts, key=len)
+shortest = min(texts, key=len)</pre>
+</div></div><p local-id="4355fd63-970d-3b2a-b5f6-15791e8c5028"><code>any</code>, <code>all</code>, and <code>sum</code> take an iterable and are usually fed a generator expression, covered below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">has_bug = any(label == &quot;bug&quot; for label in labels)
+all_short = all(len(text) &lt; 200 for text in texts)
+total_chars = sum(len(text) for text in texts)</pre>
+</div></div><h2 local-id="2aeb7a36-98c6-36ac-8d7e-c90e147c1be3" id="id-04-Collectionsanditeration-Dictionaries">Dictionaries</h2><p local-id="074156b9-6dd2-3ed8-9e13-6cecf36af458">A <code>dict</code> maps hashable keys to values, keeps insertion order, and is the container for every JSON payload, config file, and Hugging Face model output.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">review = {&quot;text&quot;: &quot;Crashes on launch&quot;, &quot;label&quot;: &quot;bug&quot;, &quot;stars&quot;: 1}
+
+review[&quot;text&quot;]                  # &quot;Crashes on launch&quot;
+review[&quot;missing&quot;]               # raises KeyError
+review.get(&quot;missing&quot;)           # None
+review.get(&quot;missing&quot;, &quot;n/a&quot;)    # &quot;n/a&quot;
+
+for key, value in review.items():
+    print(key, value)
+
+review.setdefault(&quot;tags&quot;, []).append(&quot;ios&quot;)   # create the list if absent, then append
+merged = {**review, &quot;label&quot;: &quot;crash&quot;}         # new dict, one key overridden
+merged = review | {&quot;label&quot;: &quot;crash&quot;}          # same, Python 3.9 and later</pre>
+</div></div><p local-id="640f6f6c-37f4-3649-b5a6-8180a43e9f84">Swift's subscript returns an optional. Python's subscript raises <code>KeyError,</code> and <code>.get</code> returns <code>None</code>. The choice between them is the choice between &quot;a missing key is a bug&quot; and &quot;a missing key is expected&quot;, and <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">page 07</a> explains why Python leans on the exception.</p><h3 local-id="c7a4506f-f70f-30ce-aacc-8812b0338118" id="id-04-Collectionsanditeration-Counteranddefaultdict">Counter and defaultdict</h3><p local-id="72a81a3f-1974-363e-a7f6-4b2c80d8f8c7"><code>collections</code> holds two dict subclasses that replace most grouping and counting loops. <code>Counter</code> counts hashable items. <code>defaultdict</code> creates a missing value on first access.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="964d7613-bcb6-3990-a91c-9b408d88a612"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let grouped = Dictionary(grouping: reviews, by: { $0.label })
+let counts = reviews.reduce(into: [String: Int]()) { $0[$1.label, default: 0] += 1 }</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="a39fe84c-e42a-3032-847d-407ddc2fefce"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from collections import Counter, defaultdict
+
+reviews = [
+    {&quot;text&quot;: &quot;Crashes on launch&quot;, &quot;label&quot;: &quot;bug&quot;},
+    {&quot;text&quot;: &quot;Love the new widget&quot;, &quot;label&quot;: &quot;praise&quot;},
+    {&quot;text&quot;: &quot;Crashes when I open settings&quot;, &quot;label&quot;: &quot;bug&quot;},
+]
+
+counts = Counter(review[&quot;label&quot;] for review in reviews)
+# Counter({&#39;bug&#39;: 2, &#39;praise&#39;: 1})
+counts.most_common(1)            # [(&#39;bug&#39;, 2)]
+
+grouped = defaultdict(list)
+for review in reviews:
+    grouped[review[&quot;label&quot;]].append(review[&quot;text&quot;])
+# {&#39;bug&#39;: [&#39;Crashes on launch&#39;, &#39;Crashes when I open settings&#39;], &#39;praise&#39;: [...]}</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="3c9e9965-e5a1-3eae-91e6-d2fcae043f14"><code>Counter</code> on words gives the running example its first statistic, the ten most common tokens across all reviews:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">words = Counter()
+for review in reviews:
+    words.update(review[&quot;text&quot;].lower().split())
+top_ten = words.most_common(10)</pre>
+</div></div><h2 local-id="0e3142a6-4ede-30f3-9145-4019efa97205" id="id-04-Collectionsanditeration-Comprehensions">Comprehensions</h2><p local-id="96c90ee5-fbb0-3c94-81ab-832879f387e1">A comprehension builds a collection from an iterable in one expression. It is Python's answer to <code>map</code> and <code>filter</code> chains, and it is the form that appears far more often than <code>map(...)</code> itself.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="912cfe92-3db1-3cba-9a3a-4a960cf08335"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let cleaned = reviews.map { $0.text.lowercased() }
+let bugs = reviews.filter { $0.label == &quot;bug&quot; }.map { $0.text }</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="a9ad4cd4-a7a9-3c23-8371-b529f4e229a4"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">cleaned = [review[&quot;text&quot;].lower() for review in reviews]
+bugs = [review[&quot;text&quot;] for review in reviews if review[&quot;label&quot;] == &quot;bug&quot;]</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="001b987b-54e3-3729-9aea-14c3d6c6464f">The shape is always <code>expression for item in iterable if condition</code>. The same shape builds dicts and sets:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">by_text = {review[&quot;text&quot;]: review[&quot;label&quot;] for review in reviews}   # dict comprehension
+labels = {review[&quot;label&quot;] for review in reviews}                    # set comprehension
+lengths = {label: len(texts) for label, texts in grouped.items()}</pre>
+</div></div><p local-id="141327a8-6429-380d-ab66-486430a8f869">Comprehensions nest, and nested ones read left to right like nested loops:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">batches = [[&quot;r0&quot;, &quot;r1&quot;], [&quot;r2&quot;, &quot;r3&quot;]]
+flat = [item for batch in batches for item in batch]   # [&quot;r0&quot;, &quot;r1&quot;, &quot;r2&quot;, &quot;r3&quot;]</pre>
+</div></div><p local-id="cc517ed1-2a3f-39c1-8bcf-bc7f41a18910">The outer <code>for</code> comes first, exactly as it would in the loop version. Two levels are readable. Three usually aren't, and a loop is the better choice.</p><p local-id="76c3ee44-2db2-3402-83e4-0be50919a477">A comprehension in parentheses is a <strong>generator expression</strong>. It produces items on demand instead of building a list, which is why it is what you pass to <code>sum</code>, <code>any</code>, <code>all</code>, <code>max</code>, and to any function that only needs to iterate once:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">total = sum(len(review[&quot;text&quot;]) for review in reviews)   # no intermediate list</pre>
+</div></div><h2 local-id="7b9e164c-97df-33d7-a238-0b4e12c523ed" id="id-04-Collectionsanditeration-Theiteratorprotocol">The iterator protocol</h2><p local-id="9ac28c25-fc00-35a3-84b6-84b7f04eab51">Every <code>for</code> loop in Python calls <code>iter()</code> on the object to get an iterator, then calls <code>next()</code> on the iterator until it raises <code>StopIteration</code>. Lists, dicts, strings, files, and generators all support it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">&gt;&gt;&gt; it = iter([&quot;bug&quot;, &quot;praise&quot;])
+&gt;&gt;&gt; next(it)
+&#39;bug&#39;
+&gt;&gt;&gt; next(it)
+&#39;praise&#39;
+&gt;&gt;&gt; next(it)
+Traceback (most recent call last):
+  ...
+StopIteration</pre>
+</div></div><p local-id="471d5e8d-05dc-3127-91e1-513c25c80fe5">The protocol maps directly onto Swift, but where Swift's <code>IteratorProtocol.next()</code> returns <code>nil</code> at the end, Python's <code>__next__</code> raises an exception. That is EAFP applied to iteration, and the <code>for</code> statement catches it for you.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="61f27bb7-d25f-34ed-814d-d48a79db58b8"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Countdown: Sequence, IteratorProtocol {
+    var count: Int
+    mutating func next() -&gt; Int? {
+        guard count &gt; 0 else { return nil }
+        defer { count -= 1 }
+        return count
+    }
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="fc10778a-c07d-3ccf-b0a1-c9437131dc46"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Countdown:
+    def __init__(self, count):
+        self.count = count
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.count &lt;= 0:
+            raise StopIteration
+        self.count -= 1
+        return self.count + 1
+
+for n in Countdown(3):
+    print(n)   # 3, 2, 1</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="75d89510-a885-3d81-9457-6a6ce1b74a4c">You will rarely write <code>__iter__</code> and <code>__next__</code> by hand, because generators do it for you. You will read them in dataset classes, where <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188585/06+-+Classes+and+data+models" data-linked-resource-id="2574188585" data-linked-resource-version="2" data-linked-resource-type="page">page 06</a> shows <code>__len__</code> and <code>__getitem__</code> doing the same job for indexed access.</p><h2 local-id="278ace48-9673-3edb-8d79-8626e370d39e" id="id-04-Collectionsanditeration-Generators">Generators</h2><p local-id="0c095622-8cb3-3718-82b9-07b9167e8ab2">A <strong>generator function</strong> contains <code>yield</code>. Calling it runs no code, but returns a generator object that implements the iterator protocol. Each <code>next()</code> runs the body up to the next <code>yield</code>, hands the value out, and freezes the function's state until the next call.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def review_texts(reviews):
+    print(&quot;starting&quot;)
+    for review in reviews:
+        print(&quot;yielding&quot;)
+        yield review[&quot;text&quot;]
+
+gen = review_texts(reviews)     # nothing printed yet
+first = next(gen)               # prints &quot;starting&quot; then &quot;yielding&quot;
+rest = list(gen)                # prints &quot;yielding&quot; for each remaining item</pre>
+</div></div><p local-id="898e156f-6175-359b-9844-9a79707f19e6">The <code>print</code> calls prove laziness. When you call it, no work happens until something asks for a value. This is the same idea as a Swift <code>lazy</code> sequence, without the <code>.lazy</code> prefix, and it is how Python streams a million-line file through a pipeline without holding the file in memory.</p><p local-id="fe01b251-7c2c-3c02-a168-b8b5a9e0b342">A generator is single-use. Once it raises <code>StopIteration</code>, it stays exhausted:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">gen = review_texts(reviews)
+all_texts = list(gen)     # consumes everything
+again = list(gen)         # [] and no error</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="bc46c96a-964f-357a-9a45-2da480c827f3"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ Iterating a generator twice yields nothing the second time, with no warning. Python treats a generator as a stream, not a collection, so a second pass would need a second stream. Call the generator function again, or materialize with <code>list()</code> if you need to reuse the items.</p></div></div><h3 local-id="8f40c45a-60d4-332e-8d97-f8c030d5de63" id="id-04-Collectionsanditeration-Batchesfromagenerator">Batches from a generator</h3><p local-id="2333f6e0-3019-3bf0-af52-512f7a9cc956">The most common generator in applications slices a sequence into fixed-size chunks. It is short enough to write from memory, and it is the core of what a data loader does:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def batches(items, size):
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+
+for batch in batches(reviews, size=32):
+    texts = [review[&quot;text&quot;] for review in batch]
+    # tokenize and run the model on 32 reviews at a time</pre>
+</div></div><p local-id="a3cd7db1-0783-3f0a-8838-bc6585c8a33d">The last batch is smaller when the length isn't a multiple of <code>size</code>, because a slice past the end is safe. PyTorch's <code>DataLoader</code> takes an object with <code>__len__</code> and <code>__getitem__</code>, shuffles indices, groups them into batches, collates each batch into a tensor, and can do so in worker processes. When you read <code>for batch in dataloader:</code> in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745/12+-+Python+for+AI+ML+the+ecosystem+map" data-linked-resource-id="2574450745" data-linked-resource-version="2" data-linked-resource-type="page">page 12</a>, you are reading this idiom with more machinery behind it.</p><h3 local-id="108cb1e7-86bd-3efa-b739-b446d93c299f" id="id-04-Collectionsanditeration-itertools">itertools</h3><p local-id="3e7f01c7-7591-381a-b836-5e1c5a20f009">The standard library ships lazy building blocks that combine with generators:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from itertools import chain, islice, batched
+
+all_texts = chain(train_texts, validation_texts)   # one lazy stream from two iterables
+preview = list(islice(all_texts, 5))                # the first five, without consuming more
+for chunk in batched(reviews, 32):                  # tuples of up to 32 items, Python 3.12+
+    process(chunk)</pre>
+</div></div><p local-id="98697ccf-d999-3b96-b93a-850954c5b337"><code>batched</code> is the standard library version of the <code>batches</code> generator above, yielding tuples instead of slices.</p><h2 local-id="a3c375c7-cb59-3007-9fad-c8cd95778a64" id="id-04-Collectionsanditeration-Unpacking">Unpacking</h2><p local-id="88f81df6-ba93-31cf-8647-ab1880d385e4">Tuple unpacking assigns several names in one statement, and it is why Python functions can return &quot;multiple values&quot; without a struct:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">text, label = (&quot;Crashes on launch&quot;, &quot;bug&quot;)
+first, *rest = reviews            # first item, then a list of the others
+*head, last = reviews             # everything but the last, then the last
+a, b = b, a                       # swap without a temporary
+
+for key, value in counts.items():
+    print(key, value)
+
+for index, (text, label) in enumerate(zip(texts, labels)):
+    print(index, text, label)</pre>
+</div></div><p local-id="5226ffe2-d44a-37f5-850e-9ece9d1885e7">The starred form collects into a list. The same <code>*</code> at a call site spreads a list into positional arguments, which <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a> covers as splatting.</p><h2 local-id="b501b56f-1229-34d9-af34-fa6219971308" id="id-04-Collectionsanditeration-Modifyingalistwhileiteratingit">Modifying a list while iterating it</h2><p local-id="dd9acc3e-00ea-305a-8ee3-7de2867f1bfa">Removing items from a list you are looping over skips elements, because the loop index keeps advancing while the list shrinks under it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">reviews = [{&quot;text&quot;: &quot;ok&quot;, &quot;label&quot;: &quot;other&quot;}, {&quot;text&quot;: &quot;&quot;, &quot;label&quot;: &quot;other&quot;},
+           {&quot;text&quot;: &quot;&quot;, &quot;label&quot;: &quot;bug&quot;}]
+
+for review in reviews:            # skips the second empty review
+    if not review[&quot;text&quot;]:
+        reviews.remove(review)</pre>
+</div></div><p local-id="2e58132e-d325-3267-b7b3-972b4cb0a81c">Iterate over a copy, or build a new list, which is the idiomatic fix:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">for review in list(reviews):      # a snapshot to iterate
+    if not review[&quot;text&quot;]:
+        reviews.remove(review)
+
+reviews = [review for review in reviews if review[&quot;text&quot;]]   # preferred</pre>
+</div></div><p local-id="b692bbe4-64fe-3ea4-83cf-2797b21f2fc2">Python doesn't detect concurrent modification for lists (it does raise <code>RuntimeError</code> for dicts and sets), because the check would cost every loop for a mistake that a comprehension avoids entirely.</p><h2 local-id="018ead46-3a56-31d0-aab1-76cbec972d9b" id="id-04-Collectionsanditeration-TrapsforSwiftdevelopers">Traps for Swift developers</h2><div class="table-wrap"><table data-layout="default" data-local-id="2525fa3b-9a86-3729-abd0-784d1df52de3" class="confluenceTable"><tbody><tr data-local-id="46313a3f-0c0e-346c-b216-365bb1746000"><th data-highlight-colour="#ffebe6" data-local-id="36c10ccd-a81c-376d-9583-27e52d1661d8" class="confluenceTh"><p local-id="81cbe606-9aef-330c-b003-a06dc846e0c7">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="3a6b59c0-61e4-3e48-b103-9ccf2446a2ec" class="confluenceTh"><p local-id="a8bfca36-23f1-303e-905e-5ccae4798480">What Python does</p></th><th data-highlight-colour="#ffebe6" data-local-id="f59f9fa1-7c58-334e-95f9-e483e2ca68c9" class="confluenceTh"><p local-id="88934093-68db-3e95-84b2-5049a6be31ac">How to spot it</p></th></tr><tr data-local-id="c88b6912-edcb-3390-818e-cdd4500e7091"><td data-highlight-colour="#f4f5f7" data-local-id="64ea1f19-115b-3dd9-9f57-c353b3896ebf" class="confluenceTd"><p local-id="22d01ad7-08ee-3df5-b8d5-f42a8e5308bf"><code>b = a</code> copies the collection</p></td><td data-local-id="afa5ba94-3e79-3353-88d4-b5becf02610a" class="confluenceTd"><p local-id="f7e2aeb1-a493-3384-bd4f-d7c4d22d7f4e">Both names share one object. Mutation shows through both</p></td><td data-local-id="9c761bfc-66e5-3614-8be4-290157ff7df2" class="confluenceTd"><p local-id="a5f2a598-6ab8-30f6-9b83-92bcb17a0750">A &quot;copy&quot; that changes when the original does, fix with <code>list(a)</code> or <code>deepcopy</code></p></td></tr><tr data-local-id="473969b1-a38c-3caa-975b-2dc063ea8d42"><td data-highlight-colour="#f4f5f7" data-local-id="979996f5-4c7a-30cc-9e81-9c07a3601cc7" class="confluenceTd"><p local-id="1fea76f3-a3ab-39a5-abf7-7577b54577ab"><code>{}</code> is an empty set</p></td><td data-local-id="9bc5b650-6c78-3f2c-bab9-b576a21de33a" class="confluenceTd"><p local-id="87aa00b7-c047-3103-844b-d736cd3b595c"><code>{}</code> is an empty dict</p></td><td data-local-id="7a509330-875d-3c14-ad20-1581b6659611" class="confluenceTd"><p local-id="1b80700e-ca4c-396a-8574-c92c9bb8a432"><code>type(x)</code> prints <code>dict</code>, write <code>set()</code></p></td></tr><tr data-local-id="6d705147-6f7e-3ac6-8a1c-775eabe6eae7"><td data-highlight-colour="#f4f5f7" data-local-id="cf8043fa-1125-3d71-9793-fa0d3c2cd5fb" class="confluenceTd"><p local-id="12abede6-60ab-38be-a032-ba1a88e1f8e1"><code>items.sort()</code> returns the sorted list</p></td><td data-local-id="6f98afe2-5f5a-32c4-8b7a-10de0d787841" class="confluenceTd"><p local-id="176bd202-50b6-3790-abfc-71884f93c4d3">In-place methods return <code>None</code></p></td><td data-local-id="6aa0fa4b-1a8b-3afd-a0aa-405af76f601a" class="confluenceTd"><p local-id="77dd2643-7a40-3e80-bb1a-b699f3bf58e6">A variable that is suddenly <code>None</code>, use <code>sorted()</code></p></td></tr><tr data-local-id="1e758d47-53ae-3685-9ae0-b587b0a2a7fb"><td data-highlight-colour="#f4f5f7" data-local-id="18e9861a-c84b-3f48-a54b-81a98c5a2a76" class="confluenceTd"><p local-id="7a25dac4-96cd-36ba-b572-651026f209c6">Out-of-range slice crashes</p></td><td data-local-id="fb11e07d-9bd3-3aa7-b601-cf59222cd526" class="confluenceTd"><p local-id="a4a0d9b9-2440-3c49-b569-20a147a6a8a7">Slices clamp silently. Only indexing raises</p></td><td data-local-id="81b4c9cf-0234-3689-80b8-a44c7087c79d" class="confluenceTd"><p local-id="b1d90cbf-aef8-31de-b0bb-84542567da48">Fewer items than expected with no error</p></td></tr><tr data-local-id="3883b2a8-68f3-384d-81fb-2922c763624f"><td data-highlight-colour="#f4f5f7" data-local-id="29790c89-e42a-339a-82d2-8ffa5141642f" class="confluenceTd"><p local-id="4828df41-81ff-3301-bf3f-ba1f501088e6">A list can be a dict key</p></td><td data-local-id="373b99d5-aca7-3c1f-b6d6-1ba3103acb3d" class="confluenceTd"><p local-id="5be600f0-1ffe-3843-ba0c-919789b3bb01">Keys must be hashable. Lists aren't, tuples are</p></td><td data-local-id="4478c467-4f61-377e-82e0-2bd95a999c28" class="confluenceTd"><p local-id="a121535b-3b12-3e5a-81d0-30325c52d848"><code>TypeError: unhashable type: 'list'</code></p></td></tr><tr data-local-id="f55ce20b-8425-3e08-ad2b-ef225b92cd3e"><td data-highlight-colour="#f4f5f7" data-local-id="cc0752d8-8bbc-3fc5-817d-04883c8579b7" class="confluenceTd"><p local-id="62aeb4e6-1718-3f2f-92fb-89932d0e31fd">A dict subscript returns an optional</p></td><td data-local-id="dbbf48c8-32b2-3539-882e-08349de6ce52" class="confluenceTd"><p local-id="90b001d4-2fc3-3546-a771-22c33c610e55">It raises <code>KeyError</code>. <code>.get</code> returns <code>None</code></p></td><td data-local-id="5082568c-344b-3981-a7ee-f59175918fb4" class="confluenceTd"><p local-id="09ce2797-b3d6-33cd-9e03-2de06d5fa0e8">Tracebacks ending in <code>KeyError</code></p></td></tr><tr data-local-id="e22f9bcc-17cb-3a12-86e6-0a7d50dbcdb5"><td data-highlight-colour="#f4f5f7" data-local-id="37aba048-49fd-3dc9-b41b-b09ada17aa07" class="confluenceTd"><p local-id="af1c359d-28f9-3ae0-806b-172141f55856">A generator can be iterated twice</p></td><td data-local-id="27f1300b-2a07-3bbe-8105-e208e9bc5ff1" class="confluenceTd"><p local-id="865cd9d3-2ce3-3eb5-8279-e8190158d99a">It is exhausted after one pass</p></td><td data-local-id="01a8b99b-efb6-3d67-9bc0-c61cc426f478" class="confluenceTd"><p local-id="a8f58265-7c20-30e8-b5ea-44e82bbae6b4">An empty second loop with no error</p></td></tr><tr data-local-id="58c2e6ba-8c91-3e5b-85bd-1feaef46bc08"><td data-highlight-colour="#f4f5f7" data-local-id="4cc942ca-718e-330d-a4b8-df48562bfc8b" class="confluenceTd"><p local-id="955b8c11-166f-32f9-80b4-0bbb92d46b78">Removing during iteration is safe</p></td><td data-local-id="f0450eef-f789-388c-a719-dc845d219846" class="confluenceTd"><p local-id="65c9e3d2-dbde-3000-ab2d-d3ea4f718f18">List iteration skips items after a removal</p></td><td data-local-id="56ae3705-2aa6-3fff-88ed-61315992e061" class="confluenceTd"><p local-id="f706a8f0-d160-3338-a847-59ab7f349796">Items that survive a filter, use a comprehension</p></td></tr><tr data-local-id="ac4929d0-ff9d-30fc-95e3-6dd0d31886fc"><td data-highlight-colour="#f4f5f7" data-local-id="93661f6e-abc5-3db4-8629-81dfbba147ea" class="confluenceTd"><p local-id="a913f603-fe1e-3623-aa01-02ee1693b2d5"><code>zip</code> checks lengths</p></td><td data-local-id="b9b18c42-4090-3189-9923-44e50b3313ba" class="confluenceTd"><p local-id="61bf52c9-94e3-311c-8865-d637d38108f7">It stops at the shortest input</p></td><td data-local-id="58341e35-6084-3c02-94f6-2bac532b6991" class="confluenceTd"><p local-id="9cb9c8c0-03e1-36d4-926b-87cd0e56cab2">Missing labels at the tail, pass <code>strict=True</code></p></td></tr></tbody></table></div><h2 local-id="ec9a5436-37af-39b6-956d-8855ca2d77fc" id="id-04-Collectionsanditeration-Goingfurther">Going further</h2><p local-id="b19abc03-7308-33a8-8387-1534e13c55ff"><code>sorted</code> is stable, so sorting by one key and then another produces a multi-key sort. <code>dict</code> views (<code>.keys()</code>, <code>.values()</code>, <code>.items()</code>) are live and set-like, which is why <code>a.keys() &amp; b.keys()</code> works. <code>collections.deque</code> gives O(1) appends and pops at both ends for queues. None of these is needed to read AI model code, and all three are one search away when you need them.</p><h2 local-id="b8a761c0-d89e-3dd2-bf3a-f1de49928572" id="id-04-Collectionsanditeration-References">References</h2><ol start="1" local-id="203b965b-9a4f-37e9-94a4-fb12fd14bc62"><li local-id="c7934dd2-49fe-326e-a2d1-84da75775140"><p local-id="3d305685-4932-35f6-bd89-91ce995614d3">Python Software Foundation. &quot;Data Structures&quot;, The Python Tutorial. The official walkthrough of lists, tuples, sets, dicts, and comprehensions. <a class="external-link" href="https://docs.python.org/3/tutorial/datastructures.html" rel="nofollow">https://docs.python.org/3/tutorial/datastructures.html</a></p></li><li local-id="c22c53b5-0aab-30c7-bef2-1fcf24ed7f6b"><p local-id="915c3eb8-ba3a-3f03-89d7-920fcacc016e">Python Software Foundation. &quot;collections, Container datatypes&quot;. <code>Counter</code>, <code>defaultdict</code>, and <code>deque</code> reference. <a class="external-link" href="https://docs.python.org/3/library/collections.html" rel="nofollow">https://docs.python.org/3/library/collections.html</a></p></li><li local-id="4c4ded6b-af11-3423-af1e-33c78eae591f"><p local-id="ea1dd744-c8c3-3875-9993-0e02a39c1317">Python Software Foundation. &quot;itertools, Functions creating iterators for efficient looping&quot;. <code>chain</code>, <code>islice</code>, and <code>batched</code>. <a class="external-link" href="https://docs.python.org/3/library/itertools.html" rel="nofollow">https://docs.python.org/3/library/itertools.html</a></p></li><li local-id="f92e1770-a485-3510-ba0d-b542fdb61dca"><p local-id="51655f81-960f-36a1-a00e-ebf80b414979">Python Software Foundation. &quot;Iterator Types&quot;, Built-in Types. The <code>__iter__</code> and <code>__next__</code> protocol that <code>for</code> relies on. <a class="external-link" href="https://docs.python.org/3/builtins/stdtypes.html" rel="nofollow">https://docs.python.org/3/builtins/stdtypes.html</a></p></li><li local-id="106fb53a-70cf-3b50-b1bd-520b98178b3c"><p local-id="e13098c0-7fa4-3600-8748-556db4edb3a4">Python Software Foundation. &quot;copy, Shallow and deep copy operations&quot;. When a shallow copy is enough and when it isn't. <a class="external-link" href="https://docs.python.org/3/library/copy.html" rel="nofollow">https://docs.python.org/3/library/copy.html</a></p></li><li local-id="f98ff5a3-6758-38e2-9e2f-771c03bc7743"><p local-id="93b7fbfb-eec2-35fe-a608-0d91171eef64">Neil Schemenauer, Tim Peters, Magnus Lie Hetland. &quot;PEP 255, Simple Generators&quot;. The design rationale for <code>yield</code> and lazy iteration. <a class="external-link" href="https://peps.python.org/pep-0255/" rel="nofollow">https://peps.python.org/pep-0255/</a></p></li><li local-id="84d87cb7-9b15-30cd-948e-88bd94cd75dd"><p local-id="a4af9db7-0a5b-36ac-8d19-8fefa75f0bc2">PyTorch. &quot;torch.utils.data&quot;. How <code>DataLoader</code> builds on <code>__len__</code>, <code>__getitem__</code>, and batching. <a class="external-link" href="https://docs.pytorch.org/docs/stable/data.html" rel="nofollow">https://docs.pytorch.org/docs/stable/data.html</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="49f329ef-1a76-35d0-ac79-edfaa27c2c8e"/><div class="table-wrap"><table data-layout="default" data-local-id="f23f95fa-406d-337f-b189-0efa564f8377" class="confluenceTable"><tbody><tr data-local-id="56ebcf4c-9ed7-3fa8-89f3-86ce4f145068"><td data-local-id="7b0fea99-21b7-362a-b30f-92a5aafbee53" class="confluenceTd"><p local-id="bb058a6f-63ad-3046-b6fd-6205989f67cd">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">03</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">03 - Functions, closures, and higher-order functions</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="b8c94052-27ee-303f-9d26-0edfe92017cb" class="confluenceTd"><p local-id="395d499b-3466-3df1-a262-5f48c6db6b60">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">All pages</a></p></td><td data-local-id="cb6b0f2f-243e-369b-ba26-c71f6d0cc1d6" class="confluenceTd"><p local-id="0958cfd6-a462-3f0c-ae84-ece277e9456a">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">05</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">05 - Types and typing</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div>

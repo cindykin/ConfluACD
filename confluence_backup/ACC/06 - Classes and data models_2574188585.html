@@ -1,0 +1,389 @@
+<meta charset="utf-8"><h1>06 - Classes and data models</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="8c2669b7a421" class="confluenceTable"><tbody><tr data-local-id="a9995aecedb6"><td data-highlight-colour="#f4f5f7" data-local-id="0a68521488b2" class="confluenceTd"><p local-id="4021fe5a9e39"><strong>Block</strong></p></td><td data-local-id="a5f87acbd01a" class="confluenceTd"><p local-id="fcc9a0fa2f06"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">LANGUAGE</span>
+ Language</p></td></tr><tr data-local-id="df587b0abb11"><td data-highlight-colour="#f4f5f7" data-local-id="70c7c598b9e6" class="confluenceTd"><p local-id="2f085d0e7612"><strong>Builds on</strong></p></td><td data-local-id="77423ab8d626" class="confluenceTd"><p local-id="e3f4abf9188a"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+ Structs and classes, initializers, computed properties, Equatable, callAsFunction, access control</p></td></tr><tr data-local-id="3dfdee6178a3"><td data-highlight-colour="#f4f5f7" data-local-id="5f0a899278a7" class="confluenceTd"><p local-id="c874b0707acd"><strong>Introduces</strong></p></td><td data-local-id="ed0b9a39f6aa" class="confluenceTd"><p local-id="61820dd1eb2e"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+ Explicit self, attributes by assignment, dunder protocol methods, dataclasses, Pydantic</p></td></tr><tr data-local-id="ef248ae2ec41"><td data-highlight-colour="#f4f5f7" data-local-id="34bb2c301b9d" class="confluenceTd"><p local-id="7ad44054bdbd"><strong>Why it matters for AI</strong></p></td><td data-local-id="6aaebfeeec20" class="confluenceTd"><p local-id="826caefb179d">Every model is a class with __init__ and forward. Every dataset has __len__ and __getitem__.</p></td></tr><tr data-local-id="51bd8ee9e490"><td data-highlight-colour="#f4f5f7" data-local-id="54fe414e78e1" class="confluenceTd"><p local-id="14f8d51f49af"><strong>Related pages</strong></p></td><td data-local-id="1a1f112587e2" class="confluenceTd"><p local-id="0e4b1d6b16c9"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">05 - Types and typing</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745/12+-+Python+for+AI+ML+the+ecosystem+map" data-linked-resource-id="2574450745" data-linked-resource-version="2" data-linked-resource-type="page">12 - Python for AI/ML, the ecosystem map</a></p></td></tr></tbody></table></div><p local-id="a74def87cf88"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611379225 {padding: 0px;}
+div.rbtoc1798611379225 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611379225 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611379225'>
+<ul class='toc-indentation'>
+<li><a href='#id-06-Classesanddatamodels-WhatyoualreadyknowfromSwift'>What you already know from Swift</a></li>
+<li><a href='#id-06-Classesanddatamodels-Aclass,aninitializer,andtheexplicitself'>A class, an initializer, and the explicit self</a></li>
+<li><a href='#id-06-Classesanddatamodels-Classattributesandthesharedmutabletrap'>Class attributes and the shared mutable trap</a></li>
+<li><a href='#id-06-Classesanddatamodels-Propertiesandotherdecoratedmethods'>Properties and other decorated methods</a></li>
+<li><a href='#id-06-Classesanddatamodels-Dundermethods:thePython“protocols”'>Dunder methods: the Python “protocols”</a></li>
+<li><a href='#id-06-Classesanddatamodels-Inheritancewithoutkeywords'>Inheritance without keywords</a></li>
+<li><a href='#id-06-Classesanddatamodels-Noaccesscontrol'>No access control</a></li>
+<li><a href='#id-06-Classesanddatamodels-Dataclassesarerecords'>Dataclasses are records</a></li>
+<li><a href='#id-06-Classesanddatamodels-Pydantic'>Pydantic</a></li>
+<li><a href='#id-06-Classesanddatamodels-Configobjects'>Config objects</a></li>
+<li><a href='#id-06-Classesanddatamodels-AIscriptclassshapes'>AI script class shapes</a></li>
+<li><a href='#id-06-Classesanddatamodels-TrapsforSwiftdevelopers'>Traps for Swift developers</a></li>
+<li><a href='#id-06-Classesanddatamodels-Goingfurther'>Going further</a></li>
+<li><a href='#id-06-Classesanddatamodels-References'>References</a></li>
+</ul>
+</div><p local-id="a1e70a8ecde2">Every model, dataset, and configuration object in AI model code is a Python class, and each one uses the same handful of special methods. Reading AI model code involves reading a data record, a container that answers <code>len()</code> and indexing, and a callable module that runs a computation.</p><h2 local-id="99c60564a9f6" id="id-06-Classesanddatamodels-WhatyoualreadyknowfromSwift">What you already know from Swift</h2><p local-id="8162eb7426a3">Swift gives you two kinds of nominal types with stored state: <code>structs</code> and <code>classes</code>. </p><p local-id="7af6bc968510">A <code>struct</code> has value semantics: assignment copies, <code>let</code> freezes the entire value, and mutation requires <code>mutating</code>. A <code>class</code> has reference semantics: assignment shares references, <code>init</code> must set every stored property before <code>self</code> is usable, and inheritance is single, with <code>override</code> and <code>final</code> enforced by the compiler.</p><p local-id="2fdb3484f9b9">Computed properties, property observers, subscripts, <code>callAsFunction</code>, and protocol conformances such as <code>Equatable</code>, <code>Hashable</code>, and <code>CustomStringConvertible</code> are how a type participates in the language's syntax. The compiler enforces access control (private, fileprivate, internal, public).</p><p local-id="6f2f253f728d">Python has one kind of user-defined type, and it always has reference semantics. Everything else on the list above exists, but the mechanism is different: there is no stored-property declaration, no compiler-enforced access control, and conformance to &quot;protocols&quot; such as being iterable or hashable happens by defining methods with double-underscore names. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a> established that names bind to objects and that mutability belongs to the type. This page builds the types.</p><h2 local-id="e3915b16bf46" id="id-06-Classesanddatamodels-Aclass,aninitializer,andtheexplicitself">A class, an initializer, and the explicit self</h2><p local-id="d95843edd692">The smallest useful class in the review triage pipeline holds one review.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="352c33cf7d10"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">final class Review {
+    let id: Int
+    let text: String
+    var label: String?
+
+    init(id: Int, text: String, label: String? = nil) {
+        self.id = id
+        self.text = text
+        self.label = label
+    }
+
+    func mark(as label: String) {
+        self.label = label
+    }
+}
+
+let review = Review(id: 1, text: &quot;Crashes on launch&quot;)
+review.mark(as: &quot;bug&quot;)</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="f4c78e3b79de"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Review:
+    def __init__(self, id: int, text: str, label: str | None = None):
+        self.id = id
+        self.text = text
+        self.label = label
+
+    def mark(self, label: str) -&gt; None:
+        self.label = label
+
+review = Review(1, &quot;Crashes on launch&quot;)
+review.mark(&quot;bug&quot;)</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="153740a682b6">Between the two languages, three things differ.</p><p local-id="6fa063dbba8f"><strong>No stored property declarations.</strong> The Swift class lists <code>id</code>, <code>text</code>, and <code>label</code> before <code>init</code>. The Python class lists nothing. An <strong>instance attribute</strong> comes into existence the first time something assigns to it, and the conventional place for that is <code>__init__</code>. Nothing stops a method, or code outside the class, from adding <code>review.priority = 3</code> later. Python trusts the caller: the class body describes behavior, and the instance dictionary describes state. Type checkers and editors infer the attribute set from <code>__init__</code>, which is why hinting the parameters there matters (see <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">page 05</a>).</p><p local-id="e887258aeedf"><code>__init__</code><strong> isn't the constructor.</strong> By the time <code>__init__</code> runs, the object already exists. <code>Review(1, &quot;text&quot;)</code> calls <code>type.__call__</code>, which allocates through <code>__new__</code> and then calls <code>__init__</code> to fill in state. In practice, you write <code>__init__</code> and forget <code>__new__</code> exists, but it explains why <code>__init__</code> returns <code>None</code> and why there is no &quot;all properties must be set before use&quot; rule: <code>self</code> is fully usable from the first line.</p><p local-id="c7527ae34078"><code>self</code><strong> is explicit.</strong> A method is an ordinary function stored on the class. <code>review.mark(&quot;bug&quot;)</code> is sugar for <code>Review.mark(review, &quot;bug&quot;)</code>: attribute lookup finds the function on the class, sees that it was accessed through an instance, and binds the instance as the first argument. It is also why forgetting <code>self</code> in a signature gives the confusing message <code>mark() takes 1 positional argument but 2 were given</code>: the instance was passed, and the function had no slot for it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">&gt;&gt;&gt; Review.mark
+&lt;function Review.mark at 0x104ac0e00&gt;
+&gt;&gt;&gt; review.mark
+&lt;bound method Review.mark of &lt;__main__.Review object at 0x104ab1d90&gt;&gt;
+&gt;&gt;&gt; Review.mark(review, &quot;bug&quot;) is review.mark(&quot;bug&quot;)
+True</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="8e2c7892a8c0"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ Reading <code>self.label</code> inside a method as if <code>label</code> alone would work. Swift resolves bare <code>label</code> to the property. Python resolves bare <code>label</code> to a local or global name and never looks at the instance. Python has no implicit receiver, and every attribute access names its object.</p></div></div><h2 local-id="84b71d5b487b" id="id-06-Classesanddatamodels-Classattributesandthesharedmutabletrap">Class attributes and the shared mutable trap</h2><p local-id="36115df5359e">A name assigned in the class body, outside any method, is a <strong>class attribute</strong>. It lives on the class object and is shared by every instance.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Review:
+    labels = [&quot;bug&quot;, &quot;feature&quot;, &quot;praise&quot;, &quot;other&quot;]   # class attribute, shared
+    count = 0
+
+    def __init__(self, text: str):
+        self.text = text            # instance attribute, per object
+        Review.count += 1</pre>
+</div></div><p local-id="fcfe8b9b8c1c">Reading <code>review.labels</code> finds nothing on the instance, then falls back to the class. That lookup order is convenient for constants and for counters. It is a trap when the class attribute is mutable and a method mutates it through <code>self</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Triage:
+    history = []                       # one list, created once
+
+    def record(self, label: str) -&gt; None:
+        self.history.append(label)     # finds the class list and mutates it
+
+a = Triage()
+b = Triage()
+a.record(&quot;bug&quot;)
+print(b.history)                       # [&#39;bug&#39;]: b sees a&#39;s history</pre>
+</div></div><p local-id="74c104d84e08">The class body executes once, when the <code>class</code> statement runs, so <code>[]</code> is evaluated once and that one list is shared. The fix is to create per-instance state in <code>__init__</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Triage:
+    def __init__(self) -&gt; None:
+        self.history: list[str] = []</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="503539544242"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ Declaring attributes at class level because it looks like a Swift stored property list. <code>labels: list[str] = []</code> in a class body is an annotation plus a shared class attribute, not a per-instance default. Python evaluates the class body as ordinary code, top to bottom, exactly once.</p></div></div><h2 local-id="f7b6ba7a0a1f" id="id-06-Classesanddatamodels-Propertiesandotherdecoratedmethods">Properties and other decorated methods</h2><p local-id="d7d46e5cf4e2">Swift computed properties map to <code>@property</code>. The getter is a method with no arguments beyond <code>self</code>, and the setter is a second method decorated with the property's <code>.setter</code>.</p></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="a027d1646958"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span></p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="ef38c1d46f10"> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Review {
+    var text: String
+    var wordCount: Int { text.split(separator: &quot; &quot;).count }
+    var normalized: String {
+        get { text.lowercased() }
+        set { text = newValue }
+    }
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="e300ce7061b5"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Review:
+    def __init__(self, text: str) -&gt; None:
+        self.text = text
+
+    @property
+    def word_count(self) -&gt; int:
+        return len(self.text.split())
+
+    @property
+    def normalized(self) -&gt; str:
+        return self.text.lower()
+
+    @normalized.setter
+    def normalized(self, value: str) -&gt; None:
+        self.text = value
+
+r = Review(&quot;Crashes on launch&quot;)
+r.word_count          # 3, no parentheses
+r.normalized = &quot;fixed&quot;</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="edc119b17ff9">Callers read <code>r.word_count</code> without parentheses, exactly like a Swift computed property. The Python idiom is to start with a plain attribute and add @property only when you need a computation. Because the call syntax doesn't change, that refactor breaks no callers. Do not write <code>get_x</code> and <code>set_x</code> methods, because that is Java style, and Python readers will assume something unusual is happening.</p><p local-id="319f8cbfbe5b">Two more decorators appear constantly in AI model code:</p><ul local-id="607a041516c7"><li local-id="d5724085d72b"><p local-id="9006e4c626fc"><code>@classmethod</code> receives the class as <code>cls</code> instead of an instance. Use it for alternative constructors: <code>TrainConfig.from_json(path)</code> or <code>AutoModel.from_pretrained(name)</code> in Hugging Face, which is why you see <code>Class.from_something(...)</code> everywhere.</p></li><li local-id="9484576d6329"><p local-id="7f8fb2b5fd3c"><code>@staticmethod</code> receives neither. It is a plain function namespaced inside the class, used for helpers that belong with the type but need no state.</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+from pathlib import Path
+
+class TrainConfig:
+    def __init__(self, learning_rate: float = 1e-3, epochs: int = 5) -&gt; None:
+        self.learning_rate = learning_rate
+        self.epochs = epochs
+
+    @classmethod
+    def from_json(cls, path: str | Path) -&gt; &quot;TrainConfig&quot;:
+        data = json.loads(Path(path).read_text())
+        return cls(**data)
+
+    @staticmethod
+    def default_path() -&gt; Path:
+        return Path(&quot;configs/train.json&quot;)</pre>
+</div></div><p local-id="7af66d2760e6"><code>cls(**data)</code> unpacks the dictionary into keyword arguments (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a>), so a JSON file with the same keys as the initializer becomes a config object in one line.</p><h2 local-id="adc02704d3aa" id="id-06-Classesanddatamodels-Dundermethods:thePython“protocols”">Dunder methods: the Python “protocols”</h2><p local-id="1f2bc5bdcf98">Swift types join the language's syntax through protocol conformance. <code>Equatable</code> enables <code>==</code>, <code>Sequence</code> enables <code>for in</code>, <code>callAsFunction</code> enables <code>value(args)</code>. Python does the same through <strong>special methods</strong>, also called <strong>dunder methods</strong> for their double underscores. There is no conformance declaration, and defining the method is the conformance. This is duck typing applied to syntax.</p><div class="table-wrap"><table data-layout="default" data-local-id="9b593e6fdefa" class="confluenceTable"><tbody><tr data-local-id="6bbd66d5af31"><th data-highlight-colour="#deebff" data-local-id="5e2851cdb808" class="confluenceTh"><p local-id="edfe05bf80f6">Swift</p></th><th data-highlight-colour="#deebff" data-local-id="4b654cd3cd0f" class="confluenceTh"><p local-id="ba7b7e8fe12e">Python</p></th><th data-highlight-colour="#deebff" data-local-id="c09cd30c4e9a" class="confluenceTh"><p local-id="ba627dd116ab">Enables</p></th></tr><tr data-local-id="e44054ddbbcc"><td data-highlight-colour="#f4f5f7" data-local-id="4c0fa4cafe3e" class="confluenceTd"><p local-id="41c9bed464f8"><code>CustomStringConvertible.description</code></p></td><td data-local-id="b66b74ec3c95" class="confluenceTd"><p local-id="08532feb5f06"><code>__repr__</code>, <code>__str__</code></p></td><td data-local-id="db137beb6a2b" class="confluenceTd"><p local-id="e3f39385ce7e"><code>repr(x)</code>, <code>print(x)</code>, debugger display</p></td></tr><tr data-local-id="c354072b0a8a"><td data-highlight-colour="#f4f5f7" data-local-id="0a2b6e390294" class="confluenceTd"><p local-id="e583e1ea4398"><code>Equatable</code></p></td><td data-local-id="e068d8360312" class="confluenceTd"><p local-id="2ef0046b0a46"><code>__eq__</code></p></td><td data-local-id="cf496dfa2505" class="confluenceTd"><p local-id="3b3bf84bdca5"><code>==</code> and <code>!=</code></p></td></tr><tr data-local-id="0688592201ae"><td data-highlight-colour="#f4f5f7" data-local-id="aad7f9b7b8dc" class="confluenceTd"><p local-id="f48513437ce1"><code>Hashable</code></p></td><td data-local-id="a0769847cb3a" class="confluenceTd"><p local-id="d9fef6549c67"><code>__hash__</code></p></td><td data-local-id="2983a171a678" class="confluenceTd"><p local-id="f8c353753d2c">dict keys, set members</p></td></tr><tr data-local-id="8d33730372dd"><td data-highlight-colour="#f4f5f7" data-local-id="f833fb395afc" class="confluenceTd"><p local-id="eb63399015c0"><code>Comparable</code></p></td><td data-local-id="053287c5835a" class="confluenceTd"><p local-id="1eabe66d8c65"><code>__lt__</code> and friends</p></td><td data-local-id="e288b213247d" class="confluenceTd"><p local-id="a947d325f44a"><code>&lt;</code>, <code>sorted()</code></p></td></tr><tr data-local-id="ad5a19620112"><td data-highlight-colour="#f4f5f7" data-local-id="ac98ca596b2c" class="confluenceTd"><p local-id="504799b58654"><code>count</code></p></td><td data-local-id="8547c284692f" class="confluenceTd"><p local-id="6ddc722fa0ca"><code>__len__</code></p></td><td data-local-id="44e728788110" class="confluenceTd"><p local-id="b2cd1a523a1c"><code>len(x)</code></p></td></tr><tr data-local-id="8545a84efecd"><td data-highlight-colour="#f4f5f7" data-local-id="d7cf850bf25d" class="confluenceTd"><p local-id="3ed57d1babc4"><code>subscript</code></p></td><td data-local-id="8f8df54be583" class="confluenceTd"><p local-id="c5e13666e572"><code>__getitem__</code>, <code>__setitem__</code></p></td><td data-local-id="728d1992f580" class="confluenceTd"><p local-id="95e7d4e1174f"><code>x[i]</code>, <code>x[i] = v</code>, slicing</p></td></tr><tr data-local-id="e1bf18e53e08"><td data-highlight-colour="#f4f5f7" data-local-id="4bafad3f0bbd" class="confluenceTd"><p local-id="3a45d8b4c8ef"><code>Sequence</code> / <code>IteratorProtocol</code></p></td><td data-local-id="c19de31a2574" class="confluenceTd"><p local-id="984552a14eb8"><code>__iter__</code>, <code>__next__</code></p></td><td data-local-id="25ef940839b9" class="confluenceTd"><p local-id="f3f9b286e2cf"><code>for item in x</code></p></td></tr><tr data-local-id="fcdbc1d9fa43"><td data-highlight-colour="#f4f5f7" data-local-id="c25cd8c8e1df" class="confluenceTd"><p local-id="23347d00e282"><code>contains</code></p></td><td data-local-id="482c83a4fe42" class="confluenceTd"><p local-id="c9918491069b"><code>__contains__</code></p></td><td data-local-id="f40f49f5cdcb" class="confluenceTd"><p local-id="7a09460107e6"><code>item in x</code></p></td></tr><tr data-local-id="f715f86e7bef"><td data-highlight-colour="#f4f5f7" data-local-id="0ad52fb197fa" class="confluenceTd"><p local-id="008b197abc15"><code>callAsFunction</code></p></td><td data-local-id="00927ba6318b" class="confluenceTd"><p local-id="df2abde6b5c0"><code>__call__</code></p></td><td data-local-id="56985d0e4000" class="confluenceTd"><p local-id="c5d7d4841db5"><code>x(args)</code></p></td></tr><tr data-local-id="4721ab4ec869"><td data-highlight-colour="#f4f5f7" data-local-id="ebabaf9095f3" class="confluenceTd"><p local-id="99b1500ef0c8">operator overloads</p></td><td data-local-id="08f02c200dd9" class="confluenceTd"><p local-id="309129ceae89"><code>__add__</code>, <code>__mul__</code>, <code>__matmul__</code></p></td><td data-local-id="43b0c25486e9" class="confluenceTd"><p local-id="683dbbaca68a"><code>+</code>, <code>*</code>, <code>@</code></p></td></tr><tr data-local-id="490c741de880"><td data-highlight-colour="#f4f5f7" data-local-id="9b25f8999789" class="confluenceTd"><p local-id="7b6918ac9438">(none)</p></td><td data-local-id="87cd53645716" class="confluenceTd"><p local-id="a78acba8cd75"><code>__bool__</code></p></td><td data-local-id="1dd9f1274beb" class="confluenceTd"><p local-id="6d3ad356d760"><code>if x:</code> truthiness</p></td></tr><tr data-local-id="0f360dde747a"><td data-highlight-colour="#f4f5f7" data-local-id="9bcefbb325a2" class="confluenceTd"><p local-id="867d5d8dd266"><code>defer</code> scope (loosely)</p></td><td data-local-id="73cece16d333" class="confluenceTd"><p local-id="2caf81e918a0"><code>__enter__</code>, <code>__exit__</code></p></td><td data-local-id="348934e75e2f" class="confluenceTd"><p local-id="13b20ab90fbd"><code>with x:</code> (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">page 07</a>)</p></td></tr></tbody></table></div><p local-id="81737f816d94">The rules worth knowing:</p><ul local-id="9908ed7b86be"><li local-id="15c044e03be0"><p local-id="76dab2ee1b79"><code>__repr__</code> should be unambiguous and ideally look like the constructor call. <code>__str__</code> is for humans and falls back to <code>__repr__</code> when missing. Define <code>__repr__</code> first. It shows up in tracebacks and notebooks.</p></li><li local-id="85a1721d308d"><p local-id="5392f008f14d">Defining <code>__eq__</code> sets <code>__hash__</code> to <code>None</code>, so the instances stop being usable as dict keys or set members. If equality and hashing should agree, define both. This mirrors Swift's rule that <code>Hashable</code> refines <code>Equatable</code>, enforced the other way around.</p></li><li local-id="124c47257972"><p local-id="ab8f48b5e19f"><code>__len__</code> must return an integer, and if <code>__bool__</code> is missing Python uses <code>__len__</code> for truthiness: an empty container is falsy. That is why <code>if reviews:</code> works on a list and why NumPy arrays raise on the same line (their truth value is ambiguous, so they refuse. See <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574909515/11+-+NumPy+for+Swift+developers" data-linked-resource-id="2574909515" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a>).</p></li><li local-id="30764bc98247"><p local-id="d9c0f848ef3b"><code>__getitem__</code> receives whatever was inside the brackets: an <code>int</code>, a <code>slice</code> object, a tuple for <code>x[i, j]</code>. That single method is why NumPy indexing can be so expressive.</p></li><li local-id="7681074d9297"><p local-id="f69c485547ac"><code>__call__</code> turns an instance into a function. PyTorch and MLX modules use it so <code>model(batch)</code> reads as a computation.</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Review:
+    def __init__(self, id: int, text: str, label: str | None = None) -&gt; None:
+        self.id = id
+        self.text = text
+        self.label = label
+
+    def __repr__(self) -&gt; str:
+        return f&quot;Review(id={self.id!r}, text={self.text!r}, label={self.label!r})&quot;
+
+    def __eq__(self, other: object) -&gt; bool:
+        if not isinstance(other, Review):
+            return NotImplemented
+        return self.id == other.id
+
+    def __hash__(self) -&gt; int:
+        return hash(self.id)
+
+    def __len__(self) -&gt; int:
+        return len(self.text.split())
+
+    def __contains__(self, word: str) -&gt; bool:
+        return word.lower() in self.text.lower()
+
+r = Review(1, &quot;Crashes on launch&quot;)
+len(r)                 # 3
+&quot;crashes&quot; in r         # True
+{r: &quot;bug&quot;}             # hashable, so usable as a key</pre>
+</div></div><p local-id="21d1d98d3333">Returning <code>NotImplemented</code> (not raising) from <code>__eq__</code> for a foreign type lets Python try the reflected comparison on the other operand and fall back to identity. It is the polite protocol. Copy it.</p><h2 local-id="cde833c45b19" id="id-06-Classesanddatamodels-Inheritancewithoutkeywords">Inheritance without keywords</h2><p local-id="bb4f3ffc0c8f">Python inheritance looks like Swift's with the safety rails removed.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">class Classifier:
+    def __init__(self, labels: list[str]) -&gt; None:
+        self.labels = labels
+
+    def predict(self, text: str) -&gt; str:
+        raise NotImplementedError
+
+class KeywordClassifier(Classifier):
+    def __init__(self, labels: list[str], keywords: dict[str, list[str]]) -&gt; None:
+        super().__init__(labels)          # not automatic
+        self.keywords = keywords
+
+    def predict(self, text: str) -&gt; str:
+        lowered = text.lower()
+        for label, words in self.keywords.items():
+            if any(word in lowered for word in words):
+                return label
+        return &quot;other&quot;
+
+clf = KeywordClassifier([&quot;bug&quot;, &quot;feature&quot;], {&quot;bug&quot;: [&quot;crash&quot;, &quot;freeze&quot;]})
+isinstance(clf, Classifier)        # True</pre>
+</div></div><ul local-id="42ff180f33f3"><li local-id="e384ef87eb23"><p local-id="104e6ab3cf93">There is no <code>override</code> keyword. Defining a method with the same name replaces it, silently. Misspell <code>predict</code> in the subclass, and the base version keeps running. A type checker catches this only if the base method is hinted and the tool is configured to check overrides.</p></li><li local-id="e08b367e1726"><p local-id="ad009049adf6">There is no <code>final</code>. Any class can be subclassed. <code>typing.final</code> exists as a hint for checkers.</p></li><li local-id="c77be381c478"><p local-id="6f88284761a9"><code>super().__init__()</code> is a normal call that you must write. Swift calls the designated initializer chain for you and refuses to compile without it. Python happily lets a subclass skip the base initializer and then fail later with <code>AttributeError</code>. The reason is the same as everywhere in this page: <code>__init__</code> is a method, and calling a method is the caller's job.</p></li><li local-id="32afbdaaac9d"><p local-id="b89157b1192a">Multiple inheritance exists, and libraries use it for mixins (a class that adds one behavior, such as <code>PyTorchModelHubMixin</code> in Hugging Face). Read it as &quot;also gets these methods&quot; and don't write it until you need it. Method resolution order is deterministic (<code>Class.__mro__</code>) and rarely surprising for mixins.</p></li></ul><p local-id="2864f72b51be"><code>isinstance(x, Base)</code> is the Python <code>is</code> check, and <code>isinstance(x, (A, B))</code> accepts a tuple. Prefer duck typing or a <code>Protocol</code> (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">page 05</a>) when you only need a method to exist.</p><h2 local-id="0f2ea15879ef" id="id-06-Classesanddatamodels-Noaccesscontrol">No access control</h2><p local-id="52dc573bfa04">Python has no <code>private</code>. It has a convention and one mechanism:</p><ul local-id="ac556aa7f106"><li local-id="b2fe4881a4a1"><p local-id="0d7df411854d">A single leading underscore, <code>_cache</code>, means &quot;internal, do not rely on this&quot;. Editors dim it, <code>from module import *</code> skips it, and reviewers will ask why you touched it. Nothing enforces it.</p></li><li local-id="aeaaf03cea75"><p local-id="3bc7862656bb">A double leading underscore, <code>__cache</code>, triggers <strong>name mangling</strong>: inside class <code>Model</code> the attribute is stored as <code>_Model__cache</code>. This exists to avoid accidental clashes in subclasses, not to hide data. <code>obj._Model__cache</code> is still reachable. Library code uses it rarely, and you should not reach for it.</p></li></ul><p local-id="4eaf7bd0288c">Python trusts the caller because the language has no compilation step that could enforce a boundary, and because monkeypatching, testing, and debugging all rely on being able to reach inside. The cost is that &quot;private&quot; is a social contract, while the benefit is that a training script can inspect <code>model._modules</code> or patch <code>tokenizer._pad_token</code> when a library hasn't exposed what you need.</p><p local-id="cf79a8a2d570"><code>__slots__ = (&quot;id&quot;, &quot;text&quot;, &quot;label&quot;)</code> in a class body replaces the per-instance dictionary with fixed storage. It saves memory for millions of small objects and forbids new attributes. Performance-sensitive libraries use it, but you'll rarely need to write it.</p><h2 local-id="a2fb50bd04aa" id="id-06-Classesanddatamodels-Dataclassesarerecords">Dataclasses are records</h2><p local-id="5ef92c80a5c1">Writing <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> by hand for every record is boilerplate. <code>@dataclass</code> generates them from annotated class attributes.</p></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="9b6af410ac5e"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span></p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="9b8a876f34f9"> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Review: Equatable, Hashable {
+    let id: Int
+    let text: String
+    var label: String? = nil
+    var tags: [String] = []
+}
+
+var a = Review(id: 1, text: &quot;Crashes on launch&quot;)
+var b = a          // independent copy
+b.tags.append(&quot;ios&quot;)
+a.tags.isEmpty     // true</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="909c900ef919"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from dataclasses import dataclass, field, asdict, replace
+
+@dataclass
+class Review:
+    id: int
+    text: str
+    label: str | None = None
+    tags: list[str] = field(default_factory=list)
+
+a = Review(1, &quot;Crashes on launch&quot;)
+b = a                  # same object
+b.tags.append(&quot;ios&quot;)
+a.tags                 # [&#39;ios&#39;]: a sees it
+c = replace(a, label=&quot;bug&quot;)   # new object, other fields copied
+asdict(c)              # {&#39;id&#39;: 1, &#39;text&#39;: ..., &#39;label&#39;: &#39;bug&#39;, &#39;tags&#39;: [&#39;ios&#39;]}</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="88bd25a24478">What the decorator generates: <code>__init__</code> with one parameter per annotated field, in declaration order, with the defaults you wrote. <code>__repr__</code> prints every field. <code>__eq__</code> compares fields as a tuple. Add <code>order=True</code> for <code>&lt;</code> and friends. Add <code>frozen=True</code> to make assignment raise. A frozen dataclass also generates <code>__hash__</code>, so frozen instances can be dict keys.</p><p local-id="8326b1132c5f">Annotations make this work. A dataclass reads <code>__annotations__</code> at class creation time and builds methods from it. This is one of the few places where type hints change runtime behavior (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">page 05</a> covers the others).</p><p local-id="67e22e292ad5">Two rules from the Swift comparison:</p><ul local-id="9fb9eff47668"><li local-id="cb0f29ba48b6"><p local-id="d3fd2b1a7782"><strong>A dataclass is a reference type.</strong> <code>b = a</code> shares. <code>frozen=True</code> prevents <code>a.label = &quot;bug&quot;</code> but does nothing about <code>a.tags.append(...)</code>, because the list inside is its own mutable object. Python has no value semantics. The closest idiom is &quot;never mutate, always <code>replace</code>&quot;, which is what <code>frozen</code> nudges you toward.</p></li><li local-id="3c9a91ba6992"><p local-id="44bf9c79ee97"><strong>Mutable defaults need </strong><code>default_factory</code><strong>.</strong> <code>tags: list[str] = []</code> raises <code>ValueError: mutable default</code> at class creation, because the dataclass machinery knows about the shared-default trap from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a> and refuses. <code>field(default_factory=list)</code> calls <code>list()</code> per instance.</p></li></ul><p local-id="f2b9e82ecd82"><code>__post_init__</code> runs after the generated <code>__init__</code> and is where validation and derived fields go:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from dataclasses import dataclass, field
+
+@dataclass
+class Review:
+    id: int
+    text: str
+    label: str | None = None
+    word_count: int = field(init=False)
+
+    def __post_init__(self) -&gt; None:
+        if not self.text.strip():
+            raise ValueError(f&quot;review {self.id} has empty text&quot;)
+        self.word_count = len(self.text.split())</pre>
+</div></div><p local-id="a0b9d93e6e5e"><code>field(init=False)</code> keeps <code>word_count</code> out of the initializer's parameters while still making it a field for <code>__repr__</code> and <code>__eq__</code>.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="006e7a4f3908"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>  Expecting <code>@dataclass</code> to give you Swift struct semantics. It gives you the generated methods and nothing about copying. Two names bound to one dataclass instance are two views of one object, because every Python name is a reference.</p></div></div><h2 local-id="9f59f69984f5" id="id-06-Classesanddatamodels-Pydantic">Pydantic</h2><p local-id="20ea7f981cf6"><code>pydantic</code> is a third-party library that looks like a dataclass and adds runtime validation and conversion. You will see it in FastAPI request models, LLM tool schemas (an OpenAI-style function definition is generated from a BaseModel), pydantic-settings for environment configuration, and a growing number of training configs.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from pydantic import BaseModel, Field
+
+class TrainConfig(BaseModel):
+    learning_rate: float = Field(default=1e-3, gt=0)
+    epochs: int = 5
+    labels: list[str] = [&quot;bug&quot;, &quot;feature&quot;, &quot;praise&quot;, &quot;other&quot;]
+
+config = TrainConfig.model_validate({&quot;learning_rate&quot;: &quot;0.01&quot;, &quot;epochs&quot;: 3})
+config.learning_rate          # 0.01, converted from the string
+config.model_dump()           # {&#39;learning_rate&#39;: 0.01, &#39;epochs&#39;: 3, &#39;labels&#39;: [...]}
+TrainConfig(epochs=&quot;many&quot;)    # raises ValidationError with a readable report</pre>
+</div></div><p local-id="a938043a954e">Reading level is enough: <code>BaseModel</code> fields are validated on construction, <code>model_validate</code> builds from a dict, <code>model_dump</code> goes back to a dict, <code>model_dump_json</code> and <code>model_validate_json</code> handle JSON, and a mutable default in a Pydantic model is safe because Pydantic copies it per instance. Unlike a dataclass, a <code>BaseModel</code> is a different kind of class with its own metaclass, so don't mix the two decorators on one type.</p><h2 local-id="14f8a0c8047b" id="id-06-Classesanddatamodels-Configobjects">Config objects</h2><p local-id="f88506bae345">Most modifications you make to an AI script are changes to a config: batch size, learning rate, model name, output path. Scripts hold that config in one of three shapes, and recognizing which one you are looking at tells you where to edit.</p><div class="table-wrap"><table data-layout="default" data-local-id="09d293254b3b" class="confluenceTable"><tbody><tr data-local-id="27fd1b31f544"><th data-highlight-colour="#deebff" data-local-id="8241c6916460" class="confluenceTh"><p local-id="ffa177f35ee3">Shape</p></th><th data-highlight-colour="#deebff" data-local-id="d2f190314f97" class="confluenceTh"><p local-id="95620eb82996">Looks like</p></th><th data-highlight-colour="#deebff" data-local-id="954528d7955a" class="confluenceTh"><p local-id="ccca5272e643">Where it appears</p></th><th data-highlight-colour="#deebff" data-local-id="a8d729b8f57b" class="confluenceTh"><p local-id="d38d920fa62b">How to change a value</p></th></tr><tr data-local-id="442fbc29dd1b"><td data-local-id="e13088c10208" class="confluenceTd"><p local-id="b39a910fec03">Plain dict</p></td><td data-local-id="121b114006dc" class="confluenceTd"><p local-id="6d28abe92824"><code>config = {&quot;lr&quot;: 1e-3, &quot;epochs&quot;: 5}</code> or a loaded YAML file</p></td><td data-local-id="e0292a5ba42d" class="confluenceTd"><p local-id="5f03e2671085">notebooks, quick scripts, Hydra and OmegaConf projects</p></td><td data-local-id="80747f78a02a" class="confluenceTd"><p local-id="ca319cf71178">edit the literal or the file. Typos fail at use time with <code>KeyError</code></p></td></tr><tr data-local-id="536fb03f42d0"><td data-local-id="ac434debdf95" class="confluenceTd"><p local-id="2e3bc7d53908">Dataclass</p></td><td data-local-id="63a16d7391d5" class="confluenceTd"><p local-id="30c7b77f546e"><code>@dataclass class TrainConfig:</code> with defaults</p></td><td data-local-id="a348fed47112" class="confluenceTd"><p local-id="f022f26d1f40">training scripts, MLX examples, <code>transformers.TrainingArguments</code></p></td><td data-local-id="e5d954d1e9e4" class="confluenceTd"><p local-id="3cd94967b996">edit the default, or pass a keyword at construction. Typos fail at construction with <code>TypeError</code></p></td></tr><tr data-local-id="314d230ec4ce"><td data-local-id="35c1136aecdc" class="confluenceTd"><p local-id="569c3db107aa">Pydantic model</p></td><td data-local-id="295e5878c27b" class="confluenceTd"><p local-id="e7cc7d3a259f"><code>class Settings(BaseModel):</code></p></td><td data-local-id="d2a7d8f1ada1" class="confluenceTd"><p local-id="10837241795e">services, LLM tooling, projects with environment variables</p></td><td data-local-id="6dec4edfe454" class="confluenceTd"><p local-id="c17f025f6965">same as dataclass, plus validation errors with a report</p></td></tr></tbody></table></div><p local-id="83f5141b8f80">The dataclass version for the pipeline, loaded from JSON with a classmethod and overridable at construction:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+@dataclass(frozen=True)
+class TrainConfig:
+    model_name: str = &quot;sentence-transformers/all-MiniLM-L6-v2&quot;
+    learning_rate: float = 1e-3
+    batch_size: int = 32
+    epochs: int = 5
+    labels: tuple[str, ...] = (&quot;bug&quot;, &quot;feature&quot;, &quot;praise&quot;, &quot;other&quot;)
+    output_dir: Path = field(default_factory=lambda: Path(&quot;runs/latest&quot;))
+
+    @classmethod
+    def from_json(cls, path: str | Path) -&gt; &quot;TrainConfig&quot;:
+        data = json.loads(Path(path).read_text())
+        if &quot;output_dir&quot; in data:
+            data[&quot;output_dir&quot;] = Path(data[&quot;output_dir&quot;])
+        return cls(**data)
+
+config = TrainConfig.from_json(&quot;configs/train.json&quot;)
+quick = replace(config, epochs=1, batch_size=8)   # a variant for a smoke test</pre>
+</div></div><p local-id="307598a82da6"><code>labels</code> is a tuple so the frozen config is deep-immutable and hashable. YAML files are read the same way with <code>yaml.safe_load</code> from the <code>pyyaml</code> package. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483575/08+-+Modules+packages+and+environments" data-linked-resource-id="2574483575" data-linked-resource-version="2" data-linked-resource-type="page">page 08</a> adds command-line overrides with <code>argparse</code>, which almost always end in a <code>replace</code> or a <code>cls(**vars(args))</code> call.</p><h2 local-id="5e47d6483d11" id="id-06-Classesanddatamodels-AIscriptclassshapes">AI script class shapes</h2><h3 local-id="421ef68ad812" id="id-06-Classesanddatamodels-Adatasetanswerslenandindexing">A dataset answers len and indexing</h3><p local-id="7cdb2beef669">PyTorch's <code>torch.utils.data.Dataset</code> is an abstract class with two requirements: <code>__len__</code> returns the number of samples, and <code>__getitem__(i)</code> returns sample <code>i</code>. Both are dunders from the table above, so a dataset is any object that a <code>for</code> loop over <code>range(len(ds))</code> can index. <code>DataLoader</code> uses exactly those two methods to shuffle, batch, and run workers.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+from torch.utils.data import Dataset, DataLoader
+
+class ReviewDataset(Dataset):
+    def __init__(self, embeddings: torch.Tensor, labels: list[int]) -&gt; None:
+        if len(embeddings) != len(labels):
+            raise ValueError(&quot;embeddings and labels differ in length&quot;)
+        self.embeddings = embeddings
+        self.labels = torch.tensor(labels)
+
+    def __len__(self) -&gt; int:
+        return len(self.labels)
+
+    def __getitem__(self, index: int) -&gt; tuple[torch.Tensor, torch.Tensor]:
+        return self.embeddings[index], self.labels[index]
+
+dataset = ReviewDataset(embeddings, label_ids)
+loader = DataLoader(dataset, batch_size=32, shuffle=True)
+for batch_embeddings, batch_labels in loader:
+    ...</pre>
+</div></div><p local-id="65cd3aeb030b"><code>__getitem__</code> returns one sample as a tuple. The loader stacks 32 of them into two tensors of shape <code>(32, 384)</code> and <code>(32,)</code>. Because indexing is a dunder, the same class also works with a plain loop (<code>for x, y in dataset:</code> uses <code>__getitem__</code> from 0 until <code>IndexError</code>) and with <code>dataset[0]</code> in a notebook to inspect one sample.</p><h3 local-id="c66f6f5eaf76" id="id-06-Classesanddatamodels-Amoduleiscallableandregistersitslayers">A module is callable and registers its layers</h3><p local-id="aada7ff1cfd9">PyTorch's <code>nn.Module</code> is the base class for every model and every layer. Its anatomy:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+from torch import nn
+
+class ReviewClassifier(nn.Module):
+    def __init__(self, embedding_dim: int = 384, hidden: int = 128, num_labels: int = 4) -&gt; None:
+        super().__init__()                          # required, sets up registration
+        self.hidden = nn.Linear(embedding_dim, hidden)
+        self.activation = nn.ReLU()
+        self.output = nn.Linear(hidden, num_labels)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.output(self.activation(self.hidden(x)))
+
+model = ReviewClassifier()
+logits = model(batch_embeddings)        # calls __call__, which calls forward</pre>
+</div></div><p local-id="b9dc552cfece">Line by line:</p><ul local-id="eaad18726aa1"><li local-id="53afecdeebc0"><p local-id="b151c86b702a"><code>super().__init__()</code> must come first. <code>nn.Module.__init__</code> creates the internal dictionaries that make attribute assignment special: when you write <code>self.hidden = nn.Linear(...)</code>, the base class's <code>__setattr__</code> notices the value is a module and registers it as a submodule, so <code>model.parameters()</code> finds its weights and <code>model.to(&quot;mps&quot;)</code> moves them. Skip <code>super().__init__()</code> and the first assignment fails with an <code>AttributeError</code> about <code>_modules</code>.</p></li><li local-id="2b77a02fc0c2"><p local-id="4e0258d895fa"><code>forward</code> is the computation. You write it. You don't call it.</p></li><li local-id="c041ef2ead84"><p local-id="8aa3f99ebc0e"><code>model(x)</code> goes through <code>nn.Module.__call__</code>, which runs registered hooks, then <code>forward</code>, then more hooks. Calling <code>model.forward(x)</code> directly skips the hooks and is the first thing a reviewer will flag.</p></li><li local-id="e68da19fd684"><p local-id="6ff0f9ff2b86">Layers are attributes, and attribute order is registration order, which is what <code>print(model)</code> and <code>state_dict()</code> show.</p></li></ul><p local-id="ddb14a3bd556">MLX's <code>mlx.nn.Module</code> follows the same shape with one difference: the computation goes in <code>__call__</code> itself, because MLX has no hook system to wrap it. The MLP example from Apple's documentation is the reference:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+import mlx.nn as nn
+
+class ReviewClassifier(nn.Module):
+    def __init__(self, embedding_dim: int = 384, hidden: int = 128, num_labels: int = 4) -&gt; None:
+        super().__init__()
+        self.hidden = nn.Linear(embedding_dim, hidden)
+        self.output = nn.Linear(hidden, num_labels)
+
+    def __call__(self, x: mx.array) -&gt; mx.array:
+        return self.output(mx.maximum(self.hidden(x), 0.0))</pre>
+</div></div><p local-id="7f4c5528c289">Either way, <code>model(x)</code> is the call, and the <code>__init__</code> versus computation split is the same. When a tutorial's model class looks long, find <code>__init__</code> to see what it owns and <code>forward</code> (or <code>__call__</code>) to see what it does.</p><h2 local-id="108c606fa19c" id="id-06-Classesanddatamodels-TrapsforSwiftdevelopers">Traps for Swift developers</h2><div class="table-wrap"><table data-layout="default" data-local-id="0bc8bf51428b" class="confluenceTable"><tbody><tr data-local-id="4d2604052867"><th data-highlight-colour="#ffebe6" data-local-id="5793d6a39c45" class="confluenceTh"><p local-id="4fc1ca2fcbd5">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="e7f73b6565b7" class="confluenceTh"><p local-id="e6503ef8e7bb">What Python does</p></th><th data-highlight-colour="#ffebe6" data-local-id="fc9aeea2566a" class="confluenceTh"><p local-id="8534f9ae96d7">How to spot it</p></th></tr><tr data-local-id="7fb54647187c"><td data-highlight-colour="#f4f5f7" data-local-id="6a918fe20e53" class="confluenceTd"><p local-id="837994ca7e1e">Stored properties are declared before <code>init</code></p></td><td data-local-id="4cfe961ee2d9" class="confluenceTd"><p local-id="5ef3f6f02cf5">Attributes appear on first assignment, anywhere</p></td><td data-local-id="b2468eac275c" class="confluenceTd"><p local-id="3db5f0572d14">A class body with only methods, or <code>self.x = ...</code> inside a non-init method</p></td></tr><tr data-local-id="f5b6b7aa0a1b"><td data-highlight-colour="#f4f5f7" data-local-id="a27ef71bd6dc" class="confluenceTd"><p local-id="e740b69e2ea5">The receiver is implicit</p></td><td data-local-id="c639dd4a8c5c" class="confluenceTd"><p local-id="8ebdea6caf2b"><code>self</code> is an explicit first parameter and an explicit prefix</p></td><td data-local-id="c8b50ac2221f" class="confluenceTd"><p local-id="11da13fc7ab6"><code>TypeError: ... takes 1 positional argument but 2 were given</code></p></td></tr><tr data-local-id="8631fc467e28"><td data-highlight-colour="#f4f5f7" data-local-id="178cb055e997" class="confluenceTd"><p local-id="7332ee13fd65">Class-level <code>var x = []</code> is per instance</p></td><td data-local-id="ab72486ab513" class="confluenceTd"><p local-id="c8c88b6fc196">It is one shared object on the class</p></td><td data-local-id="64727265f530" class="confluenceTd"><p local-id="57c77dfd0dd8">Two instances that see each other's data</p></td></tr><tr data-local-id="691cd20192be"><td data-highlight-colour="#f4f5f7" data-local-id="8649df79a40c" class="confluenceTd"><p local-id="742b92360c73"><code>override</code> and <code>final</code> are checked</p></td><td data-local-id="f3d35bfe5e34" class="confluenceTd"><p local-id="b375b74b2854">Redefinition is silent. Nothing is final</p></td><td data-local-id="a532a532e731" class="confluenceTd"><p local-id="cf6810db1138">A subclass method that never runs because of a typo</p></td></tr><tr data-local-id="a926ee1554f1"><td data-highlight-colour="#f4f5f7" data-local-id="0d04e60989b2" class="confluenceTd"><p local-id="561da47bebd2"><code>super.init</code> is chained for you</p></td><td data-local-id="74041d7b512a" class="confluenceTd"><p local-id="47be8aba1fba"><code>super().__init__()</code> is an ordinary call you must write</p></td><td data-local-id="8d324309cd97" class="confluenceTd"><p local-id="8c89b9a7c007"><code>AttributeError</code> for <code>_modules</code> or for a base attribute</p></td></tr><tr data-local-id="8ce1f374b55c"><td data-highlight-colour="#f4f5f7" data-local-id="8533db339402" class="confluenceTd"><p local-id="a6f60edf7f9c"><code>private</code> hides state</p></td><td data-local-id="95d1ff248831" class="confluenceTd"><p local-id="097cda705af4"><code>_name</code> is a convention. <code>__name</code> is mangled, not hidden</p></td><td data-local-id="dc788676ff37" class="confluenceTd"><p local-id="36acbe5c8e22">Underscored attributes read from outside the class</p></td></tr><tr data-local-id="53d77694f476"><td data-highlight-colour="#f4f5f7" data-local-id="9c9dc4ba147a" class="confluenceTd"><p local-id="e2c814cd6a6a"><code>struct</code> copies on assignment</p></td><td data-local-id="40258fd68206" class="confluenceTd"><p local-id="0797db7a6c36">Every object, including a dataclass, is shared by reference</p></td><td data-local-id="8e996e8ba445" class="confluenceTd"><p local-id="228307e747db">Mutation visible through another name</p></td></tr><tr data-local-id="c3b4dced0bde"><td data-highlight-colour="#f4f5f7" data-local-id="55a3f55c733f" class="confluenceTd"><p local-id="6fa0b0225c6e"><code>let</code> freezes the whole value</p></td><td data-local-id="38891ce1388e" class="confluenceTd"><p local-id="3c329332793b"><code>frozen=True</code> blocks attribute assignment only</p></td><td data-local-id="baf09fb2bd68" class="confluenceTd"><p local-id="96bd73d4eb97">A frozen dataclass whose list field still changes</p></td></tr><tr data-local-id="305ba80a718a"><td data-highlight-colour="#f4f5f7" data-local-id="ca22e14989c4" class="confluenceTd"><p local-id="60431ea63808"><code>Equatable</code> and <code>Hashable</code> are separate opt-ins</p></td><td data-local-id="3ba33b2ac244" class="confluenceTd"><p local-id="4c4c2cb72f26">Defining <code>__eq__</code> removes <code>__hash__</code></p></td><td data-local-id="3065c0a12636" class="confluenceTd"><p local-id="1cd371832cdc"><code>TypeError: unhashable type</code> after adding equality</p></td></tr><tr data-local-id="8db40c4840f0"><td data-highlight-colour="#f4f5f7" data-local-id="b4f97a8fd256" class="confluenceTd"><p local-id="e432c70e93e0"><code>model.forward(x)</code> is the honest call</p></td><td data-local-id="97091fec5ccd" class="confluenceTd"><p local-id="dff66f6841ea"><code>model(x)</code> is the honest call. <code>forward</code> is a hook target</p></td><td data-local-id="ce53ed9c6104" class="confluenceTd"><p local-id="f4b507339d43">Direct <code>forward</code> calls in code reviews</p></td></tr></tbody></table></div><p local-id="6396a32a5e36">Python resolves everything at runtime by name, and its classes are dictionaries of functions and values with a few well-known method names. The language gives you freedom instead of guarantees, and the libraries built on it exploit that freedom (registration through <code>__setattr__</code>, datasets through <code>__getitem__</code>, callable models through <code>__call__</code>).</p><h2 local-id="847235ddd06c" id="id-06-Classesanddatamodels-Goingfurther">Going further</h2><ul local-id="c1d563adfcf5"><li local-id="b900aa722341"><p local-id="6811b13399f4"><code>typing.NamedTuple</code> gives a tuple with named fields, immutable and unpackable. Older code uses <code>collections.namedtuple</code>. Read as &quot;a dataclass that is also a tuple&quot;.</p></li><li local-id="5a40ad05d628"><p local-id="f79cc1f79df1"><code>enum.Enum</code> covers Swift enums without payloads. <code>StrEnum</code> members compare equal to their string values, which is handy for labels.</p></li><li local-id="7767f0a54eec"><p local-id="00f8250d28b5"><code>abc.ABC</code> and <code>@abstractmethod</code> make incomplete subclass instantiation fail early. Libraries use it. You can rely on <code>NotImplementedError</code> in small code.</p></li><li local-id="e26aedb6062f"><p local-id="d1941b7e70de"><code>__init_subclass__</code> and <code>__class_getitem__</code> are how libraries customize subclassing and generic syntax. Reading knowledge only.</p></li><li local-id="3ccdd19c3077"><p local-id="f7b01911fe51">Metaclasses control class creation. Pydantic uses one. You don't need to write one for AI work.</p></li></ul><h2 local-id="ae480f6d78f7" id="id-06-Classesanddatamodels-References">References</h2><ol start="1" local-id="3f9a4097b2d4"><li local-id="5a22a720ef9b"><p local-id="f38dc652b658">Python Software Foundation. &quot;Classes&quot; (The Python Tutorial). The official introduction to class syntax, <code>self</code>, class versus instance variables, and inheritance. <a class="external-link" href="https://docs.python.org/3/tutorial/classes.html" rel="nofollow">https://docs.python.org/3/tutorial/classes.html</a></p></li><li local-id="711e13ac638c"><p local-id="b4316d87bb1f">Python Software Foundation. &quot;Data model: Special method names&quot;. The definitive list of dunder methods and the rules for <code>__eq__</code>, <code>__hash__</code>, <code>__len__</code>, <code>__getitem__</code>, and <code>__call__</code>. <a class="external-link" href="https://docs.python.org/3/reference/datamodel.html#special-method-names" rel="nofollow">https://docs.python.org/3/reference/datamodel.html#special-method-names</a></p></li><li local-id="8e4c24c7711d"><p local-id="1586d71392f2">Python Software Foundation. &quot;dataclasses&quot;. Fields, <code>default_factory</code>, <code>frozen</code>, <code>order</code>, <code>__post_init__</code>, <code>asdict</code>, and <code>replace</code>. <a class="external-link" href="https://docs.python.org/3/library/dataclasses.html" rel="nofollow">https://docs.python.org/3/library/dataclasses.html</a></p></li><li local-id="d396373e764c"><p local-id="40c403697996">Eric V. Smith. &quot;PEP 557: Data Classes&quot;. The rationale for dataclasses and why mutable defaults are rejected. <a class="external-link" href="https://peps.python.org/pep-0557/" rel="nofollow">https://peps.python.org/pep-0557/</a></p></li><li local-id="628f53200aea"><p local-id="36f90a13a3d1">Pydantic. &quot;Models&quot;. <code>BaseModel</code>, validation, <code>model_validate</code>, and <code>model_dump</code>. <a class="external-link" href="https://pydantic.dev/docs/validation/latest/concepts/models/" rel="nofollow">https://pydantic.dev/docs/validation/latest/concepts/models/</a></p></li><li local-id="59d3ed4e5660"><p local-id="660d76ef864a">PyTorch. &quot;torch.nn.Module&quot;. Why <code>super().__init__()</code> is required, how submodules are registered, and the <code>forward</code> versus <code>__call__</code> split. <a class="external-link" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html" rel="nofollow">https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html</a></p></li><li local-id="8daee04fdbb1"><p local-id="cfa9d1c48af8">PyTorch. &quot;torch.utils.data&quot;. The <code>Dataset</code> contract (<code>__len__</code>, <code>__getitem__</code>) and how <code>DataLoader</code> uses it. <a class="external-link" href="https://docs.pytorch.org/docs/stable/data.html" rel="nofollow">https://docs.pytorch.org/docs/stable/data.html</a></p></li><li local-id="70e4e9948386"><p local-id="f5382b7df5ed">Apple (ml-explore). &quot;mlx.nn.Module&quot;. The MLX module base class, where <code>__call__</code> holds the computation. <a class="external-link" href="https://ml-explore.github.io/mlx/build/html/python/nn/module.html" rel="nofollow">https://ml-explore.github.io/mlx/build/html/python/nn/module.html</a></p></li><li local-id="483fdaebf3b7"><p local-id="b70cbe13b19b">Apple (ml-explore). &quot;Multi-Layer Perceptron&quot; (MLX examples). The reference training example whose module shape this page follows. <a class="external-link" href="https://ml-explore.github.io/mlx/build/html/examples/mlp.html" rel="nofollow">https://ml-explore.github.io/mlx/build/html/examples/mlp.html</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="75c9713df3f0"/><div class="table-wrap"><table data-layout="default" data-local-id="0090073b45b2" class="confluenceTable"><tbody><tr data-local-id="31870ce18fa7"><td data-local-id="fe37b916d607" class="confluenceTd"><p local-id="178efdb51806">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">05</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">05 - Types and typing</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="5c91aebfb9dc" class="confluenceTd"><p local-id="0ce164023c18">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">All pages</a></p></td><td data-local-id="4029cb013395" class="confluenceTd"><p local-id="5db82ad8cc38">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">07</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">07 - Errors, debugging, and testing</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div>

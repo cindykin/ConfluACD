@@ -1,0 +1,298 @@
+<meta charset="utf-8"><h1>05 - Types and typing</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="a014ec5d392e" class="confluenceTable"><tbody><tr data-local-id="3e11b367d6b0"><td data-highlight-colour="#f4f5f7" data-local-id="da041644b486" class="confluenceTd"><p local-id="34b2d6b7c034"><strong>Block</strong></p></td><td data-local-id="79256a29f08c" class="confluenceTd"><p local-id="edc90a904e4c"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">LANGUAGE</span>
+ Language</p></td></tr><tr data-local-id="42018c61785c"><td data-highlight-colour="#f4f5f7" data-local-id="365cfbb86da0" class="confluenceTd"><p local-id="0b0cccc82458"><strong>Builds on</strong></p></td><td data-local-id="b4d9370555ee" class="confluenceTd"><p local-id="6a1107913c18"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+ Static typing, generics, protocols, Optional, Any, some and any</p></td></tr><tr data-local-id="136d01d24556"><td data-highlight-colour="#f4f5f7" data-local-id="ee83c3a34477" class="confluenceTd"><p local-id="ea8d4262d4ad"><strong>Introduces</strong></p></td><td data-local-id="1ddc857f3d60" class="confluenceTd"><p local-id="9d99396b6ee4"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+ Gradual typing, pyright and mypy, int | None, Protocol, TypedDict, PEP 695 generics</p></td></tr><tr data-local-id="7c8f25ffb411"><td data-highlight-colour="#f4f5f7" data-local-id="c90e015f6fa5" class="confluenceTd"><p local-id="46fcfaa29f0c"><strong>Why it matters for AI</strong></p></td><td data-local-id="706232d2afbb" class="confluenceTd"><p local-id="f0f579f6ca21">Modern AI libraries are fully hinted. Hints are how the editor shows what a model accepts.</p></td></tr><tr data-local-id="f4f85950ca6a"><td data-highlight-colour="#f4f5f7" data-local-id="ad836dedb721" class="confluenceTd"><p local-id="0d2d75598689"><strong>Related pages</strong></p></td><td data-local-id="875478a2458b" class="confluenceTd"><p local-id="d571ea409d10"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188585/06+-+Classes+and+data+models" data-linked-resource-id="2574188585" data-linked-resource-version="2" data-linked-resource-type="page">06 - Classes and data models</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">07 - Errors, debugging, and testing</a></p></td></tr></tbody></table></div><p local-id="9b6b7ea14932"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611390938 {padding: 0px;}
+div.rbtoc1798611390938 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611390938 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611390938'>
+<ul class='toc-indentation'>
+<li><a href='#id-05-Typesandtyping-WhatyoualreadyknowfromSwift'>What you already know from Swift</a></li>
+<li><a href='#id-05-Typesandtyping-Whatahintisatruntime'>What a hint is at runtime</a></li>
+<li><a href='#id-05-Typesandtyping-Whytypesareeverywhere'>Why types are everywhere</a></li>
+<li><a href='#id-05-Typesandtyping-Runningachecker'>Running a checker</a></li>
+<li><a href='#id-05-Typesandtyping-Thesyntaxcatalog'>The syntax catalog</a></li>
+<li><a href='#id-05-Typesandtyping-Protocols'>Protocols</a></li>
+<li><a href='#id-05-Typesandtyping-TypedDict:ashapeforadictionary'>TypedDict: a shape for a dictionary</a></li>
+<li><a href='#id-05-Typesandtyping-Optionalversusraising'>Optional versus raising</a></li>
+<li><a href='#id-05-Typesandtyping-Escapehatches'>Escape hatches</a></li>
+<li><a href='#id-05-Typesandtyping-RuntimevalidationwithPydantic'>Runtime validation with Pydantic</a></li>
+<li><a href='#id-05-Typesandtyping-HintsinAImodelcode'>Hints in AI model code</a></li>
+<li><a href='#id-05-Typesandtyping-TrapsforSwiftdevelopers'>Traps for Swift developers</a></li>
+<li><a href='#id-05-Typesandtyping-Goingfurther'>Going further</a></li>
+<li><a href='#id-05-Typesandtyping-References'>References</a></li>
+</ul>
+</div><p local-id="f6050edafdae">Python type hints look like Swift types and do none of the work Swift types do. The interpreter stores them and ignores them. A separate tool reads them and reports mismatches, and libraries such as Pydantic and FastAPI read them at runtime to build validators and schemas. Reading modern AI model code means reading hints fluently, and writing them means knowing which of those audiences you are writing for.</p><h2 local-id="47f733beea96" id="id-05-Typesandtyping-WhatyoualreadyknowfromSwift">What you already know from Swift</h2><p local-id="b36c446a4d73">Swift's type system is the compiler's contract with you. A <code>String</code> parameter can't receive an <code>Int</code>, an <code>Int?</code> must be unwrapped, a generic <code>func first&lt;T&gt;(_ items: [T]) -&gt; T?</code> is checked at every call site, and a protocol conformance is declared with <code>: Sendable</code> or an <code>extension</code>. If it compiles, a whole class of bugs is gone. You also know <code>Any</code>, existential <code>any P</code>, opaque <code>some P</code>, and type inference that lets you omit most annotations.</p><p local-id="8adda2ea5199">The compiler enforces everything in that paragraph before the program runs. Python's hints borrow the vocabulary (generics, unions, protocols, optionals) and drop the enforcement. In Python, a type is a suggestion that tools can check, never a gate the interpreter closes.</p><h2 local-id="70ff78d7df16" id="id-05-Typesandtyping-Whatahintisatruntime">What a hint is at runtime</h2><p local-id="7eb3d09b31c4">A <strong>type hint</strong> is an expression attached to a parameter, return value, variable, or class attribute. The syntax is a colon after the name, or an arrow before the body:</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="8bb0f895b70a"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func cleanReview(_ text: String, lowercase: Bool = true) -&gt; String {
+    var result = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if lowercase { result = result.lowercased() }
+    return result
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="cc43b3b5184c"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def clean_review(text: str, lowercase: bool = True) -&gt; str:
+    result = text.strip()
+    if lowercase:
+        result = result.lower()
+    return result</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="26fbb8288b6c">The Python version reads like the Swift version. It behaves differently. Call it with the wrong type, and it runs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def clean_review(text: str, lowercase: bool = True) -&gt; str:
+    result = text.strip()
+    if lowercase:
+        result = result.lower()
+    return result
+
+print(clean_review(&quot;  Crashes on launch  &quot;))   # crashes on launch
+print(clean_review(42))                        # AttributeError, not TypeError</pre>
+</div></div><p local-id="e51d1be0b311">The second call fails, and the failure has nothing to do with the hint. The integer <code>42</code> has no <code>.strip()</code> method, so the first line of the body raises <code>AttributeError</code>. Had the body been <code>return text</code>, the call would have returned <code>42</code> without complaint. The interpreter never compared <code>42</code> against <code>str</code>.</p><p local-id="f745f7b30b79">Hints live in one place, the function's <code>__annotations__</code> dictionary:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">&gt;&gt;&gt; clean_review.__annotations__
+{&#39;text&#39;: &lt;class &#39;str&#39;&gt;, &#39;lowercase&#39;: &lt;class &#39;bool&#39;&gt;, &#39;return&#39;: &lt;class &#39;str&#39;&gt;}</pre>
+</div></div><p local-id="848eb6dcff96">Since Python 3.14, those annotations are evaluated lazily (PEP 649). The expressions don't run when the def statement executes. They run when something asks for them through <code>__annotations__</code> or the <code>annotationlib</code> module. Two consequences matter for reading code. A function can mention a class defined later in the file without quoting it. And the line <code>from __future__ import annotations</code>, which older code added for the same effect, is now legacy: harmless, common, and unnecessary.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="efdb5de9b556"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ Expecting a hint to reject a wrong argument at call time. Python evaluates the body, not the signature, because a hint is metadata by design (PEP 484 states that the interpreter must not enforce them). External tools handle the enforcement instead, so the language stays dynamic.</p></div></div><h2 local-id="9f81317868d8" id="id-05-Typesandtyping-Whytypesareeverywhere">Why types are everywhere</h2><p local-id="f11e457a8c9e">If Python is dynamically typed, why does every modern library carry a hint on every function? Four audiences read them, and none is the interpreter.</p><p local-id="06d89f558968"><strong>Editors.</strong> Pyright runs inside VS Code as Pylance, and PyCharm ships its own checker. With hints, the editor knows that <code>tokenizer.encode(...)</code> returns <code>list[int]</code>, so it can complete <code>.append</code> and flag <code>.strip</code>. Without hints, autocompletion on the result of a library call degrades to guesses. This is the single biggest reason hints spread: they turned Python editing into something close to Xcode editing.</p><p local-id="79db1e4b56de"><strong>Type checkers in continuous integration.</strong> Projects run <code>pyright</code> or <code>mypy</code> as a test step. A mismatch fails the build like a Swift compile error, except the check is optional and lives outside the language. PyTorch, Hugging Face <code>transformers</code>, and MLX all ship hints and all run a checker.</p><p local-id="fc21777444d4"><strong>Documentation.</strong> A signature such as <code>def generate(model: nn.Module, tokenizer: PreTrainedTokenizer, prompt: str | list[int], max_tokens: int = 256) -&gt; str</code> tells you what to pass without opening the docs. That line is a lightly edited version of the real <code>mlx_lm.generate</code> signature, and the hints are the documentation.</p><p local-id="13c3349da71b"><strong>Runtime libraries.</strong> Some libraries read <code>__annotations__</code> and act on them. <code>dataclasses</code> builds <code>__init__</code> from the annotated fields. <code>Pydantic</code> builds validators that raise on the wrong type. FastAPI builds request parsing and an OpenAPI schema from endpoint hints. LLM tooling builds JSON schemas for structured output from an annotated class. Apple's Foundation Models Python SDK does this with <code>@fm.generable</code> classes, and the pattern repeats in most agent frameworks. For these libraries the hint is an input, and this is the one case where a hint changes behavior.</p><p local-id="233ab84c2b67">The answer to the question, then, is that hints are read by tools and libraries, never by the interpreter, and modern Python code is written for those tools.</p><h2 local-id="f87d50280687" id="id-05-Typesandtyping-Runningachecker">Running a checker</h2><p local-id="26985cd852ba">A <strong>type checker</strong> is a program that reads your source, infers types where you left them out, and reports contradictions. It never runs your code. The two most widely used are <code>pyright</code> (fast, the engine behind Pylance) and <code>mypy</code> (older, the reference implementation). Install one as a development dependency and run it through <code>uv</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">uv add --dev pyright
+uv run pyright src/</pre>
+</div></div><p local-id="0542edc0ba25">Given this file:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def clean_review(text: str, lowercase: bool = True) -&gt; str:
+    result = text.strip()
+    if lowercase:
+        result = result.lower()
+    return result
+
+def batches(items: list[str], size: int) -&gt; list[list[str]]:
+    return [items[i:i + size] for i in range(0, len(items), size)]
+
+cleaned = clean_review(42)
+first_batch = batches([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], size=&quot;2&quot;)</pre>
+</div></div><p local-id="8a4ffa9beb88">Pyright reports two errors, and Python would still start executing the file:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">src/pipeline.py:12:24 - error: Argument of type &quot;Literal[42]&quot; cannot be assigned
+    to parameter &quot;text&quot; of type &quot;str&quot; in function &quot;clean_review&quot;
+src/pipeline.py:13:44 - error: Argument of type &quot;Literal[&#39;2&#39;]&quot; cannot be assigned
+    to parameter &quot;size&quot; of type &quot;int&quot; in function &quot;batches&quot;
+2 errors, 0 warnings, 0 informations</pre>
+</div></div><p local-id="429e894d6033">The report is the Swift compile error you were missing, delivered as a separate step. Two things follow. First, hints only help in a repository that runs the checker. A project full of hints that nobody checks may carry lies. Second, a checker reads unhinted code too, inferring what it can, so adding hints to the boundaries of your own code (function signatures, class attributes) gives most of the value.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="0bcae181b02a"><code>mypy</code> and <code>pyright</code> disagree at the edges. When a repository has a <code>pyrightconfig.json</code> or a <code>[tool.mypy]</code> table in <code>pyproject.toml</code>, use the tool it names.</p></div></div><h2 local-id="d1b1bc04f7ee" id="id-05-Typesandtyping-Thesyntaxcatalog">The syntax catalog</h2><p local-id="65046cb4b9da">Most of the hint syntax maps to a Swift type you know. The table lists the current spellings. The legacy ones follow.</p><div class="table-wrap"><table data-layout="default" data-local-id="dd4088d8bcfa" class="confluenceTable"><tbody><tr data-local-id="75e05d8d456c"><th data-highlight-colour="#deebff" data-local-id="e56619ea25ad" class="confluenceTh"><p local-id="5092110631ce">Meaning</p></th><th data-highlight-colour="#deebff" data-local-id="ca0bf1656b39" class="confluenceTh"><p local-id="1f5e9e2a2e4d">Python hint</p></th><th data-highlight-colour="#deebff" data-local-id="8bd3153b05d7" class="confluenceTh"><p local-id="673901969b6d">Swift equivalent</p></th></tr><tr data-local-id="00e4a40b2b8a"><td data-local-id="3783b91f221c" class="confluenceTd"><p local-id="b0d781f21b92">Optional value</p></td><td data-local-id="46cba64cb5d2" class="confluenceTd"><p local-id="111b8314275c"><code>int | None</code></p></td><td data-local-id="1a0d6b85bc21" class="confluenceTd"><p local-id="1858c3a87a03"><code>Int?</code></p></td></tr><tr data-local-id="505a18e7d108"><td data-local-id="997a80475bdc" class="confluenceTd"><p local-id="dae81b9099fb">Union of types</p></td><td data-local-id="38ffc9a425ce" class="confluenceTd"><p local-id="5fe880048d81"><code>int | str</code></p></td><td data-local-id="fbc344ad0d3e" class="confluenceTd"><p local-id="724baf8c41bc">An enum with payloads, but no direct equivalent</p></td></tr><tr data-local-id="2e2cfebfe0f2"><td data-local-id="dc5dc972fa48" class="confluenceTd"><p local-id="1d2516bc00d4">List</p></td><td data-local-id="94dd90adeb23" class="confluenceTd"><p local-id="f5ba29035036"><code>list[int]</code></p></td><td data-local-id="a45f3b3b7ae6" class="confluenceTd"><p local-id="f1ff11360248"><code>[Int]</code></p></td></tr><tr data-local-id="f8f03eb78a2e"><td data-local-id="3e2bac60f499" class="confluenceTd"><p local-id="5ec138d9052d">Dictionary</p></td><td data-local-id="f91ff51a3aee" class="confluenceTd"><p local-id="ec7c4f3b3198"><code>dict[str, float]</code></p></td><td data-local-id="71d0bc9e7362" class="confluenceTd"><p local-id="83c8db11d674"><code>[String: Float]</code></p></td></tr><tr data-local-id="0c8a155c6046"><td data-local-id="611a69315f69" class="confluenceTd"><p local-id="8577281f749c">Set</p></td><td data-local-id="0b1d8a679eb7" class="confluenceTd"><p local-id="7af9791a48e2"><code>set[str]</code></p></td><td data-local-id="a8d97347659e" class="confluenceTd"><p local-id="485ac0b088b5"><code>Set&lt;String&gt;</code></p></td></tr><tr data-local-id="451620c555f8"><td data-local-id="1392b8ef2e08" class="confluenceTd"><p local-id="13e57653ab27">Fixed tuple</p></td><td data-local-id="e117329a9c81" class="confluenceTd"><p local-id="7b71d9068f4d"><code>tuple[int, str]</code></p></td><td data-local-id="78aa779ad2b2" class="confluenceTd"><p local-id="6e524d4a8e85"><code>(Int, String)</code></p></td></tr><tr data-local-id="7fc427b4765e"><td data-local-id="856037712792" class="confluenceTd"><p local-id="15c147a16d35">Variable-length tuple</p></td><td data-local-id="ad7a568d9627" class="confluenceTd"><p local-id="b4fa64d06136"><code>tuple[int, ...]</code></p></td><td data-local-id="96e951bac781" class="confluenceTd"><p local-id="b709d1dfbc0d">No equivalent. Closest is <code>[Int]</code></p></td></tr><tr data-local-id="89688f6e862a"><td data-local-id="569482214e6d" class="confluenceTd"><p local-id="e9aaeb4f3000">Function</p></td><td data-local-id="8912b01a8775" class="confluenceTd"><p local-id="f1a91094878d"><code>Callable[[str], int]</code></p></td><td data-local-id="2af079ba6638" class="confluenceTd"><p local-id="f2530000af8b"><code>(String) -&gt; Int</code></p></td></tr><tr data-local-id="a7a4bc4da5e1"><td data-local-id="dc3a96d1dbe3" class="confluenceTd"><p local-id="08ecb3fb1123">Any-arity function</p></td><td data-local-id="e5434e9eb98c" class="confluenceTd"><p local-id="d912056df867"><code>Callable[..., int]</code></p></td><td data-local-id="00cee220f75a" class="confluenceTd"><p local-id="b16543103c61">No equivalent</p></td></tr><tr data-local-id="d6c0833810fb"><td data-local-id="91acb43eb07a" class="confluenceTd"><p local-id="6d7da1a30c6d">Anything you can iterate</p></td><td data-local-id="1d0091e26132" class="confluenceTd"><p local-id="3d39a54a8276"><code>Iterable[str]</code></p></td><td data-local-id="2e790fd6eecb" class="confluenceTd"><p local-id="9186c2848435"><code>any Sequence&lt;String&gt;</code></p></td></tr><tr data-local-id="8bc6365ef4ea"><td data-local-id="2ff3686d2bbc" class="confluenceTd"><p local-id="481eec072fea">Iterator</p></td><td data-local-id="f89d2db8d09f" class="confluenceTd"><p local-id="9edb73d65bfd"><code>Iterator[str]</code></p></td><td data-local-id="8fba1cbf2d5c" class="confluenceTd"><p local-id="1afd92048a5b"><code>any IteratorProtocol&lt;String&gt;</code></p></td></tr><tr data-local-id="ca68b74be3d3"><td data-local-id="2de0f0eb01de" class="confluenceTd"><p local-id="f0551efc80ca">Lazy sequence from a generator</p></td><td data-local-id="37c014186b2f" class="confluenceTd"><p local-id="ce25fd036cbc"><code>Iterator[list[str]]</code> or <code>Generator[...]</code></p></td><td data-local-id="2b668aa1bda6" class="confluenceTd"><p local-id="cbb9dec5ebf1"><code>AnySequence</code></p></td></tr><tr data-local-id="a179896c59d7"><td data-local-id="e8ac2cd04f91" class="confluenceTd"><p local-id="97e5ad53c246">Escape hatch</p></td><td data-local-id="ed3bfba477ec" class="confluenceTd"><p local-id="65529419f7aa"><code>Any</code></p></td><td data-local-id="57089a41b7b1" class="confluenceTd"><p local-id="f4dd49bb68d4"><code>Any</code></p></td></tr><tr data-local-id="f0f14eb27e6e"><td data-local-id="b83e49f4f8b7" class="confluenceTd"><p local-id="120d604fa9bb">One of a few literal values</p></td><td data-local-id="cdb04d2289a2" class="confluenceTd"><p local-id="6c24f44a9d81"><code>Literal[&quot;bug&quot;, &quot;praise&quot;]</code></p></td><td data-local-id="1ea4f29e4ada" class="confluenceTd"><p local-id="a45d361e76ab">An enum without payloads</p></td></tr><tr data-local-id="e9513c334bdd"><td data-local-id="fca5ef9cabe1" class="confluenceTd"><p local-id="32be019d9fa1">Structured dictionary</p></td><td data-local-id="9061f559dd18" class="confluenceTd"><p local-id="4993c27a632e"><code>TypedDict</code> subclass</p></td><td data-local-id="043540924e79" class="confluenceTd"><p local-id="a68dc2657ff2">A struct, loosely</p></td></tr><tr data-local-id="89202a92c9a6"><td data-local-id="ddbcff37c1c7" class="confluenceTd"><p local-id="c69c944904ea">Structural interface</p></td><td data-local-id="b7e7c27a9124" class="confluenceTd"><p local-id="c5555d25dbdd"><code>Protocol</code> subclass</p></td><td data-local-id="03571f8094f7" class="confluenceTd"><p local-id="758d358785de">A protocol</p></td></tr><tr data-local-id="a725a374eff8"><td data-local-id="090e72510166" class="confluenceTd"><p local-id="a6f6e985e800">Generic function</p></td><td data-local-id="6ee2d86313b0" class="confluenceTd"><p local-id="04cbc8b53dee"><code>def first[T](items: list[T]) -&gt; T</code></p></td><td data-local-id="22e24934aca5" class="confluenceTd"><p local-id="634f7a52aed6"><code>func first&lt;T&gt;(_ items: [T]) -&gt; T</code></p></td></tr><tr data-local-id="34ac03f93234"><td data-local-id="1e7e984baed0" class="confluenceTd"><p local-id="0b4223ac42ae">Type alias</p></td><td data-local-id="19ed4ab59c72" class="confluenceTd"><p local-id="a6968d3035b6"><code>type Vector = list[float]</code></p></td><td data-local-id="508fbfa80bec" class="confluenceTd"><p local-id="c8c80a4030c9"><code>typealias Vector = [Float]</code></p></td></tr><tr data-local-id="7c413a836ce9"><td data-local-id="dbbc911f79f1" class="confluenceTd"><p local-id="7cc0439b6ab7">The current class</p></td><td data-local-id="2e91d0fa8a7a" class="confluenceTd"><p local-id="fd9351bce40a"><code>Self</code></p></td><td data-local-id="bedeeae07cbe" class="confluenceTd"><p local-id="877b41d123f1"><code>Self</code></p></td></tr><tr data-local-id="34bb7d8e32a0"><td data-local-id="42f758236a98" class="confluenceTd"><p local-id="27c5b6437a32">Class-level variable</p></td><td data-local-id="bbff482cca65" class="confluenceTd"><p local-id="c177db0f6f3d"><code>ClassVar[int]</code></p></td><td data-local-id="4982b6148d5d" class="confluenceTd"><p local-id="659d761d2b08"><code>static var</code></p></td></tr><tr data-local-id="f4146b150e51"><td data-local-id="4b6ff2c2e5bc" class="confluenceTd"><p local-id="316320c5e7fe">Assign-once name</p></td><td data-local-id="691ba47868ea" class="confluenceTd"><p local-id="ba56f0585c87"><code>Final</code></p></td><td data-local-id="00c8d42d72fe" class="confluenceTd"><p local-id="8d50c5e8a63b"><code>let</code></p></td></tr><tr data-local-id="6ebf3a641850"><td data-local-id="1dc157fd6de7" class="confluenceTd"><p local-id="17e8f4bc00cb">No return value</p></td><td data-local-id="d471ecf2809a" class="confluenceTd"><p local-id="204caecff4b8"><code>-&gt; None</code></p></td><td data-local-id="30fd79c6f56e" class="confluenceTd"><p local-id="b1abd670a289"><code>-&gt; Void</code> or nothing</p></td></tr></tbody></table></div><p local-id="2c8efb5c8a23">Three rows deserve a sentence. <code>int | None</code> is the whole optional story: no unwrapping syntax, no <code>?.</code>, and no <code>!</code>. You test <code>if x is None</code> or <code>if x is not None</code> and the checker narrows the type in the branch, much like <code>if let</code>. <code>tuple[int, ...]</code> reads as &quot;a tuple of any length whose elements are all <code>int</code>&quot;, and the literal three dots are the syntax. <code>Callable[[str], int]</code> puts the parameter types in a list because Python's syntax has no arrow inside expressions.</p><p local-id="357e93468b47">Generic functions changed syntax in Python 3.12 (PEP 695). Both forms appear in code today:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from typing import Iterator, TypeVar
+
+T = TypeVar(&quot;T&quot;)
+
+def first_legacy(items: list[T]) -&gt; T:
+    return items[0]
+
+def first[T](items: list[T]) -&gt; T:
+    return items[0]
+
+def batches[T](items: list[T], size: int) -&gt; Iterator[list[T]]:
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+
+type Vector = list[float]
+type Batch[T] = list[T]</pre>
+</div></div><p local-id="988abaff7185">The bracketed form after the function name is the one to write. Libraries older than 2024 use the <code>TypeVar</code> form. It means the same thing.</p><h3 local-id="5c8f1288a022" id="id-05-Typesandtyping-Legacyspellings">Legacy spellings</h3><p local-id="3aff05641b89">Older tutorials and most repositories carry spellings from the <code>typing</code> module that the language has since absorbed. Recognize them and write the modern form:</p><div class="table-wrap"><table data-layout="default" data-local-id="e079ebb5317d" class="confluenceTable"><tbody><tr data-local-id="91801e5a5f69"><th data-highlight-colour="#deebff" data-local-id="a69dcb72320e" class="confluenceTh"><p local-id="87ae9931b6eb">Legacy</p></th><th data-highlight-colour="#deebff" data-local-id="5057eca4d718" class="confluenceTh"><p local-id="5d3dab57040c">Write instead</p></th><th data-highlight-colour="#deebff" data-local-id="c481928b1f99" class="confluenceTh"><p local-id="e3efdaa9843b">Since</p></th></tr><tr data-local-id="4b2837bfea64"><td data-local-id="b79fd98c65dd" class="confluenceTd"><p local-id="39e622c34701"><code>Optional[int]</code></p></td><td data-local-id="1024817f5f77" class="confluenceTd"><p local-id="e7c54e01259e"><code>int | None</code></p></td><td data-local-id="8884ceedf1f9" class="confluenceTd"><p local-id="559ea87f679e">3.10 (PEP 604)</p></td></tr><tr data-local-id="743cf7e40fbf"><td data-local-id="f4fb2725038e" class="confluenceTd"><p local-id="dca83babe685"><code>Union[int, str]</code></p></td><td data-local-id="ab17a4dd8d63" class="confluenceTd"><p local-id="7425ccad9146"><code>int | str</code></p></td><td data-local-id="efcac5fe33a7" class="confluenceTd"><p local-id="eaf97ab95a0e">3.10 (PEP 604)</p></td></tr><tr data-local-id="efae6eb5ee52"><td data-local-id="7578123241e2" class="confluenceTd"><p local-id="f5acadc54fd9"><code>List[int]</code>, <code>Dict[str, float]</code>, <code>Set[str]</code>, <code>Tuple[int, str]</code></p></td><td data-local-id="a87adffb90e3" class="confluenceTd"><p local-id="42e7a902ddeb"><code>list[int]</code>, <code>dict[str, float]</code>, <code>set[str]</code>, <code>tuple[int, str]</code></p></td><td data-local-id="e751b18bac8e" class="confluenceTd"><p local-id="aabe2080ce63">3.9 (PEP 585)</p></td></tr><tr data-local-id="d2731fe619b0"><td data-local-id="71eb4c6fe955" class="confluenceTd"><p local-id="64b0b99283ca"><code>from __future__ import annotations</code></p></td><td data-local-id="c32ed2508887" class="confluenceTd"><p local-id="c3388722dba5">Nothing. Delete it</p></td><td data-local-id="0aefb707d58f" class="confluenceTd"><p local-id="00baaeb18932">3.14 (PEP 649)</p></td></tr><tr data-local-id="c3e8a58886a7"><td data-local-id="d6318302ec51" class="confluenceTd"><p local-id="70814c2b1f61"><code>T = TypeVar(&quot;T&quot;)</code> then <code>def f(x: T)</code></p></td><td data-local-id="3483581a5c58" class="confluenceTd"><p local-id="2ba061a9ea2e"><code>def f[T](x: T)</code></p></td><td data-local-id="653e03f23052" class="confluenceTd"><p local-id="a7e31bc1dc95">3.12 (PEP 695)</p></td></tr><tr data-local-id="8c90e1c306a1"><td data-local-id="cc577d6c7123" class="confluenceTd"><p local-id="568480c75575"><code>Vector = List[float]</code></p></td><td data-local-id="21e6151a8c25" class="confluenceTd"><p local-id="e7df22d953da"><code>type Vector = list[float]</code></p></td><td data-local-id="64cc4f56b303" class="confluenceTd"><p local-id="9eda05af930a">3.12 (PEP 695)</p></td></tr></tbody></table></div><p local-id="5649627ed673">Some names still come from <code>typing</code> because they have no built-in form. <code>Any</code>, <code>Callable</code>, <code>Iterator</code>, <code>Iterable</code>, <code>Literal</code>, <code>Protocol</code>, <code>TypedDict</code>, <code>NotRequired</code>, <code>Self</code>, <code>ClassVar</code>, <code>Final</code>, <code>cast</code>. Modern code imports <code>Callable</code>, <code>Iterator</code>, and <code>Iterable</code> from <code>collections.abc</code> instead. Both imports work.</p><h2 local-id="e10e56835a80" id="id-05-Typesandtyping-Protocols">Protocols</h2><p local-id="f8997cc9bd68">Swift protocols are nominal. A type conforms because you wrote the conformance, and the compiler checks the requirements at that declaration. Python's <code>Protocol</code> (PEP 544) is structural. A class satisfies a protocol because it has the right methods with the right signatures, and nobody writes<code>: Tokenizer</code> anywhere.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="cdcd46bf363b"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Tokenizer {
+    func encode(_ text: String) -&gt; [Int]
+    func decode(_ ids: [Int]) -&gt; String
+}
+
+struct WhitespaceTokenizer: Tokenizer {
+    let vocabulary: [String: Int]
+    func encode(_ text: String) -&gt; [Int] {
+        text.split(separator: &quot; &quot;).map { vocabulary[String($0)] ?? 0 }
+    }
+    func decode(_ ids: [Int]) -&gt; String {
+        let reversed = Dictionary(uniqueKeysWithValues: vocabulary.map { ($1, $0) })
+        return ids.compactMap { reversed[$0] }.joined(separator: &quot; &quot;)
+    }
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="b6f9c924cae6"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from typing import Protocol
+
+class Tokenizer(Protocol):
+    def encode(self, text: str) -&gt; list[int]: ...
+    def decode(self, ids: list[int]) -&gt; str: ...
+
+class WhitespaceTokenizer:
+    def __init__(self, vocabulary: dict[str, int]) -&gt; None:
+        self.vocabulary = vocabulary
+        self.reverse = {index: word for word, index in vocabulary.items()}
+
+    def encode(self, text: str) -&gt; list[int]:
+        return [self.vocabulary.get(word, 0) for word in text.split()]
+
+    def decode(self, ids: list[int]) -&gt; str:
+        return &quot; &quot;.join(self.reverse[i] for i in ids if i in self.reverse)
+
+def encode_reviews(reviews: list[str], tokenizer: Tokenizer) -&gt; list[list[int]]:
+    return [tokenizer.encode(clean) for clean in reviews]
+
+encoded = encode_reviews([&quot;crashes on launch&quot;], WhitespaceTokenizer({&quot;crashes&quot;: 1, &quot;on&quot;: 2}))</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="843a8d7c387f"><code>WhitespaceTokenizer</code> never mentions <code>Tokenizer</code>, and <code>encode_reviews</code> accepts it. The checker compares shapes: does the argument have <code>encode</code> and <code>decode</code> with compatible signatures? A Hugging Face tokenizer, an <code>mlx_lm</code> tokenizer wrapper, and your own class all pass the same check without knowing about each other. This is duck typing from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a>, written down so a tool can verify it.</p><p local-id="7d33bdfca9d6">The three dots in the protocol body are <code>...</code>, the <code>Ellipsis</code> object, used as a placeholder body. <code>pass</code> also appears there. Both mean &quot;no implementation&quot;.</p><p local-id="d977322b1fae">To test conformance at runtime, decorate the protocol with <code>@runtime_checkable</code> and use <code>isinstance</code>. The check is shallow: it confirms the method names exist and ignores their signatures.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from typing import Protocol, runtime_checkable
+
+@runtime_checkable
+class Tokenizer(Protocol):
+    def encode(self, text: str) -&gt; list[int]: ...
+    def decode(self, ids: list[int]) -&gt; str: ...
+
+class BrokenTokenizer:
+    def encode(self) -&gt; None:
+        return None
+
+print(isinstance(BrokenTokenizer(), Tokenizer))   # True: the names exist, the signature is not checked</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="a770d775bbeb"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ Believing <code>Protocol</code> conformance must be declared. Python chose structural matching so classes from unrelated libraries can satisfy the same interface without a shared import. The price is that isinstance checks only names.</p></div></div><h2 local-id="b8fe65c4064c" id="id-05-Typesandtyping-TypedDict:ashapeforadictionary">TypedDict: a shape for a dictionary</h2><p local-id="489333b349c1">AI datasets arrive as lists of dictionaries: one dictionary per record, string keys, mixed value types. A <strong>TypedDict</strong> (PEP 589) names the keys and their value types so the checker can catch a key typo. At runtime, it is a plain <code>dict</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from typing import Literal, NotRequired, TypedDict
+
+Label = Literal[&quot;bug&quot;, &quot;feature&quot;, &quot;praise&quot;, &quot;other&quot;]
+
+class ReviewRecord(TypedDict):
+    id: int
+    text: str
+    rating: int
+    label: NotRequired[Label]
+
+record: ReviewRecord = {&quot;id&quot;: 7, &quot;text&quot;: &quot;Crashes on launch&quot;, &quot;rating&quot;: 1}
+record[&quot;label&quot;] = &quot;bug&quot;
+
+print(type(record))   # &lt;class &#39;dict&#39;&gt;</pre>
+</div></div><p local-id="ab9ec36c5c5a"><code>NotRequired</code> marks a key that may be absent, which fits a label a human adds later. Compare with a Swift struct: the struct guarantees the shape at runtime, while the <code>TypedDict</code> guarantees nothing at runtime and everything at check time. When you need runtime guarantees, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188585/06+-+Classes+and+data+models" data-linked-resource-id="2574188585" data-linked-resource-version="2" data-linked-resource-type="page">page 06</a> covers dataclasses and Pydantic models. When you receive a dictionary from <code>json.load</code> or a Hugging Face <code>datasets</code> row, a <code>TypedDict</code> is the honest description.</p><p local-id="5b4e652e5524"><code>Literal</code> is the closest thing to a Swift enum without payloads: the checker rejects <code>record[&quot;label&quot;] = &quot;spam&quot;</code>, and the interpreter accepts it.</p><h2 local-id="64d7d48a0826" id="id-05-Typesandtyping-Optionalversusraising">Optional versus raising</h2><p local-id="6e3b76691891">Swift developers reach for <code>Optional</code> as the failure signal, because that is what <code>Int(&quot;42x&quot;)</code> returns. Python idiom raises. <code>int(&quot;42x&quot;)</code> raises <code>ValueError</code>, <code>open(path)</code> raises <code>FileNotFoundError</code>, and <code>review[&quot;label&quot;]</code> raises <code>KeyError</code> when the key is absent. The <code>None</code>-returning variant exists too, but it is the exception: <code>review.get(&quot;label&quot;)</code> returns <code>None</code>.</p><p local-id="46dc6ff89012">The hint on your own function is therefore a design decision:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from pathlib import Path
+
+class Model:
+    def __init__(self, weights: bytes) -&gt; None:
+        self.weights = weights
+
+def load_optional(path: Path) -&gt; Model | None:
+    if not path.exists():
+        return None
+    return Model(path.read_bytes())
+
+def load_raising(path: Path) -&gt; Model:
+    if not path.exists():
+        raise FileNotFoundError(f&quot;no checkpoint at {path}&quot;)
+    return Model(path.read_bytes())
+
+model = load_optional(Path(&quot;checkpoint.safetensors&quot;))
+if model is None:
+    raise SystemExit(&quot;train first&quot;)
+
+model = load_raising(Path(&quot;checkpoint.safetensors&quot;))   # the error carries the path and stops the script</pre>
+</div></div><p local-id="2f80face5ead">Return <code>None</code> when absence is a normal outcome the caller will branch on, such as a lookup that may miss. Raise when absence is a failure the caller can't sensibly continue from, such as a missing checkpoint. The raising version needs no <code>is None</code> check. The checker knows the result is always a <code>Model</code>, and the traceback names the path. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2573926408/07+-+Errors+debugging+and+testing" data-linked-resource-id="2573926408" data-linked-resource-version="2" data-linked-resource-type="page">page 07</a> covers what to catch and where.</p><h2 local-id="0ae3e18d5755" id="id-05-Typesandtyping-Escapehatches">Escape hatches</h2><p local-id="0b5c91fc0d01">Two constructs turn the checker off for one expression. <code>typing.cast(T, value)</code> tells the checker &quot;trust me, this is a <code>T</code>&quot; and does nothing at runtime. It isn't a Swift <code>as!</code>, because no check happens. A <code># type: ignore</code> comment at the end of a line suppresses any error on that line. Pyright also honors <code># pyright: ignore</code>. Both appear in AI model code around libraries with incomplete hints.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from typing import Any, cast
+
+raw: Any = {&quot;lr&quot;: 3e-4, &quot;epochs&quot;: 5}
+config = cast(dict[str, float], raw)        # no runtime effect
+epochs = config[&quot;epochs&quot;]  # type: ignore[index]</pre>
+</div></div><p local-id="a90ac9a9b68c">Use them to move on, never to make a real mismatch disappear. A file with many of them is a file whose hints you should not trust.</p><h2 local-id="0c417d1b5c50" id="id-05-Typesandtyping-RuntimevalidationwithPydantic">Runtime validation with Pydantic</h2><p local-id="34acb7fcd1d7">The one place a hint acts at runtime is a library built to read it. Pydantic is the library most AI tooling uses for configuration and for structured LLM output. A model class declares fields with hints, and constructing an instance validates the input against them:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from pydantic import BaseModel, ValidationError
+
+class TrainConfig(BaseModel):
+    learning_rate: float = 3e-4
+    epochs: int = 5
+    labels: list[str] = [&quot;bug&quot;, &quot;feature&quot;, &quot;praise&quot;, &quot;other&quot;]
+
+good = TrainConfig(learning_rate=1e-3, epochs=10)
+print(good.epochs)                      # 10
+
+try:
+    TrainConfig(epochs=&quot;ten&quot;)
+except ValidationError as error:
+    print(error)                        # epochs: Input should be a valid integer</pre>
+</div></div><p local-id="1ee7677e7985">The same class, loaded from a JSON file, gives you a checked config object in two lines. This is the reason Pydantic appears in almost every LLM framework. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188585/06+-+Classes+and+data+models" data-linked-resource-id="2574188585" data-linked-resource-version="2" data-linked-resource-type="page">page 06</a> compares it with <code>dataclass</code>, which reads the same hints to generate <code>__init__</code> and validates nothing.</p><h2 local-id="60dd9ce3a0a0" id="id-05-Typesandtyping-HintsinAImodelcode">Hints in AI model code</h2><p local-id="41d59144876a">This section helps you to read a library signature. Here is a lightly edited version of a real one, from <code>mlx_lm</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from collections.abc import Callable
+from typing import Any
+
+class Module: ...
+class PreTrainedTokenizer: ...
+
+def generate(
+    model: Module,
+    tokenizer: PreTrainedTokenizer,
+    prompt: str | list[int],
+    max_tokens: int = 256,
+    sampler: Callable[..., Any] | None = None,
+    verbose: bool = False,
+    **kwargs: Any,
+) -&gt; str:
+    return &quot;&quot;</pre>
+</div></div><p local-id="e1d00f6af8d1">Read it as a Swift developer would read a signature in Xcode Quick Help. The prompt may be text or already-tokenized ids. The sampler is an optional callable of unspecified arity. <code>**kwargs: Any</code> means &quot;and other keyword arguments I forward&quot;, which <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a> explains and which hides the rest of the options behind the docs. The return is a string. Nothing in this signature is enforced, and everything in it is true when the library runs its checker.</p><p local-id="0d05ceecc221">Hints on your own pipeline follow the same shape. Hint the boundaries, let the checker infer the insides:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from collections.abc import Iterator
+from typing import Literal, NotRequired, TypedDict
+
+Label = Literal[&quot;bug&quot;, &quot;feature&quot;, &quot;praise&quot;, &quot;other&quot;]
+
+class ReviewRecord(TypedDict):
+    id: int
+    text: str
+    rating: int
+    label: NotRequired[Label]
+
+def clean_review(text: str, *, lowercase: bool = True, strip_urls: bool = True) -&gt; str:
+    result = text.strip()
+    if strip_urls:
+        result = &quot; &quot;.join(word for word in result.split() if not word.startswith(&quot;http&quot;))
+    if lowercase:
+        result = result.lower()
+    return result
+
+def batches[T](items: list[T], size: int) -&gt; Iterator[list[T]]:
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
+
+def label_counts(records: list[ReviewRecord]) -&gt; dict[Label, int]:
+    counts: dict[Label, int] = {}
+    for record in records:
+        label = record.get(&quot;label&quot;, &quot;other&quot;)
+        counts[label] = counts.get(label, 0) + 1
+    return counts</pre>
+</div></div><h2 local-id="483c8ccdaa7b" id="id-05-Typesandtyping-TrapsforSwiftdevelopers">Traps for Swift developers</h2><div class="table-wrap"><table data-layout="default" data-local-id="e52452a50e0b" class="confluenceTable"><tbody><tr data-local-id="991d77b9e330"><th data-highlight-colour="#ffebe6" data-local-id="8dbe31f35cf1" class="confluenceTh"><p local-id="cebdc15714e7">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="351beb3f1729" class="confluenceTh"><p local-id="5c5dc07b3bf0">What Python does</p></th><th data-highlight-colour="#ffebe6" data-local-id="7fd5950aa3ea" class="confluenceTh"><p local-id="e23a8d5de341">How to spot it</p></th></tr><tr data-local-id="fd657d29ef44"><td data-highlight-colour="#f4f5f7" data-local-id="687ea1db5ea2" class="confluenceTd"><p local-id="2dd8e0744334">A wrong argument is rejected at the call</p></td><td data-local-id="cb209eba6680" class="confluenceTd"><p local-id="080e8e39af22">The body runs and fails, or doesn't fail, on its own terms</p></td><td data-local-id="d881b78b2725" class="confluenceTd"><p local-id="0aebeb20561f">An <code>AttributeError</code> or <code>TypeError</code> from inside the body rather than at the call site</p></td></tr><tr data-local-id="fd2cf7d9762a"><td data-highlight-colour="#f4f5f7" data-local-id="357b46073397" class="confluenceTd"><p local-id="585c1d2aed24"><code>Optional</code> needs unwrapping</p></td><td data-local-id="a0eb920cae45" class="confluenceTd"><p local-id="e1d4466c4bbb"><code>x</code> is either the value or <code>None</code>. You branch with <code>is None</code></p></td><td data-local-id="4131e094e950" class="confluenceTd"><p local-id="4219ad2c4383">No <code>?</code>, <code>!</code>, or <code>if let</code> anywhere. <code>if x is not None:</code> instead</p></td></tr><tr data-local-id="e0e0e52b2351"><td data-highlight-colour="#f4f5f7" data-local-id="d73edc3fd4fa" class="confluenceTd"><p local-id="d3a0c098e2f6">Conformance is declared</p></td><td data-local-id="762a81c21f4f" class="confluenceTd"><p local-id="880dcb6993dd">Any class with matching method names satisfies a <code>Protocol</code></p></td><td data-local-id="37d56ca61e36" class="confluenceTd"><p local-id="6878174be8c0">A parameter hinted with a <code>Protocol</code> receives classes that never mention it</p></td></tr><tr data-local-id="a3c649e82123"><td data-highlight-colour="#f4f5f7" data-local-id="09cfcbbed496" class="confluenceTd"><p local-id="45b251fe2bf8"><code>Optional[int]</code> and <code>List[int]</code> are the right spelling</p></td><td data-local-id="9bfc8eee43d8" class="confluenceTd"><p local-id="02156519489f">Legacy since 3.9 and 3.10. <code>int | None</code> and <code>list[int]</code> are current</p></td><td data-local-id="93cfe2a0f2f3" class="confluenceTd"><p local-id="71256589de99"><code>from typing import List, Optional</code> at the top of an older file</p></td></tr><tr data-local-id="189cfda7abe1"><td data-highlight-colour="#f4f5f7" data-local-id="f2b6ddfaf3e3" class="confluenceTd"><p local-id="8d0cbcb449c3">The hints in a repository are true</p></td><td data-local-id="61f009d8f446" class="confluenceTd"><p local-id="4167243db0f7">They are true only where a checker runs</p></td><td data-local-id="3684d5479901" class="confluenceTd"><p local-id="49eff35b354b">No <code>pyright</code> or <code>mypy</code> in <code>pyproject.toml</code> or CI config</p></td></tr><tr data-local-id="9d03398a2c5a"><td data-highlight-colour="#f4f5f7" data-local-id="7eb758f43454" class="confluenceTd"><p local-id="0566b49b9d77"><code>cast</code> checks the value</p></td><td data-local-id="7c525542dff4" class="confluenceTd"><p local-id="27b216fb7f78"><code>cast</code> is a no-op that silences the checker</p></td><td data-local-id="e142c423a211" class="confluenceTd"><p local-id="7e279be20299">A <code>cast</code> around a value that could be anything</p></td></tr><tr data-local-id="3e064235abb1"><td data-highlight-colour="#f4f5f7" data-local-id="d9e236ac8b38" class="confluenceTd"><p local-id="810873f76ff4">A <code>TypedDict</code> is a struct</p></td><td data-local-id="95e443e1da1d" class="confluenceTd"><p local-id="02d34c62369a">It is a <code>dict</code> with a checked shape and no runtime guarantee</p></td><td data-local-id="55b0d7addbb1" class="confluenceTd"><p local-id="00134e44979b"><code>type(record)</code> prints <code>dict</code></p></td></tr><tr data-local-id="ec5cb366ab33"><td data-highlight-colour="#f4f5f7" data-local-id="0e3a40e74234" class="confluenceTd"><p local-id="715a65f3929f">A generic needs <code>TypeVar</code></p></td><td data-local-id="a37cd205794d" class="confluenceTd"><p local-id="2ae3734d636d">Python 3.12 added <code>def fT</code>. <code>TypeVar</code> is the older spelling</p></td><td data-local-id="2b95d3a554dc" class="confluenceTd"><p local-id="8f1bdbe6b73d">Both in the same repository, with the same meaning</p></td></tr></tbody></table></div><p local-id="b3e385f8784e">Each behavior follows from one decision, recorded in PEP 484: hints exist for tools and readers, and the interpreter stays dynamic so that untyped code keeps running unchanged.</p><h2 local-id="d6411a6b8079" id="id-05-Typesandtyping-Goingfurther">Going further</h2><p local-id="49e43cb06dda"><code>typing.overload</code> describes a function whose return type depends on the argument types. It appears in library stubs. <code>ParamSpec</code> and <code>Concatenate</code> type decorators precisely, and appear in <code>functools</code> and in frameworks that wrap your functions. <code>typing.TYPE_CHECKING</code> guards imports that only the checker needs, a pattern used to avoid circular imports in large packages. <code>beartype</code> and <code>typeguard</code> enforce hints at runtime by wrapping functions. They are rare in AI model code and slow in hot loops. None of these is needed to read a training script.</p><h2 local-id="0c3cfb56b417" id="id-05-Typesandtyping-References">References</h2><ol start="1" local-id="2c21635f2984"><li local-id="20cae91805c1"><p local-id="57c40714cf01">Python Software Foundation. &quot;typing: Support for type hints&quot;. The module reference for every name in this page. <a class="external-link" href="https://docs.python.org/3/library/typing.html" rel="nofollow">https://docs.python.org/3/library/typing.html</a></p></li><li local-id="c63d7be801d1"><p local-id="291ab2ec06a8">Guido van Rossum, Jukka Lehtosalo, Łukasz Langa. &quot;PEP 484: Type Hints&quot;. The founding document, including the statement that hints aren't enforced by the interpreter. <a class="external-link" href="https://peps.python.org/pep-0484/" rel="nofollow">https://peps.python.org/pep-0484/</a></p></li><li local-id="b615f5fae7dc"><p local-id="cf0d573e8cb4">Philippe Prados, Maggie Moss. &quot;PEP 604: Allow writing union types as X | Y&quot;. Why <code>int | None</code> replaced <code>Optional[int]</code>. <a class="external-link" href="https://peps.python.org/pep-0604/" rel="nofollow">https://peps.python.org/pep-0604/</a></p></li><li local-id="d3b7327ebf25"><p local-id="a28e6146287d">Łukasz Langa. &quot;PEP 585: Type Hinting Generics In Standard Collections&quot;. Why <code>list[int]</code> replaced <code>List[int]</code>. <a class="external-link" href="https://peps.python.org/pep-0585/" rel="nofollow">https://peps.python.org/pep-0585/</a></p></li><li local-id="108069dc0372"><p local-id="21ecb582d0f2">Ivan Levkivskyi, Jukka Lehtosalo, Łukasz Langa. &quot;PEP 544: Protocols: Structural subtyping (static duck typing)&quot;. The design behind <code>Protocol</code>. <a class="external-link" href="https://peps.python.org/pep-0544/" rel="nofollow">https://peps.python.org/pep-0544/</a></p></li><li local-id="9bf6afcdb07a"><p local-id="63e2c4f7986c">Eric Traut. &quot;PEP 589: TypedDict: Type Hints for Dictionaries with a Fixed Set of Keys&quot;. The design behind <code>TypedDict</code>. <a class="external-link" href="https://peps.python.org/pep-0589/" rel="nofollow">https://peps.python.org/pep-0589/</a></p></li><li local-id="3e3e71371760"><p local-id="7404186571cf">Eric Traut. &quot;PEP 695: Type Parameter Syntax&quot;. The <code>def f[T]</code> and <code>type X = ...</code> syntax. <a class="external-link" href="https://peps.python.org/pep-0695/" rel="nofollow">https://peps.python.org/pep-0695/</a></p></li><li local-id="1564ac7b273a"><p local-id="e52311ac8c56">Larry Hastings. &quot;PEP 649: Deferred Evaluation Of Annotations Using Descriptors&quot;. Why 3.14 evaluates annotations lazily and why <code>from __future__ import annotations</code> is legacy. <a class="external-link" href="https://peps.python.org/pep-0649/" rel="nofollow">https://peps.python.org/pep-0649/</a></p></li><li local-id="53df01b92655"><p local-id="7f32fb7a04cd">Python Software Foundation. &quot;What's New In Python 3.14&quot;. Confirms deferred annotations and <code>annotationlib</code> in the current release. <a class="external-link" href="https://docs.python.org/3/whatsnew/3.14.html" rel="nofollow">https://docs.python.org/3/whatsnew/3.14.html</a></p></li><li local-id="5296245519ae"><p local-id="260d9c0e75d1">Microsoft. &quot;Pyright documentation&quot;. The checker used in the examples and inside Pylance. <a class="external-link" href="https://microsoft.github.io/pyright/" rel="nofollow">https://microsoft.github.io/pyright/</a></p></li><li local-id="94ebd2191b68"><p local-id="d200e4d9db5b">mypy contributors. &quot;mypy documentation&quot;. The reference checker, common in older projects. <a class="external-link" href="https://mypy.readthedocs.io/en/stable/" rel="nofollow">https://mypy.readthedocs.io/en/stable/</a></p></li><li local-id="4d8544630efe"><p local-id="286e0acbdebf">Pydantic. &quot;Pydantic documentation&quot;. Runtime validation from type hints, used by most LLM tooling. <a class="external-link" href="https://pydantic.dev/docs/validation/latest/get-started/" rel="nofollow">https://pydantic.dev/docs/validation/latest/get-started/</a></p></li><li local-id="24b5a0c7b95f"><p local-id="344c01e4adf8">Apple (ml-explore). &quot;mlx-lm&quot;. Source of the <code>generate</code> signature shown in the page. <a class="external-link" href="https://github.com/ml-explore/mlx-lm" rel="nofollow">https://github.com/ml-explore/mlx-lm</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="d30d7c2edbc9"/><div class="table-wrap"><table data-layout="default" data-local-id="3d754d475f99" class="confluenceTable"><tbody><tr data-local-id="7a9e02f2cf79"><td data-local-id="9ae580c92941" class="confluenceTd"><p local-id="d6f047daf08b">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">04</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450694/04+-+Collections+and+iteration" data-linked-resource-id="2574450694" data-linked-resource-version="2" data-linked-resource-type="page">04 - Collections and iteration</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="ed6c090376fa" class="confluenceTd"><p local-id="527e3c1e6edd">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">All pages</a></p></td><td data-local-id="53d673b5c8e0" class="confluenceTd"><p local-id="324419ed999a">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">06</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188585/06+-+Classes+and+data+models" data-linked-resource-id="2574188585" data-linked-resource-version="2" data-linked-resource-type="page">06 - Classes and data models</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div>

@@ -1,0 +1,110 @@
+<meta charset="utf-8"><h1>How to Implement a Simple Perceptron in Swift</h1>
+<h2 local-id="ca96daf7-dde5-334a-8c47-01d5a14cb6d2" id="HowtoImplementaSimplePerceptroninSwift-Introduction">I<strong>ntroduction</strong></h2><p local-id="2305b21d-7bd6-37a6-ae47-9f8e554753b9">The <strong>Simple Perceptron</strong> is a mathematical model inspired by how biological neurons work and is considered the precursor to artificial neural networks. Developed by <strong>Frank Rosenblat</strong>t in 1958, it was also one of the first supervised learning algorithms and remains widely used for binary classification problems.</p><p local-id="54a86a05-9eb0-3a8f-b399-624466df7f40">In this article, we'll go step by step through implementing the <strong>Simple Perceptron</strong> in Swift. To demonstrate its application, we'll use the <strong>Iris dataset</strong>, a classic dataset commonly used for teaching machine learning. Through this implementation, readers will get a solid understanding of the fundamental concepts behind the Perceptron and how to apply it to real-world problems.</p><h2 local-id="f9339cbe-489c-3e50-85ed-676cfee6ac68" id="HowtoImplementaSimplePerceptroninSwift-HowSimplePerceptronworks">How Simple Perceptron works</h2><p local-id="a08eee7e-aac0-3a06-ac11-b83f6bf00302">The Simple Perceptron is a linear classifier, meaning it's used to solve classification problems where data can be separated by a straight line.</p><p local-id="7be66e46-d8b3-3fdf-b972-7d15c78bd1f7">For our example and learning purposes, we'll use a custom model for the Iris dataset to define the classes that the perceptron will classify.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct IrisData: CountableThreshold {
+    let id: Int
+    let sepalLengthCm: Double
+    let sepalWidthCm: Double
+    let petalLengthCm: Double
+    let petalWidthCm: Double
+    let species: String
+}</pre>
+</div></div><p local-id="bdf41471-5488-30a0-b0bc-0c11db7a6f78">The values stored in our IrisData structure will represent the Iris.csv file, which contains data for Iris Setosa, Versicolor, and Virginica.</p><h2 local-id="4523d448-8cb4-3807-96d3-7ecd1388c56b" id="HowtoImplementaSimplePerceptroninSwift-KeyComponents"><strong>Key Component</strong>s</h2><p local-id="5265f08f-3fd2-3f11-91fe-1879a4d6ca98"><strong>Inputs:</strong> Represent the input data. Each input has an associated weight.</p><p local-id="1dca00d2-f381-3f86-b798-245b9d2d45e7">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let outputResult = self.output(input: [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm])</pre>
+</div></div><p local-id="59ab43c4-373d-3b49-9140-a2fdcb474262">The output result is used in both the <strong>fit</strong> and <strong>predict</strong> functions. The inputs are the parameters for the output function.</p><p local-id="246adc7f-bd44-38fe-8afa-fcfb0ead45d5"><strong>Weights:</strong> Adjustable values that represent the importance of each input in the model.</p><p local-id="05cf23a1-9fc1-3f80-b003-5169175c65b4">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">self.weights = [Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0)]</pre>
+</div></div><p local-id="5601db71-2461-3962-9957-ef7874a4c129"><strong>Bias:</strong> An additional value that helps shift the decision boundary to better fit the data.</p><p local-id="c4a0f3c4-953d-3f55-b935-cf014de74486">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Perceptron {
+    var weights: [Double]
+    let learningRate: Double
+    let bias: Double = 0.1
+    let threshold: Double
+    //...
+}</pre>
+</div></div><p local-id="89e227c4-a290-3bfc-93e3-f7e0516a5255"><strong>Sum Function:</strong> Computes a weighted sum of the inputs.</p><p local-id="8aad3b63-09a2-388b-a18b-c9141610ab07">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func weightedSum(input: [Double]) -&gt; Double {
+    assert(weights.count == input.count)
+    var output: Double = 0.0
+    for (weight, input) in zip(weights, input) {
+        output += weight * input
+    }
+    return output
+}</pre>
+</div></div><p local-id="d6e932de-9b02-389f-b1ae-4fff39823614"><strong>Activation Function:</strong> Transforms the weighted sum into a binary response (e.g., 0 or 1).</p><p local-id="0e574b8d-0807-35a0-8969-7585bedc7731">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func output(input: [Double]) -&gt; Double {
+    weightedSum(input: input) + bias &gt; threshold ? 1.0 : 0.0
+}</pre>
+</div></div><p local-id="e789204f-1368-323f-aca8-7fa985008f68">The most common function used in a Simple Perceptron is the step function, defined as:</p><p local-id="db2167f8-4770-3bef-9dcd-c6510ab36f09">f(z) = 1 if z ≥ 0, and 0 if z &lt; 0, where f(z) is the output function result.</p><p local-id="202a4198-3411-3852-822b-22cb7f89763f"><strong>Output:</strong> Represents the class predicted by the model (0.0 or 1.0). The value 1.0 represents &quot;not Setosa,&quot; while 0.0 represents &quot;Setosa.&quot; If you look at the example code for the activation function, you’ll see this value is being determined at the end of the function using a ternary operator.</p><h2 local-id="f82be960-4ea3-3a82-b51c-c13c21346e73" id="HowtoImplementaSimplePerceptroninSwift-TraningProcess"><strong>Traning Process</strong></h2><p local-id="26b5dbfa-1fac-3460-9266-9aaa70b1adf9">The perceptron is trained using a learning algorithm that adjusts the weights to minimize errors.</p><p local-id="cd205bd3-e0e9-32cf-9efd-436f8208d6c1">For each training example:</p><ol start="1" local-id="45a636cb-de58-330a-b3d2-bda506de905b"><li local-id="06de740b-7400-33c5-890f-318387c0fbf3"><p local-id="6a8ca815-4d5e-32bb-8254-5e27e23b4e42">Initialize Weights and Bias: Usually, they start with small values, like 0 or random numbers.</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Perceptron {
+    var weights: [Double]
+    let learningRate: Double
+    let bias: Double = 0.1
+    let threshold: Double
+    
+    init(learningRate: Double = 0.001, threshold: Double) {
+        self.weights = [Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0)]
+        self.learningRate = learningRate
+        self.threshold = threshold
+    }
+    //...
+}</pre>
+</div></div><ol start="1" local-id="0a1e2ea0-0448-347c-84c6-7fb96e7ed193"><li local-id="87d74b75-d05e-35c5-91cd-725742c09232"><p local-id="7b788063-c170-3bb5-a942-17d968991573">Prediction and Evaluation: Calculate the predicted output (outputResult) and compare it with the expected output (irisThreshold &gt; self.threshold).</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public func fit(_ iris: [IrisData]) {
+    for item in iris {
+        // output using perceptron deduction
+        let outputResult = self.output(input: [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm])
+        do {
+				    // compare with the expected output
+            let irisThreshold = try item.thresholdValue()
+            if irisThreshold &gt; self.threshold { // output 1 is a hit!
+                if outputResult != 1.0 { // adjust weights based on the error
+                    let error: Double = 1.0 - outputResult
+                    let inputs: [Double] = [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm]
+                    for i in 0 ..&lt; weights.count {
+                        weights[i] = weights[i] + learningRate * error * inputs[i]
+                    }
+                }
+            } else {
+								// output 0 a hit!
+                if outputResult != 0.0 { // adjust weights based on the error
+                    let error: Double = 0.0 - outputResult
+                    let inputs: [Double] = [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm]
+                    for i in 0 ..&lt; weights.count {
+                        weights[i] = weights[i] + learningRate * error * inputs[i]
+                    }
+                }
+            }
+        }
+        catch {
+            print(&quot;Fail Fitting \\(item.id)&quot;)
+        }
+    }
+}</pre>
+</div></div><p local-id="6307cbca-4595-34e0-9660-fd60d09c7f76">Where:</p><ul local-id="fe68d3c5-5a51-34c6-ae49-d4ec28212979"><li local-id="7c3754ff-784b-3a6d-96de-b36630151977"><p local-id="a5131eb3-d297-3557-b899-b4abe678078f"><strong>learningRate:</strong> Learning rate (controls the size of adjustments).</p></li><li local-id="1eef7a3b-1d86-33a1-af4f-d935186fd629"><p local-id="d4d837a2-b6b7-303c-aacc-c023ec0e35a5"><strong>item.thresholdValue():</strong> Value indicating the true class (Setosa or not Setosa)</p></li><li local-id="a1f66f0e-f8f9-3fa4-a15a-dcb437a99b4b"><p local-id="f81d3b44-b419-3061-bbc4-76be74860e2c"><strong>outputResult:</strong> Predicted class result based on self.threshold.</p></li></ul><p local-id="e90d497e-b938-3fb8-ad03-9dbe7e183cfc">The process is repeated for all examples in the dataset until the error is minimized or a maximum number of iterations is reached.</p><h2 local-id="84fc6233-f16f-348d-8cde-6c4827622161" id="HowtoImplementaSimplePerceptroninSwift-Prediction">Prediction</h2><p local-id="d489aed8-7516-385e-9755-48a00115789b">To make predictions, you just have to run the values that weren't used in training and check the outputs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public func predict(_ iris: [IrisData]) {
+    var hit: Double = 0.0
+    var miss: Double = 0.0
+    var total: Double = 0.0
+    var accuracy: Double = 0.0
+    for item in iris {
+        let outputResult = self.output(input: [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm])
+        if (outputResult == 1.0) {
+            print(&quot;\\nPredicted: Not-Iris-Setosa, Real Answer: \\(item.species)&quot;)
+            if (item.species != &quot;Iris-setosa&quot;) {
+                hit = hit + 1.0
+            } else {
+                miss = miss + 1.0
+            }
+        } else {
+            print(&quot;\\nPredicted: Iris-Setosa, Real Answer: \\(item.species)&quot;)
+            if (item.species == &quot;Iris-setosa&quot;) {
+                hit = hit + 1.0
+            } else {
+                miss = miss + 1.0
+            }
+        }
+    }
+    total = hit + miss
+    accuracy = (hit/total) * 100
+    print(&quot;\\nAccuracy: \\(accuracy)%&quot;)
+}</pre>
+</div></div><p local-id="ed510ab5-ddc0-314d-a6cf-663648990ae1">In the <strong>predict</strong> function, we store some values such as hit, miss, total, and accuracy to make metric calculations easier. The logic follows that an outputResult of 1.0 represents “not Setosa,” while 0.0 represents “Setosa.”</p><h2 local-id="af87ce0b-dcf5-3048-a06f-135040fbb316" id="HowtoImplementaSimplePerceptroninSwift-Conclusion">Conclusion</h2><p local-id="60de29fb-4b61-3aa4-a100-2c899eab41fe">Implementing the <strong>Simple Perceptron</strong> in Swift shows how a relatively simple mathematical model can be used to solve binary classification problems. While it's a basic approach, it provides a strong foundation for understanding key machine learning concepts like weights, activation functions, and supervised training.</p><p local-id="c70802f2-0046-3a99-8839-3fee58063a88">By applying this algorithm to the <strong>Iris dataset</strong>, we see how it can learn patterns from data and make predictions. However, the Simple Perceptron has limitations, such as its inability to solve non-linearly separable problems. To address these, more advanced architectures like multi-layer neural networks are often used.</p><p local-id="6d9b0cf7-f600-3fe8-be35-caed8fb2e521">We hope this article has given you a clear and practical understanding of the Simple Perceptron and its implementation in Swift! With this knowledge, developers can explore more sophisticated approaches and deepen their studies in the field of machine learning.</p>

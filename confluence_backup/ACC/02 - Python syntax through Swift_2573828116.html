@@ -1,0 +1,416 @@
+<meta charset="utf-8"><h1>02 - Python syntax through Swift</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="f968d729fb59" class="confluenceTable"><tbody><tr data-local-id="bd84581ef50b"><td data-highlight-colour="#f4f5f7" data-local-id="91db7b1361db" class="confluenceTd"><p local-id="afe8d7c05ba1"><strong>Block</strong></p></td><td data-local-id="78c1251b4332" class="confluenceTd"><p local-id="4bc4fdc2fb65"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">LANGUAGE</span>
+ Language</p></td></tr><tr data-local-id="22116a73f9b4"><td data-highlight-colour="#f4f5f7" data-local-id="19d4f1ec4a13" class="confluenceTd"><p local-id="7513ee97788f"><strong>Builds on</strong></p></td><td data-local-id="213cb28cb30c" class="confluenceTd"><p local-id="e76b6a1aec58"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+ String interpolation, Int overflow, for in, switch, ternary, guard</p></td></tr><tr data-local-id="abe36240fb97"><td data-highlight-colour="#f4f5f7" data-local-id="952e91621767" class="confluenceTd"><p local-id="854969eea55d"><strong>Introduces</strong></p></td><td data-local-id="11289ec056c0" class="confluenceTd"><p local-id="99a2b1ef4dce"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+ f-strings and format specs, integer division, and/or returning operands, match, walrus</p></td></tr><tr data-local-id="db61ebf8e27b"><td data-highlight-colour="#f4f5f7" data-local-id="d8849f24c998" class="confluenceTd"><p local-id="e88d873deede"><strong>Why it matters for AI</strong></p></td><td data-local-id="71fcfbca1ba4" class="confluenceTd"><p local-id="e7018964dd63">Training loops are for loops with f-string logging, and config parsing is if chains.</p></td></tr><tr data-local-id="8dcfc400c72c"><td data-highlight-colour="#f4f5f7" data-local-id="acfce71d069e" class="confluenceTd"><p local-id="95959000bccf"><strong>Related pages</strong></p></td><td data-local-id="5ade8fecd878" class="confluenceTd"><p local-id="f11f20f98743"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450694/04+-+Collections+and+iteration" data-linked-resource-id="2574450694" data-linked-resource-version="2" data-linked-resource-type="page">04 - Collections and iteration</a></p></td></tr></tbody></table></div><p local-id="a24c856511e0"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611366734 {padding: 0px;}
+div.rbtoc1798611366734 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611366734 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611366734'>
+<ul class='toc-indentation'>
+<li><a href='#id-02-PythonsyntaxthroughSwift-WhatyoualreadyknowfromSwift'>What you already know from Swift</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Variablesandassignment'>Variables and assignment</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Numbers'>Numbers</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Strings'>Strings</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Booleansandtruthiness'>Booleans and truthiness</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Conditionals'>Conditionals</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Loops'>Loops</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Patternmatchingwithmatch'>Pattern matching with match</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Indentation'>Indentation</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Afirstcomprehension'>A first comprehension</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Puttingthepagetogether'>Putting the page together</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-TrapsforSwiftdevelopers'>Traps for Swift developers</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-Goingfurther'>Going further</a></li>
+<li><a href='#id-02-PythonsyntaxthroughSwift-References'>References</a></li>
+</ul>
+</div><p local-id="a50a274d83df">Python syntax is smaller than Swift syntax, and most of it maps one-to-one. The parts that don't map are integer division, how <code>and</code> and <code>or</code> return their operands, and the fact that a block ends when the indentation ends. This page covers the common syntax in AI model code.</p><h2 local-id="1e9aabaa2531" id="id-02-PythonsyntaxthroughSwift-WhatyoualreadyknowfromSwift">What you already know from Swift</h2><p local-id="f4ad38b3d6d2">Swift gave you a statement language with expressions, <code>if</code> and <code>switch</code>, <code>for in</code> loops over sequences, string interpolation with <code>\()</code>, and <code>Int</code> arithmetic that traps on overflow. Python has the same building blocks with these differences:</p><div class="table-wrap"><table data-layout="default" data-local-id="269cde0de4f9" class="confluenceTable"><tbody><tr data-local-id="8fdcf35ab3fc"><th data-highlight-colour="#deebff" data-local-id="b33e6a543c3f" class="confluenceTh"><p local-id="510d374be2f7">Swift</p></th><th data-highlight-colour="#deebff" data-local-id="3514cc7947cc" class="confluenceTh"><p local-id="8c6a12aaaa72">Python</p></th><th data-highlight-colour="#deebff" data-local-id="68d6ff6e9e69" class="confluenceTh"><p local-id="c20a8e4cec52">What changes</p></th></tr><tr data-local-id="0449fb0b6550"><td data-highlight-colour="#f4f5f7" data-local-id="0bffcc2f26b1" class="confluenceTd"><p local-id="0a4af212c457"><code>var x = 1</code> or <code>let x = 1</code></p></td><td data-local-id="92a2400d4990" class="confluenceTd"><p local-id="caf1f0a48f18"><code>x = 1</code></p></td><td data-local-id="66bbf5db1c87" class="confluenceTd"><p local-id="ec5e18e0ce09">No keyword, no constant binding, see <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a></p></td></tr><tr data-local-id="9a355560c037"><td data-highlight-colour="#f4f5f7" data-local-id="6ae064aa74b3" class="confluenceTd"><p local-id="1d298e0dfa37"><code>&quot;\(name): \(score)&quot;</code></p></td><td data-local-id="ccfbed2aa1a0" class="confluenceTd"><p local-id="206bc92f00e8"><code>f&quot;{name}: {score}&quot;</code></p></td><td data-local-id="2488bdb6b088" class="confluenceTd"><p local-id="29a54711313c">The <code>f</code> prefix, braces, and format specs after a colon</p></td></tr><tr data-local-id="b797600c9017"><td data-highlight-colour="#f4f5f7" data-local-id="78b6a253047e" class="confluenceTd"><p local-id="7e3825f9fe25"><code>7 / 2</code> is <code>3</code> for <code>Int</code></p></td><td data-local-id="721c61220daf" class="confluenceTd"><p local-id="193b583694d0"><code>7 / 2</code> is <code>3.5</code></p></td><td data-local-id="07375d5621f1" class="confluenceTd"><p local-id="6289a0d1ac95">Division always produces a float. <code>//</code> is the integer version</p></td></tr><tr data-local-id="dbd9af715bd5"><td data-highlight-colour="#f4f5f7" data-local-id="06397b5eccf6" class="confluenceTd"><p local-id="59a52e808a0b"><code>Int.max + 1</code> traps</p></td><td data-local-id="c10aad27af5b" class="confluenceTd"><p local-id="8f9d7eef9bca"><code>2 ** 100</code> works</p></td><td data-local-id="2487826aed46" class="confluenceTd"><p local-id="cd7b7900fe05">Integers grow without bound</p></td></tr><tr data-local-id="cbaccaaead3a"><td data-highlight-colour="#f4f5f7" data-local-id="719f79d309e3" class="confluenceTd"><p local-id="5bac4c94b166"><code>a &amp;&amp; b</code> returns <code>Bool</code></p></td><td data-local-id="69d697587bb3" class="confluenceTd"><p local-id="255e4aab84a4"><code>a and b</code> returns an operand</p></td><td data-local-id="7791747f890f" class="confluenceTd"><p local-id="5c2e7d84a95d">Short-circuit operators return the deciding value</p></td></tr><tr data-local-id="83f791aaa02f"><td data-highlight-colour="#f4f5f7" data-local-id="21c7da33d374" class="confluenceTd"><p local-id="6e0722c40a6c"><code>{ ... }</code> delimits a block</p></td><td data-local-id="7d1e3290959a" class="confluenceTd"><p local-id="7553e7c695ff"><code>:</code> and indentation delimit a block</p></td><td data-local-id="5271b373f40c" class="confluenceTd"><p local-id="771ec6768b8c">Whitespace is syntax</p></td></tr><tr data-local-id="8c64bfeb4f78"><td data-highlight-colour="#f4f5f7" data-local-id="ecc29dea5c95" class="confluenceTd"><p local-id="11bfe187328d"><code>switch</code> with patterns</p></td><td data-local-id="9e385f0077be" class="confluenceTd"><p local-id="43e59b2e9cdd"><code>match</code> with patterns</p></td><td data-local-id="bd1e4f229e54" class="confluenceTd"><p local-id="5be81489bec8">Similar shape, much rarer in Python code</p></td></tr><tr data-local-id="874fc66ce884"><td data-highlight-colour="#f4f5f7" data-local-id="7bb1b2bdcf6b" class="confluenceTd"><p local-id="87f48acafa15"><code>if let x = f() { }</code></p></td><td data-local-id="64d22696252e" class="confluenceTd"><p local-id="5fa74c1d68cc"><code>if (x := f()) is not None:</code></p></td><td data-local-id="12b14f7ac72f" class="confluenceTd"><p local-id="aa948751a2e7">The walrus operator binds inside an expression</p></td></tr></tbody></table></div><p local-id="660bbf75a9a7">The rest of this page walks through each row with the review triage pipeline as the example.</p><h2 local-id="ef250f81b959" id="id-02-PythonsyntaxthroughSwift-Variablesandassignment">Variables and assignment</h2><p local-id="d96bf6c61098">A Python assignment binds a name to an object. There is no declaration, no type, and no distinction between constants and variables.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="a3c824d010c1"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let text = &quot;  Great app, but it CRASHES on launch  &quot;
+var wordCount = 0
+let (label, score) = (&quot;bug&quot;, 0.93)</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="db6fb04fea4b"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">text = &quot;  Great app, but it CRASHES on launch  &quot;
+word_count = 0
+label, score = &quot;bug&quot;, 0.93</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="5e3aa9ef3f0c">The last line of both code examples shows <strong>tuple unpacking</strong>. On the right side, we build a tuple, while on the left side, we take it apart. The same mechanism swaps two values without a temporary, and it's why Python functions appear to return several values at once (they return one tuple, see <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a>).</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">low, high = high, low
+first, second, *rest = [10, 20, 30, 40, 50]</pre>
+</div></div><p local-id="adeb0bd6adae">Constants are a naming convention. <code>MAX_TOKENS = 512</code> is a hint to readers and to linters, and nothing stops a later line from rebinding it.</p><p local-id="0268742b3402">Names use <code>snake_case</code> for variables and functions, <code>CapWords</code> for classes, and <code>UPPER_CASE</code> for module-level constants. Reading a repository is easier when the convention is known, because <code>Tokenizer</code>, <code>tokenizer</code>, and <code>TOKENIZER</code> mean three different things at a glance.</p><h2 local-id="4df7cbad8228" id="id-02-PythonsyntaxthroughSwift-Numbers">Numbers</h2><p local-id="88401b16c68f">Python has <code>int</code>, <code>float</code>, <code>complex</code>, and <code>bool</code>. <code>bool</code> is a subclass of <code>int</code>, so <code>True + True</code> is <code>2</code>. This surprises everyone at first, which is why <code>sum(flags)</code> counts the true values in a list of booleans.</p><h3 local-id="743ea8850f98" id="id-02-PythonsyntaxthroughSwift-Integersdon&#39;toverflow">Integers don't overflow</h3></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="c5f7577e4245"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let big = Int.max     // 9223372036854775807
+// big + 1 traps at runtime</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="c9611c684549"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">big = 2 ** 63 - 1
+bigger = big + 1        # 9223372036854775808, no overflow
+huge = 2 ** 100         # 1267650600228229401496703205376</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="39917e9aa011">An <code>int</code> grows as needed. Arithmetic on large values is slower, but a counter, an index, or a token id never wraps around. NumPy integers do overflow, because they are fixed-width C integers. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574909515/11+-+NumPy+for+Swift+developers" data-linked-resource-id="2574909515" data-linked-resource-version="2" data-linked-resource-type="page">Page 11</a> covers that.</p><h3 local-id="aee5f01682ab" id="id-02-PythonsyntaxthroughSwift-Divisionhastwooperators">Division has two operators</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">7 / 2      # 3.5, always a float, even for 8 / 2 which is 4.0
+7 // 2     # 3, floor division
+-7 // 2    # -4, floors toward negative infinity
+7 % 2      # 1
+-7 % 2     # 1, the result takes the sign of the divisor
+2 ** 10    # 1024, exponentiation</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="f1004dd8cd8b"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ <code>n / 2</code> where Swift would keep an <code>Int</code> gives a <code>float</code> in Python. Indexing with the result raises <code>TypeError: list indices must be integers</code>. Use <code>n // 2</code>. Python made this choice so that <code>/</code> means mathematical division regardless of operand type, which is what numeric code wants.</p></div></div><p local-id="199e8cadc308">Floor division and modulo agree: <code>a == (a // b) * b + a % b</code> holds for negative values too. Swift's <code>%</code> truncates toward zero, so <code>-7 % 2</code> is <code>-1</code> in Swift and <code>1</code> in Python.</p><h3 local-id="322836ac4c07" id="id-02-PythonsyntaxthroughSwift-Themathmodule">The math module</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import math
+
+math.sqrt(2)          # 1.4142135623730951
+math.log(1000, 10)    # 2.9999999999999996, floating point as usual
+math.exp(1)           # 2.718281828459045
+math.inf, math.nan    # infinities and not-a-number
+round(2.675, 2)       # 2.67, banker&#39;s rounding on the binary value
+abs(-3), min(3, 1, 2), max([4, 9, 2])</pre>
+</div></div><p local-id="60ed07abe8f9"><code>round</code> rounds half to even and works on the binary representation, so <code>round(2.675, 2)</code> is <code>2.67</code>. Format specs (below) are the better tool for display.</p><h2 local-id="581691cf42e5" id="id-02-PythonsyntaxthroughSwift-Strings">Strings</h2><p local-id="f901e9b5c7a4">Strings are immutable sequences of Unicode code points. Every method returns a new string.</p><h3 local-id="a76e73035ebf" id="id-02-PythonsyntaxthroughSwift-Commonmethods">Common methods</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">raw = &quot;  Great app, but it CRASHES on launch  &quot;
+
+raw.strip()                    # &quot;Great app, but it CRASHES on launch&quot;
+raw.lower()                    # &quot;  great app, but it crashes on launch  &quot;
+raw.split()                    # [&quot;Great&quot;, &quot;app,&quot;, &quot;but&quot;, &quot;it&quot;, &quot;CRASHES&quot;, &quot;on&quot;, &quot;launch&quot;]
+&quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])      # &quot;a-b-c&quot;
+raw.replace(&quot;CRASHES&quot;, &quot;crashes&quot;)
+raw.strip().startswith(&quot;Great&quot;)   # True
+&quot;crash&quot; in raw.lower()         # True, substring test
+len(raw)                       # 39
+raw[2:7]                       # &quot;Great&quot;, a slice, see page 04</pre>
+</div></div><p local-id="0c322919d117"><code>split()</code> with no argument splits on any run of whitespace and drops empty pieces. <code>&quot; &quot;.join(text.split())</code> therefore collapses all internal whitespace to single spaces, which is the cleaning idiom used throughout the material.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="34f3654ef69f"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func cleanReview(_ text: String) -&gt; String {
+    text.split(separator: &quot; &quot;, omittingEmptySubsequences: true)
+        .joined(separator: &quot; &quot;)
+        .lowercased()
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="f12e82cc96f5"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def clean_review(text):
+    &quot;&quot;&quot;Lowercase, trim, and collapse internal whitespace.&quot;&quot;&quot;
+    return &quot; &quot;.join(text.split()).lower()</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="d5e732836494">Notice the direction of <code>join</code>: the separator is the receiver, the list is the argument. Python reads <code>separator.join(pieces)</code>, because <code>join</code> must work for any iterable of strings, and only the separator is guaranteed to be a string.</p><h3 local-id="dd6af360639b" id="id-02-PythonsyntaxthroughSwift-f-strings">f-strings</h3><p local-id="00aa424e7357">An <strong>f-string</strong> is a string literal prefixed with <code>f</code> whose braces hold expressions. It replaced <code>%</code> formatting and <code>str.format</code> for almost all new code.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="c1d9c3439564"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let line = &quot;\(label): \(count) reviews (\(String(format: &quot;%.1f&quot;, share * 100))%)&quot;</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="a5eb628a4ce3"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">label, count, share, loss = &quot;bug&quot;, 42, 0.2833, 0.03127
+line = f&quot;{label}: {count} reviews ({share:.1%})&quot;</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="20d683cd2f5c">The text after the colon is a <strong>format spec</strong>. Some common specs that appear in applications:</p><div class="table-wrap"><table data-layout="default" data-local-id="04c113eadc3a" class="confluenceTable"><tbody><tr data-local-id="cae52127d156"><th data-highlight-colour="#deebff" data-local-id="30c3b1522154" class="confluenceTh"><p local-id="83fb4c22a6fb">Spec</p></th><th data-highlight-colour="#deebff" data-local-id="806c03d19439" class="confluenceTh"><p local-id="bded2e57e2c7">Example</p></th><th data-highlight-colour="#deebff" data-local-id="822ba887062b" class="confluenceTh"><p local-id="9812f3444fcf">Output</p></th><th data-highlight-colour="#deebff" data-local-id="08d311b1dc70" class="confluenceTh"><p local-id="76e746ee494c">Meaning</p></th></tr><tr data-local-id="1990efdb61e1"><td data-local-id="e8acac70ce60" class="confluenceTd"><p local-id="24f74cb0e062"><code>.4f</code></p></td><td data-local-id="ee1e13180251" class="confluenceTd"><p local-id="718286f104e5"><code>f&quot;{loss:.4f}&quot;</code></p></td><td data-local-id="afa48e8f6673" class="confluenceTd"><p local-id="94f9f2f1c009"><code>0.0313</code></p></td><td data-local-id="f4a70aa577e8" class="confluenceTd"><p local-id="38bab5247eb4">Fixed point, four decimals</p></td></tr><tr data-local-id="099c9283cf81"><td data-local-id="da00d20c700f" class="confluenceTd"><p local-id="bd914aeb7a6f"><code>&lt;10</code></p></td><td data-local-id="cc3c7c778b2a" class="confluenceTd"><p local-id="963a9c4007f2"><code>f&quot;{label:&lt;10}|&quot;</code></p></td><td data-local-id="e263415df537" class="confluenceTd"><p local-id="a914b0349f8b"><code>bug       |</code></p></td><td data-local-id="d44b26b344eb" class="confluenceTd"><p local-id="d4c5b85f3b97">Left-align in ten columns</p></td></tr><tr data-local-id="42889aa98656"><td data-local-id="e97edd0c838c" class="confluenceTd"><p local-id="2a7d1beb0f07"><code>&gt;5</code></p></td><td data-local-id="421ccdb14452" class="confluenceTd"><p local-id="6f4c6881470b"><code>f&quot;{count:&gt;5}&quot;</code></p></td><td data-local-id="eb4f1658f383" class="confluenceTd"><p local-id="cc0a3428de1b"><code>   42</code></p></td><td data-local-id="7f9d3a81931c" class="confluenceTd"><p local-id="b9f2d9c130d7">Right-align in five columns</p></td></tr><tr data-local-id="6c3a91271108"><td data-local-id="b041f131016b" class="confluenceTd"><p local-id="d82a22942713"><code>6.1%</code></p></td><td data-local-id="089e584a2728" class="confluenceTd"><p local-id="e7a59caa8642"><code>f&quot;{share:6.1%}&quot;</code></p></td><td data-local-id="714d37103b05" class="confluenceTd"><p local-id="15d9021a6494"><code> 28.3%</code></p></td><td data-local-id="3f64c4e03c73" class="confluenceTd"><p local-id="67d02d1e11fa">Percent, six columns, one decimal</p></td></tr><tr data-local-id="62e6bad8562f"><td data-local-id="4408cce52ded" class="confluenceTd"><p local-id="d7503875224f"><code>,</code></p></td><td data-local-id="6281760d2115" class="confluenceTd"><p local-id="67afb3f8a8c8"><code>f&quot;{1234567:,}&quot;</code></p></td><td data-local-id="3172ac46f56d" class="confluenceTd"><p local-id="af517ab4bd4b"><code>1,234,567</code></p></td><td data-local-id="6ee5cb1ee7bc" class="confluenceTd"><p local-id="ca83f4069aaf">Thousands separator</p></td></tr><tr data-local-id="3602f1e4833b"><td data-local-id="69d7541d72ee" class="confluenceTd"><p local-id="cf8f91812b4f"><code>e</code></p></td><td data-local-id="495594848861" class="confluenceTd"><p local-id="21ff2f1e1f01"><code>f&quot;{0.00001:.2e}&quot;</code></p></td><td data-local-id="cb239cde4dbd" class="confluenceTd"><p local-id="f9278bac1a3c"><code>1.00e-05</code></p></td><td data-local-id="f1c6f36617fb" class="confluenceTd"><p local-id="3b31a09f656a">Scientific notation</p></td></tr><tr data-local-id="0a4f105aafee"><td data-local-id="d3e8cb60df57" class="confluenceTd"><p local-id="378d05096ec0"><code>=</code></p></td><td data-local-id="b82ee90f34b5" class="confluenceTd"><p local-id="29bc2b724628"><code>f&quot;{count=}&quot;</code></p></td><td data-local-id="5ee1a3fe1109" class="confluenceTd"><p local-id="a9000049e8c8"><code>count=42</code></p></td><td data-local-id="133b05a6fb73" class="confluenceTd"><p local-id="524958d66515">Debugging format, prints the expression too</p></td></tr></tbody></table></div><p local-id="a6d244406c30">A report line for the pipeline:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">print(f&quot;{label:&lt;10} {count:&gt;5} {share:6.1%}&quot;)</pre>
+</div></div><p local-id="116e065ab2db">Any expression is allowed inside the braces, including method calls and indexing: <code>f&quot;{reviews[0]['text'].upper()}&quot;</code>. Nested quotes inside the braces are allowed since Python 3.12.</p><p local-id="864992288896">Python 3.14 added template strings (<code>t&quot;...&quot;</code>), which produce a structured object instead of text for libraries that sanitize input. AI model code rarely uses them. Recognize the <code>t</code> prefix and move on.</p><h3 local-id="679c625a85f4" id="id-02-PythonsyntaxthroughSwift-Multi-linestringsanddocstrings">Multi-line strings and docstrings</h3><p local-id="ea21d136c781">In Python, a triple-quoted string as the first statement of a module, class, or function is its <strong>docstring</strong>, and <code>help(obj)</code> prints it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def clean_review(text):
+    &quot;&quot;&quot;Return the review lowercased with whitespace collapsed.
+
+    Args:
+        text: raw review text as submitted by the user.
+    &quot;&quot;&quot;
+    return &quot; &quot;.join(text.split()).lower()</pre>
+</div></div><p local-id="7a2e4b39bd0f">Comments start with <code>#</code>. Python has no block comments, so editors comment a selection line by line.</p><h2 local-id="47a2c4a5e0de" id="id-02-PythonsyntaxthroughSwift-Booleansandtruthiness">Booleans and truthiness</h2><p local-id="fd9c32d9e2da"><code>True</code> and <code>False</code> are capitalized. Comparisons return booleans. Any object can stand in a boolean context according to the truthiness rules from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a>: empty collections, <code>0</code>, <code>0.0</code>, <code>&quot;&quot;</code>, and <code>None</code> are false. Everything else is true.</p><h3 local-id="573e42057398" id="id-02-PythonsyntaxthroughSwift-and,or,notreturnoperands">and, or, not return operands</h3></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="b72f3aff72ef"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let ready = model != nil &amp;&amp; tokenizer != nil    // Bool</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="3582d33982ce"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">name = &quot;&quot;
+display = name or &quot;anonymous&quot;      # &quot;anonymous&quot;
+cache = {}
+hit = cache and cache[&quot;last&quot;]      # {} , stops at the falsy dict
+ready = model is not None and tokenizer is not None</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="8114ebe1aec4"><code>a or b</code> evaluates to <code>a</code> if <code>a</code> is truthy, else to <code>b</code>. <code>a and b</code> evaluates to <code>a</code> if <code>a</code> is falsy, else to <code>b</code>. The result is one of the operands, not a converted boolean. In an <code>if</code>, this is invisible. In an assignment, it is a feature: <code>x = y or default</code> is the idiom for &quot;use <code>y</code> unless it is empty&quot;.</p><div class="confluence-information-macro confluence-information-macro-warning"><span class="aui-icon aui-icon-small aui-iconfont-error confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="e799da6b8ddb"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-error">TRAP</span>
+ <code>batch_size = config.get(&quot;batch_size&quot;) or 32</code> replaces a configured <code>0</code> with <code>32</code>, because <code>0</code> is falsy. When zero, an empty string, or an empty list is a valid value, test for <code>None</code> explicitly: <code>batch_size = 32 if value is None else value</code>. Python returns operands so that <code>or</code> can serve as a default operator. The cost is that it cannot tell &quot;missing&quot; from &quot;empty&quot;.</p></div></div><p local-id="af37163ff1b7"><code>not x</code> always returns a boolean.</p><h3 local-id="404d8caaf164" id="id-02-PythonsyntaxthroughSwift-Chainedcomparisons">Chained comparisons</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">p = 0.42
+if 0.0 &lt;= p &lt; 1.0:
+    print(&quot;probability&quot;)</pre>
+</div></div><p local-id="462fe8e48a48">In Python, <code>a &lt; b &lt; c</code> means <code>a &lt; b and b &lt; c</code>, with <code>b</code> evaluated once. Swift has no equivalent.</p><h2 local-id="ca9838b7bc8d" id="id-02-PythonsyntaxthroughSwift-Conditionals">Conditionals</h2><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">if score &gt; 0.9:
+    label = &quot;bug&quot;
+elif score &gt; 0.5:
+    label = &quot;maybe bug&quot;
+else:
+    label = &quot;other&quot;</pre>
+</div></div><p local-id="4aeaef050184"><code>elif</code> is one word. The colon ends the header, and the body is every following line indented one level deeper. Parentheses around the condition are allowed and unusual.</p><p local-id="92154774c9af">The conditional expression puts the condition in the middle:</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="52734a02e181"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let label = score &gt; 0.5 ? &quot;bug&quot; : &quot;other&quot;</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="98a92113c9ab"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">label = &quot;bug&quot; if score &gt; 0.5 else &quot;other&quot;</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="d9b049717539">Read it as &quot;label is bug, if score is high, else other&quot;. It is common inside f-strings and comprehensions.</p><p local-id="e2d51eed16e5">Swift's <code>guard</code> has no keyword equivalent. The early return is written as a plain <code>if</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def classify(review):
+    if not review[&quot;text&quot;]:
+        return &quot;empty&quot;
+    return &quot;bug&quot; if &quot;crash&quot; in review[&quot;text&quot;] else &quot;other&quot;</pre>
+</div></div><h2 local-id="afc3a25d8282" id="id-02-PythonsyntaxthroughSwift-Loops">Loops</h2><h3 local-id="ab3216517706" id="id-02-PythonsyntaxthroughSwift-“for”iteratesoveranyiterable">“for” iterates over any iterable</h3></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="106983bed4d5"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">for review in reviews {
+    print(review.text)
+}
+for i in 0..&lt;10 { }
+for i in stride(from: 0, to: 100, by: 32) { }</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="c4190f4cd7f2"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">for review in reviews:
+    print(review[&quot;text&quot;])
+for i in range(10):
+    pass
+for start in range(0, 100, 32):
+    pass</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="06e629921de4"><code>range(stop)</code>, <code>range(start, stop)</code>, and <code>range(start, stop, step)</code> produce integers lazily. They also exclude the stop value, like <code>..&lt;</code>. There is no C-style <code>for</code> with an index. To loop over indices and elements together, use <code>enumerate</code>, covered on <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450694/04+-+Collections+and+iteration" data-linked-resource-id="2574450694" data-linked-resource-version="2" data-linked-resource-type="page">page 04</a>. <code>pass</code> is the empty statement. A block can't be empty.</p><p local-id="05dd108563b1">A word count with a plain loop:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">counts = {}
+for review in reviews:
+    for word in clean_review(review[&quot;text&quot;]).split():
+        counts[word] = counts.get(word, 0) + 1</pre>
+</div></div><p local-id="f2880e1f89b8"><code>counts.get(word, 0)</code> returns <code>0</code> when the key is missing instead of raising an error, which is the dictionary default idiom.</p><h3 local-id="b70ec396b9ec" id="id-02-PythonsyntaxthroughSwift-while,break,continue">while, break, continue</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">attempts = 0
+while attempts &lt; 3:
+    attempts += 1
+    if download_ok():
+        break
+    continue</pre>
+</div></div><p local-id="a34f4e5ac204"><code>+=</code> exists. <code>++</code> doesn't. There is no <code>do while</code>. Write <code>while True:</code> with a <code>break</code>.</p><h3 local-id="d916bef4ad54" id="id-02-PythonsyntaxthroughSwift-“for”...“else”runswhentheloopdidn&#39;tbreak">“for” ... “else” runs when the loop didn't break</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">for review in reviews:
+    if &quot;refund&quot; in review[&quot;text&quot;]:
+        flagged = review
+        break
+else:
+    flagged = None</pre>
+</div></div><p local-id="7922b353861c">The <code>else</code> block runs when the loop finished without hitting <code>break</code>. It expresses &quot;search, and if nothing was found&quot;. This is rare enough that many Python developers avoid it, but it does appear in library code.</p><h3 local-id="ca90bf956207" id="id-02-PythonsyntaxthroughSwift-The“walrus”operator">The “walrus” operator</h3></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="274c43b2c3b8"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">while let chunk = reader.read(4096) {
+    process(chunk)
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="d0fc752cab0e"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">while chunk := reader.read(4096):
+    process(chunk)</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="d85218431365"><code>:=</code> assigns and yields the value. It exists for the case where a value is both tested and reused, so a loop doesn't need to call <code>read</code> twice. Older code uses the two-call form, while newer code favors the walrus operator.</p><h2 local-id="681153b774c4" id="id-02-PythonsyntaxthroughSwift-Patternmatchingwithmatch">Pattern matching with match</h2><p local-id="aaf0ce02a4bd"><code>match</code> arrived in Python 3.10. It handles literal patterns, sequence and mapping patterns, class patterns with attribute capture, guards, and a wildcard. Most applications don't use it, but modern libraries and some CLI tools do.</p></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="2f926ec43d11"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span></p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="0220e3b3398e"> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">switch review.category {
+case .bug where review.score &gt; 0.9: print(&quot;urgent bug&quot;)
+case .bug: print(&quot;bug&quot;)
+case .feature, .praise: print(&quot;product feedback&quot;)
+default: print(&quot;other&quot;)
+}</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="e9754e76c7dd"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span> </p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">match review:
+    case {&quot;category&quot;: &quot;bug&quot;, &quot;score&quot;: score} if score &gt; 0.9:
+        print(&quot;urgent bug&quot;)
+    case {&quot;category&quot;: &quot;bug&quot;}:
+        print(&quot;bug&quot;)
+    case {&quot;category&quot;: &quot;feature&quot; | &quot;praise&quot;}:
+        print(&quot;product feedback&quot;)
+    case _:
+        print(&quot;other&quot;)</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="5a77eeb41490">Rules that differ from Swift:</p><ul local-id="cd00d04aa52e"><li local-id="10ea7001f225"><p local-id="d155baed1d61">A bare name in a pattern binds. <code>case label:</code> matches anything and names it <code>label</code>. To compare against a constant, use a dotted name (<code>case Category.BUG:</code>) or a literal.</p></li><li local-id="6245462388d2"><p local-id="0df99423349b">Mapping patterns match dictionaries with at least the listed keys.</p></li><li local-id="01686d653726"><p local-id="13c6dbe8b68c">There is no fallthrough and no exhaustiveness check. A missing <code>case _:</code> means no case runs. Nothing happens.</p></li><li local-id="81800634f9a7"><p local-id="cd5488c06bd4">For a plain value comparison, an <code>if</code>/<code>elif</code> chain is the usual choice.</p></li></ul><h2 local-id="c9ae4dfe5ead" id="id-02-PythonsyntaxthroughSwift-Indentation">Indentation</h2><p local-id="1ee52379a0f5">Python has no braces. A colon opens a block, and the block is the run of lines indented deeper than the header. The block ends at the first line that returns to the header's indentation.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def classify(review):
+    text = clean_review(review[&quot;text&quot;])
+    if &quot;crash&quot; in text:
+        return &quot;bug&quot;
+    return &quot;other&quot;</pre>
+</div></div><p local-id="136ba700a56c">The rules:</p><ul local-id="64ef74c7ba94"><li local-id="698d6e818e46"><p local-id="9ab712d71fc2">Use four spaces per level. Tabs are legal but must never mix with spaces in one file.</p></li><li local-id="6b94d8a84e8e"><p local-id="d14b1c9a95b0">A header line ends with <code>:</code>.</p></li><li local-id="5e1891856b07"><p local-id="4f8fdbf744df">Continuation inside parentheses, brackets, or braces ignores indentation, which is how long function calls and lists are wrapped.</p></li></ul><p local-id="78200ce9cc0f">Mixing tabs and spaces produces a <code>TabError</code> before any code runs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">  File &quot;clean.py&quot;, line 4
+    return &quot;bug&quot;
+TabError: inconsistent use of tabs and spaces in indentation</pre>
+</div></div><p local-id="88cfa28f609a">An off-by-one indentation moves a statement in or out of a block silently. This is a bug where the Python code is valid, but the <code>return</code> is one level too shallow or too deep. Editors that show indentation guides and a formatter such as <code>ruff format</code> remove the problem.</p><p local-id="baaed279a502">Python chose whitespace as syntax so code readers see the code the interpreter runs.</p><h2 local-id="29dda39a3daa" id="id-02-PythonsyntaxthroughSwift-Afirstcomprehension">A first comprehension</h2><p local-id="b1b739bc2de9">A <strong>comprehension</strong> builds a collection from a loop in one expression. Python developers reach for it whenever a loop's only purpose is to build a list, and <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450694/04+-+Collections+and+iteration" data-linked-resource-id="2574450694" data-linked-resource-version="2" data-linked-resource-type="page">page 04</a> covers the full form.</p></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="5acdf1f3b315"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">SWIFT</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let cleaned = reviews.map { cleanReview($0.text) }
+let bugs = reviews.filter { $0.category == &quot;bug&quot; }</pre>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="c0e49b78b612"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">PYTHON</span>
+</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">cleaned = [clean_review(r[&quot;text&quot;]) for r in reviews]
+bugs = [r for r in reviews if r[&quot;category&quot;] == &quot;bug&quot;]</pre>
+</div></div></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="36c394c166b8">Read <code>[expression for item in iterable if condition]</code> as the loop it replaces. <code>map</code> and <code>filter</code> exist in Python too, but comprehensions are the idiom.</p><h2 local-id="e4ae5c6ea2f4" id="id-02-PythonsyntaxthroughSwift-Puttingthepagetogether">Putting the page together</h2><p local-id="9939050f4266">The pieces above form the first stage of the pipeline: a cleaning function, a word count, and a report.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def clean_review(text):
+    &quot;&quot;&quot;Lowercase, trim, and collapse internal whitespace.&quot;&quot;&quot;
+    return &quot; &quot;.join(text.split()).lower()
+
+def label_counts(reviews):
+    counts = {}
+    for review in reviews:
+        label = review[&quot;category&quot;]
+        counts[label] = counts.get(label, 0) + 1
+    return counts
+
+def report(counts):
+    total = sum(counts.values())
+    for label, count in counts.items():
+        share = count / total if total else 0.0
+        print(f&quot;{label:&lt;10} {count:&gt;5} {share:6.1%}&quot;)</pre>
+</div></div><p local-id="bf0beae7dd7d">Everything here reappears in later pages with more structure: functions grow keyword arguments in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">page 03</a>, the dictionary becomes a <code>Counter</code> in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450694/04+-+Collections+and+iteration" data-linked-resource-id="2574450694" data-linked-resource-version="2" data-linked-resource-type="page">page 04</a>, and the report gains type hints in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574876680/05+-+Types+and+typing" data-linked-resource-id="2574876680" data-linked-resource-version="2" data-linked-resource-type="page">page 05</a>.</p><h2 local-id="81bbae884b7b" id="id-02-PythonsyntaxthroughSwift-TrapsforSwiftdevelopers">Traps for Swift developers</h2><div class="table-wrap"><table data-layout="default" data-local-id="4e7485e0e697" class="confluenceTable"><tbody><tr data-local-id="a1140ff563a6"><th data-highlight-colour="#ffebe6" data-local-id="bb58e8f109d9" class="confluenceTh"><p local-id="ea7027099adc">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="23416dfcc79d" class="confluenceTh"><p local-id="12827ad8a9ee">What Python does</p></th><th data-highlight-colour="#ffebe6" data-local-id="9b8d66f7534c" class="confluenceTh"><p local-id="5d8de66b56e3">How to spot it</p></th></tr><tr data-local-id="e17db5104720"><td data-highlight-colour="#f4f5f7" data-local-id="f1649cc25665" class="confluenceTd"><p local-id="de2cb209cb33"><code>7 / 2</code> keeps the integer type</p></td><td data-local-id="e5dcef8b41f6" class="confluenceTd"><p local-id="e4dc3f8cf606"><code>/</code> always returns a float. <code>//</code> floors</p></td><td data-local-id="d3cd2a0d8818" class="confluenceTd"><p local-id="d829f214061c">A <code>float</code> where an index or a count is needed, <code>TypeError: list indices must be integers</code></p></td></tr><tr data-local-id="59905c387376"><td data-highlight-colour="#f4f5f7" data-local-id="60ed44c70fb9" class="confluenceTd"><p local-id="cca8ffa7f29c"><code>a &amp;&amp; b</code> is a <code>Bool</code></p></td><td data-local-id="02054287630f" class="confluenceTd"><p local-id="47aa610ea7cd"><code>a and b</code> is one of the operands</p></td><td data-local-id="af92836e1d2e" class="confluenceTd"><p local-id="e033c9e1b338">A non-boolean stored from an <code>and</code>/<code>or</code> expression, <code>x = y or default</code></p></td></tr><tr data-local-id="de37a3068149"><td data-highlight-colour="#f4f5f7" data-local-id="597b027f4346" class="confluenceTd"><p local-id="b58b1bf66821"><code>-7 % 2</code> is <code>-1</code></p></td><td data-local-id="cda8b8de2ec1" class="confluenceTd"><p local-id="c94fe2f96aad"><code>-7 % 2</code> is <code>1</code>, sign of the divisor</p></td><td data-local-id="c955be97077d" class="confluenceTd"><p local-id="2cf245b1a933">Negative index arithmetic that comes out one off</p></td></tr><tr data-local-id="468b37ccd9ea"><td data-highlight-colour="#f4f5f7" data-local-id="dc9d633c100b" class="confluenceTd"><p local-id="ecf307ca11fe"><code>else if</code></p></td><td data-local-id="15dbd360ec75" class="confluenceTd"><p local-id="e810ce82f14d"><code>elif</code></p></td><td data-local-id="c0d61450b070" class="confluenceTd"><p local-id="c0c50898c3fe"><code>SyntaxError</code> on <code>else if</code></p></td></tr><tr data-local-id="c43d0df07960"><td data-highlight-colour="#f4f5f7" data-local-id="809ebc5b8df9" class="confluenceTd"><p local-id="6463f554cc9c"><code>Int.max</code> overflow traps</p></td><td data-local-id="37a7233e8838" class="confluenceTd"><p local-id="6fd1700e6ba8"><code>int</code> grows without bound</p></td><td data-local-id="56d70300c2f2" class="confluenceTd"><p local-id="57f5d67791dc">Code that never checks for overflow and is still correct</p></td></tr><tr data-local-id="2cf683c854e2"><td data-highlight-colour="#f4f5f7" data-local-id="911809e93610" class="confluenceTd"><p local-id="ad061403f7d4">Braces delimit blocks</p></td><td data-local-id="f7b20d27d1e8" class="confluenceTd"><p local-id="00e84931ed52">Indentation delimits blocks</p></td><td data-local-id="54be813e32d8" class="confluenceTd"><p local-id="cc3668421528">A <code>return</code> at the wrong depth that still runs</p></td></tr><tr data-local-id="8b66841504fb"><td data-highlight-colour="#f4f5f7" data-local-id="fcb7f7796f41" class="confluenceTd"><p local-id="abab1f18f1c7"><code>switch</code> must be exhaustive</p></td><td data-local-id="491ec58ee8bd" class="confluenceTd"><p local-id="ec28acdc551b"><code>match</code> with no <code>case _</code> silently does nothing</p></td><td data-local-id="51db8a36a46e" class="confluenceTd"><p local-id="e3f65eba0c2a">A <code>match</code> with no wildcard and no handling of unexpected values</p></td></tr><tr data-local-id="df1a5f4d5f2f"><td data-highlight-colour="#f4f5f7" data-local-id="5a9c17835aff" class="confluenceTd"><p local-id="304cc0dc564c"><code>case someName:</code> compares to a constant</p></td><td data-local-id="9621f3896663" class="confluenceTd"><p local-id="bc0a18bce7c4">A bare name in a <code>case</code> binds anything</p></td><td data-local-id="06dc0168b21d" class="confluenceTd"><p local-id="b58fbe4916c9">A first <code>case</code> that always matches</p></td></tr><tr data-local-id="6563e5d61b82"><td data-highlight-colour="#f4f5f7" data-local-id="ca7cd55818d7" class="confluenceTd"><p local-id="f9b6b2055638"><code>++i</code></p></td><td data-local-id="4441cdebd573" class="confluenceTd"><p local-id="9d86d5bf5569">Doesn't exist, use <code>+= 1</code> instead.</p></td><td data-local-id="824dec1150ad" class="confluenceTd"><p local-id="f1e35620b8ec"><code>SyntaxError</code> on <code>++</code></p></td></tr><tr data-local-id="a0da07d954f9"><td data-highlight-colour="#f4f5f7" data-local-id="b1b9f57770f1" class="confluenceTd"><p local-id="22355c2e7a3c"><code>round(2.5)</code> is <code>3</code></p></td><td data-local-id="486a69c9e587" class="confluenceTd"><p local-id="bc754e0c0578"><code>round(2.5)</code> is <code>2</code>, half to even</p></td><td data-local-id="43f9ab060b5c" class="confluenceTd"><p local-id="953d3970de15">Displayed numbers that end in even digits</p></td></tr></tbody></table></div><p local-id="ff01a77fcaea"><code>/</code> is mathematical division for numeric work, <code>and</code> and <code>or</code> double as default operators, <code>%</code> matches floor division so the identity holds, and indentation makes the visible structure the real one.</p><h2 local-id="8377420e34f7" id="id-02-PythonsyntaxthroughSwift-Goingfurther">Going further</h2><ul local-id="57eac9a18503"><li local-id="60d3b70f1002"><p local-id="b803b1a59a22"><code>str.format</code> and <code>%</code> formatting appear in older tutorials. <code>&quot;{:.4f}&quot;.format(loss)</code> and <code>&quot;%.4f&quot; % loss</code> mean what <code>f&quot;{loss:.4f}&quot;</code> means.</p></li><li local-id="1833c8c1d5ac"><p local-id="c42073ed6de7">Bytes (<code>b&quot;...&quot;</code>) are a separate type from strings. They appear when reading binary files and model weights, and <code>.decode(&quot;utf-8&quot;)</code> turns them into <code>str</code>.</p></li><li local-id="a04202b1420f"><p local-id="070f83c96721">Raw strings (<code>r&quot;\d+&quot;</code>) disable backslash escapes and are the norm for regular expressions.</p></li><li local-id="6cfee13a87ea"><p local-id="e9a737090c69">Integer literals accept underscores: <code>1_000_000</code>.</p></li></ul><h2 local-id="edbcaeed5c09" id="id-02-PythonsyntaxthroughSwift-References">References</h2><ol start="1" local-id="7e0ce2a5e761"><li local-id="020715a9e30b"><p local-id="579743f59b27">Python Software Foundation. &quot;The Python Tutorial: An Informal Introduction to Python&quot;. Numbers, strings, and the first control flow examples in the official words. <a class="external-link" href="https://docs.python.org/3/tutorial/introduction.html" rel="nofollow">https://docs.python.org/3/tutorial/introduction.html</a></p></li><li local-id="bccd83802c6e"><p local-id="8daacdc8da86">Python Software Foundation. &quot;The Python Tutorial: More Control Flow Tools&quot;. <code>if</code>, <code>for</code>, <code>range</code>, <code>break</code>, <code>continue</code>, <code>else</code> on loops, <code>pass</code>, and <code>match</code>. <a class="external-link" href="https://docs.python.org/3/tutorial/controlflow.html" rel="nofollow">https://docs.python.org/3/tutorial/controlflow.html</a></p></li><li local-id="161c0d3ffdb5"><p local-id="19fcc5d94dd3">Python Software Foundation. &quot;Format Specification Mini-Language&quot;. Every format spec used in this page. <a class="external-link" href="https://docs.python.org/3/library/string.html#formatspec" rel="nofollow">https://docs.python.org/3/library/string.html#formatspec</a></p></li><li local-id="cf8d1d7fa06e"><p local-id="88716febecbf">Python Software Foundation. &quot;Formatted string literals&quot;. The grammar of f-strings, including the <code>=</code> debugging form. <a class="external-link" href="https://docs.python.org/3/reference/lexical_analysis.html#f-strings" rel="nofollow">https://docs.python.org/3/reference/lexical_analysis.html#f-strings</a></p></li><li local-id="b811c9bec61b"><p local-id="bb0594c0c94b">Python Software Foundation. &quot;Boolean Operations&quot;. The definition of what <code>and</code>, <code>or</code>, and <code>not</code> return. <a class="external-link" href="https://docs.python.org/3/reference/expressions.html#boolean-operations" rel="nofollow">https://docs.python.org/3/reference/expressions.html#boolean-operations</a></p></li><li local-id="a183a03eae53"><p local-id="632ee58b411c">Python Software Foundation. &quot;Binary arithmetic operations&quot;. Floor division and modulo semantics for negative operands. <a class="external-link" href="https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations" rel="nofollow">https://docs.python.org/3/reference/expressions.html#binary-arithmetic-operations</a></p></li><li local-id="e56c223598e0"><p local-id="3e84e2b1d1bb">Python Software Foundation. &quot;PEP 636: Structural Pattern Matching: Tutorial&quot;. The <code>match</code> statement with worked examples. <a class="external-link" href="https://peps.python.org/pep-0636/" rel="nofollow">https://peps.python.org/pep-0636/</a></p></li><li local-id="69676c52b977"><p local-id="7b5e1bb70b3b">Python Software Foundation. &quot;PEP 750: Template Strings&quot;. The <code>t</code> string prefix, mentioned here for recognition only. <a class="external-link" href="https://peps.python.org/pep-0750/" rel="nofollow">https://peps.python.org/pep-0750/</a></p></li><li local-id="ba2eb9ad22e0"><p local-id="f0d17a79bcbc">Python Software Foundation. &quot;PEP 8: Style Guide for Python Code&quot;. Naming and indentation conventions. <a class="external-link" href="https://peps.python.org/pep-0008/" rel="nofollow">https://peps.python.org/pep-0008/</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="7f5429ecbb4c"/><div class="table-wrap"><table data-layout="default" data-local-id="83faf57edf04" class="confluenceTable"><tbody><tr data-local-id="949dd34efead"><td data-local-id="bfaff84963b7" class="confluenceTd"><p local-id="703b55dad5b7">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">01</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483465/01+-+The+Python+mental+model+for+a+Swift+developer" data-linked-resource-id="2574483465" data-linked-resource-version="2" data-linked-resource-type="page">01 - The Python mental model for a Swift developer</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="0ffd3ab50c50" class="confluenceTd"><p local-id="d0b5fd5f1347">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">All pages</a></p></td><td data-local-id="7db601cd79d1" class="confluenceTd"><p local-id="c14316855191">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">03</span>
+ <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483524/03+-+Functions+closures+and+higher-order+functions" data-linked-resource-id="2574483524" data-linked-resource-version="2" data-linked-resource-type="page">03 - Functions, closures, and higher-order functions</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div>

@@ -1,0 +1,81 @@
+<meta charset="utf-8"><h1>Best Practices for ML in Translation</h1>
+<p local-id="e8f11439-0f0f-365b-96d7-d80286e41371">Apple's Translate framework is a powerful tool for breaking language barriers directly within your app. To make the most of this feature, adopting a set of best practices will ensure that the translation functionality is reliable, efficient, and genuinely enhances the user experience.</p><h3 local-id="b2b7a602-771b-3669-8332-3b17da342c1d" id="BestPracticesforMLinTranslation-1.CheckAvailabilityBeforeTranslating">1. Check Availability Before Translating</h3><p local-id="7430c72a-db25-36d0-9667-adab9bf31cef">Not all language pairs are available for translation, and availability may depend on whether the user has the required language packs for offline translation. Before offering the feature or attempting a translation, check if it's possible.</p><p local-id="479093ed-b8c8-3ba0-a6e4-51603132119a">This prevents the UI from promising functionality that can't be delivered and allows for more graceful error handling.</p><p local-id="9861bfa0-a365-302f-a143-61b64eee52a8"><strong>Code example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Translation
+
+@available(iOS 17.0, *)
+class TranslationChecker {
+    
+    // 1. This is a wrapper function.
+    // It accepts any combination of languages as parameters.
+    func isTranslationAvailable(from source: Language, to target: Language) async -&gt; Bool {
+        let availability = LanguageAvailability()
+        let isAvailable = await availability.supportedLanguages(for: target).contains(source)
+        return isAvailable
+    }
+    
+    // 2. Here is an example of how to use the function with specific languages
+    // This function specifically checks for Portuguese to English translation.
+    func checkPortugueseToEnglishSupport() async {
+        
+        // We call our wrapper function, passing the specific languages we want:
+        // .portuguese and .english.
+        let isSupported = await isTranslationAvailable(from: .portuguese, to: .english)
+        
+        if isSupported {
+            print(&quot;Translation from Portuguese to English is supported.&quot;)
+            // Logic to enable the translation button in your UI
+        } else {
+            print(&quot;Translation from Portuguese to English is not currently supported.&quot;)
+            // Logic to keep the translation button disabled
+        }
+    }
+}</pre>
+</div></div><h3 local-id="5d54dc40-28c2-3c74-8696-28752c350b1f" id="BestPracticesforMLinTranslation-2.PrioritizeUserExperience(UX)">2. Prioritize User Experience (UX)</h3><p local-id="3d019ee5-f1f0-307d-812a-a81871ea1ec8">The way translation is presented directly impacts your app's usability.</p><ul local-id="e6ffee49-4ecc-3860-b94b-f68fee901583"><li local-id="88f4fab0-960e-3281-82e7-0f2d76fbe918"><p local-id="2f15fecf-2846-3eb0-b20f-453a8048bc55"><strong>Provide Visual Feedback:</strong> Translation might take a moment. Disable the &quot;Translate&quot; button and show an activity indicator (like a <code>ProgressView</code>) while the operation is running. This lets the user know the app is processing the request.</p></li><li local-id="5870201a-4413-3dd9-bac5-bafaa49885d0"><p local-id="a333cf58-61d9-3d56-894a-90c8728765d2"><strong>Maintain Original Context:</strong> Instead of replacing the original text with the translation, display the translation below or beside the original. This allows users to compare, check the context, and retain the original message.</p></li><li local-id="b7138a26-bc52-3ad6-abd5-4307971da8d0"><p local-id="283377fa-af22-391a-82db-9b0fda613e66"><strong>Give the User Control:</strong> Avoid automatic translations without explicit user consent. The best approach is to offer a button or clear gesture so the user can choose when and what to translate.</p></li></ul><h3 local-id="6c819ab1-091f-3fd1-abda-21e81edb4b54" id="BestPracticesforMLinTranslation-3.TakeAdvantageofOn-DeviceTranslation">3. Take Advantage of On-Device Translation</h3><p local-id="76f4d945-6c06-3db4-9bb1-b201ac35e533">The biggest advantage of the Translate framework is its ability to perform translations on the device. This means:</p><ul local-id="b0126b06-04f8-3b97-b686-2730eaf2163b"><li local-id="e64cea87-351b-3990-ae5c-9b60dd6bbf31"><p local-id="44b777f9-65b5-3d1e-a61e-966b298478fc"><strong>Privacy:</strong> User text doesn’t need to leave the device to be translated.</p></li><li local-id="2f9ef878-4cb4-3b7e-9f39-7b8ae64a8b6a"><p local-id="5c2889a6-2d1d-3511-befe-cbfe22eaec1d"><strong>Performance:</strong> Offline translation is extremely fast.</p></li><li local-id="14ac90b0-17e4-3d03-ad3f-e061c126c2ec"><p local-id="93e5d30a-8949-31c6-bbfd-ed2bf9047ae4"><strong>Availability:</strong> It works even without an internet connection.</p></li></ul><p local-id="26a442cd-7ba5-3ce0-83e6-53f330b405a3">The operating system manages the download of language packs and automatically prioritizes on-device translation.</p><h3 local-id="9e0c7576-9875-3e72-be1d-ac2038152b91" id="BestPracticesforMLinTranslation-4.ManagetheTranslationSessionLifecycle">4. Manage the Translation Session Lifecycle</h3><p local-id="f3315ed5-9b05-33e7-8521-960d4e542a45">To perform a translation, use a <code>TranslationSession</code>. It’s important to manage the lifecycle of this session efficiently to avoid wasting resources.</p><p local-id="c21a1e68-7ee4-3be1-b97a-349c4b95e906"><strong>For SwiftUI:</strong> Use the <code>.translationTask()</code> modifier. It automatically manages the creation and destruction of the session, binding it to your <code>view</code>'s lifecycle. This is the recommended and simplest approach.</p><p local-id="e7c8031e-e994-3765-8bc5-31e3b99f6739"><strong>Code example:</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import Translation
+
+@available(iOS 17.0, *)
+struct TranslationView: View {
+    let originalText = &quot;Buenas noches, ¿dónde está la biblioteca?&quot;
+    @State private var translatedText: String?
+    @State private var isTranslating = false
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text(originalText)
+            if isTranslating {
+                ProgressView()
+            } else if let translated = translatedText {
+                Text(translated).italic().foregroundColor(.secondary)
+            }
+            Button(&quot;Translate&quot;) { isTranslating = true }
+                .disabled(isTranslating)
+        }
+        // This modifier handles the TranslationSession lifecycle automatically.
+        .translationTask(source: .spanish, target: .english) { session in
+            guard isTranslating else { return }
+            Task {
+                do {
+                    let response = try await session.translate(originalText)
+                    self.translatedText = response.targetText
+                } catch {
+                    print(&quot;Error: \\(error)&quot;)
+                    self.translatedText = &quot;Translation failed.&quot;
+                }
+                self.isTranslating = false
+            }
+        }
+    }
+}</pre>
+</div></div><p local-id="a64cb38f-7ec1-30be-8428-53543a550069"><strong>For UIKit:</strong> If you’re using UIKit, you’ll need to manually create and manage the <code>TranslationSession</code> instance. Be sure not to retain the session longer than necessary.</p><h3 local-id="f73bc41a-2477-36fe-bce2-73dadf8d275a" id="BestPracticesforMLinTranslation-5.ImplementRobustErrorHandling">5. Implement Robust Error Handling</h3><p local-id="aad147ff-8a69-3a58-9492-fc1e573638b4">A translation call can fail for several reasons: the feature isn't available, the network fails (in server-based translations), or an internal error occurs. Your code should anticipate and gracefully handle such failures.</p><p local-id="1b7174eb-9c9a-3f15-a2dc-9b014a2b2747">Use a <code>do-catch</code> block to handle errors. In the <code>catch</code> block, inform the user that the translation failed and, if possible, log the error for debugging.</p><p local-id="0ea09ca2-d7aa-3da9-9a63-eef630c1c715"><strong>Code example (inside the </strong><code>Task</code><strong>):</strong></p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">do {
+    let response = try await session.translate(originalText)
+    self.translatedText = response.targetText
+} catch {
+    // Log the error for debugging purposes.
+    print(&quot;Translation failed with error: \\(error.localizedDescription)&quot;)
+    
+    // Inform the user gracefully.
+    self.translatedText = &quot;Could not translate text.&quot;
+}</pre>
+</div></div><h3 local-id="7a7b984c-aa23-37bd-8b0a-42c8bc57515e" id="BestPracticesforMLinTranslation-Conclusion">Conclusion</h3><p local-id="26b3cc17-969a-3f58-8712-e2f58bb38bbb">Integrating the Translate framework into your app can create a more inclusive and global experience. By following these best practices (checking availability, considering UX, managing the session lifecycle, and handling errors smartly), you ensure that translation becomes not just an extra feature but a polished, reliable part of your app.</p>

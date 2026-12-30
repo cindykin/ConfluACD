@@ -1,0 +1,104 @@
+<meta charset="utf-8"><h1>Rectangle Detection</h1>
+<h1 local-id="f90bf149-bb07-331b-8ca8-8e6fe14a38c6" id="RectangleDetection-1.IntroductiontoRectangleDetection"><strong>1. Introduction to</strong> Rectangle Detection</h1><p local-id="cc9ca283-c9e9-370a-a781-3ee97529173a">Rectangle detection in images is one of the pillars of computer vision, allowing software to interpret and process visual information more efficiently. Among these shapes, rectangles stand out due to their presence in various real-world scenarios, such as documents, device screens, and barcodes.</p><p local-id="436189ef-768a-347b-b646-32e5aa33f650">By using the functions provided by the Vision Framework, it’s possible to detect rectangles in images or videos in a simplified way, and then use their coordinates and dimensions in different kinds of applications.</p><h3 local-id="2566c854-badd-3699-a7eb-ac803f021693" id="RectangleDetection-PracticalApplications"><strong>Practical Applications</strong></h3><p local-id="bc4db9ed-b902-3d14-8f99-306f91917a74">Rectangle detection is widely used across various fields of technology, including:</p><ul local-id="a298c655-df37-3295-97d0-f49a0ab97667"><li local-id="a165e10a-0980-31ff-b6e8-b101c42117f9"><p local-id="700b4b94-d28e-3422-a6ee-a40782b1f77f"><strong>Scanning Documents</strong>: Scanner apps use this technology to find the edges of documents and improve the cropping and alignment.</p></li><li local-id="6070d8b3-8721-32a6-9b81-7d1eaac1a116"><p local-id="9f676014-0be8-38f6-b43d-08547d906462"><strong>Augmented Reality (AR)</strong>: AR systems detect rectangles to recognize flat surfaces, making it easier to project virtual objects into the real world.</p></li><li local-id="dcd6e57e-3f2b-36e5-aafd-23c31550df7d"><p local-id="ff46a8c0-c64f-315f-8799-8d761298eec8"><strong>Reading Plates and Labels</strong>: Many industrial automation and logistics solutions use rectangle recognition to identify things like vehicle license plates or product labels.</p></li><li local-id="2da378ea-b287-3e7e-b166-20410c6d106b"><p local-id="f733eb17-dcc3-383b-adc2-0ab47c0c02be"><strong>Medical Image Processing</strong>: Some medical tools use it to highlight areas of interest in imaging exams, helping out with diagnosis.</p></li></ul><h3 local-id="0c0a22d9-de7b-3c9c-8e87-6e205b65410f" id="RectangleDetection-What’sVNDetectRectanglesRequest?">What’s <code>VNDetectRectanglesRequest</code><strong>?</strong></h3><p local-id="5114c5bf-7209-34ac-8f02-bb8b3723e746">Basically, <code>VNDetectRectanglesRequest</code> is a <code>Vision Framework</code>class that allows the detection of rectangular areas in images, like credit cards, business cards, documents, or signs. It's very useful in document scanning and augmented reality apps.</p><p local-id="25fa444f-31d3-3068-9955-d5696d5b388e">The class offers configurable properties, such as:</p><ul local-id="21eac457-94b0-3def-91d5-141cc6474133"><li local-id="f05a4572-643e-33ca-92b6-b615945495d5"><p local-id="7317bce3-5eeb-3080-ba38-b4a538da0dc0"><code>maximumObservations</code>: sets the max number of rectangles it should try to find</p></li><li local-id="28733190-ec1a-3e60-a7f7-1be251678192"><p local-id="7008383f-bdd1-39c8-8303-2d8d7e97a222"><code>minimumConfidence</code>: the lowest confidence level it’ll accept for a detection</p></li></ul><p local-id="8ee1d867-ef97-3934-8475-8aad53a86e08">By adjusting these parameters, you can optimize detection accuracy and performance according to the specific needs of your application.</p><h3 local-id="7b449477-76bb-3550-a560-9c785dc621ea" id="RectangleDetection-What’sVNRectangleObservation?"><strong>What’s </strong><code>VNRectangleObservation</code><strong>?</strong></h3><p local-id="3643d656-0997-3ce1-a73f-93941ce5b98d">When you run a rectangle detection using <code>VNDetectRectanglesRequest</code>, the result is a <code>VNRectangleObservation</code> object. This class represents a rectangle found in an image, providing the normalized coordinates of its four corners. These coordinates can then be converted to pixel values, enabling precise localization and manipulation of the area of interest.</p><h3 local-id="5332ab79-479f-377d-8fa9-ab692e132d72" id="RectangleDetection-HowWillWeUseIt?">How Will We Use It?</h3><p local-id="dccc6d06-61c9-3ad7-90ca-c7ea3b18dd2b">Together with functions from AppKit and Foundation, we’ll develop an application that detects documents in an image and identifies the document’s edges.</p><p local-id="42036775-cb4b-38be-b677-9e067f74f4bb">Check out this flow to see how our app will be structured:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Untitled - Frame 1 (2).jpg" width="700" src="attachments/att1208877097_Untitled%20-%20Frame%201%20_2_.jpg"></span><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="7344fe4c-b9b8-3953-ac11-992b71bf4d06">Notice that, as mentioned in the Vision Framework intro, we have a base structure for using this framework.</p>
+</div></div><h1 local-id="0b26b7c2-b4ff-394c-9635-355d29c828b9" id="RectangleDetection-Development">Development</h1><p local-id="a6eb8c45-1d96-35e6-814e-0e19bdf77aa7">We’ll build a command-line tool on macOS that follows these steps:</p><ol start="1" local-id="15c694de-b79d-3d2f-a4f7-45e0a0e2180a"><li local-id="2679cd2a-bb5d-3419-bf32-31f0741c0702"><p local-id="f496987e-40f1-3411-a3fe-578bbb7b0a6b"><strong>Loading the image</strong>: Reads an image from a file.</p></li><li local-id="bb9739b0-c62f-3325-9c34-0f1ac435eddb"><p local-id="99616657-9e30-36d5-8d10-61798130874b"><strong>Processing the image</strong>: Detects rectangles (document edges) using the Vision Framework.</p></li><li local-id="df9843b2-b55d-3095-8ec3-cb93e4cb09e2"><p local-id="5db367a0-1aa0-3b91-85a7-e1be9711980a"><strong>Drawing and exporting</strong>: Draws the detected rectangle on the image and saves the result to a new file.</p></li></ol><p local-id="6f389466-0e60-39d4-8a28-79f7293595a2">Let’s break down each step in the code.</p><hr local-id="bf0194ed-becc-3969-a220-6e9c247770bb"/><h3 local-id="5a779297-bfb2-3302-b6cc-c5954fc7adae" id="RectangleDetection-Firststep:Loadingtheimage">First step: Loading the image</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func loadImage(at path: String) -&gt; NSImage? {
+    let fileURL = URL(fileURLWithPath: path)
+    guard let image = NSImage(contentsOf: fileURL) else {
+        print(&quot;Error: Could not load image.&quot;)
+        return nil
+    }
+    return image
+}</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="74512e90-2409-3068-8cda-23113526959d">We convert the <code>NSImage</code> to <code>CGImage</code> so that we can use the <code>VNImageRequestHandler</code>, which requires this format.</p>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func nsImageToCGImage(_ image: NSImage) -&gt; CGImage? {
+    guard let imageData = image.tiffRepresentation,
+          let bitmap = NSBitmapImageRep(data: imageData) else { return nil }
+    return bitmap.cgImage
+}</pre>
+</div></div><h3 local-id="4f67f7d6-c000-34d4-a6ea-2f31736d9bee" id="RectangleDetection-DetectingRectangles">Detecting Rectangles</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func detectDocumentEdges(in image: CGImage, completion: @escaping ([VNRectangleObservation]?) -&gt; Void) {
+    let request = VNDetectRectanglesRequest { request, error in
+        if let error = error {
+            print(&quot;Error detecting rectangles: \\(error.localizedDescription)&quot;)
+            completion(nil)
+            return
+        }
+        let results = request.results as? [VNRectangleObservation]
+        completion(results)
+    }
+
+    // Parameter tuning for better document detection
+    request.minimumAspectRatio = 0.5
+    request.maximumAspectRatio = 1.5
+    request.minimumSize = 0.2
+    request.maximumObservations = 1
+    request.quadratureTolerance = 20.0
+
+    let handler = VNImageRequestHandler(cgImage: image, options: [:])
+    try? handler.perform([request])
+}</pre>
+</div></div><p local-id="026ac3a8-d7e5-3c6e-ad52-8c098ff56493">In this component, we’re integrating <code>VNDetectRectanglesRequest</code> with our handler <code>VNImageRequestHandler</code>. In doing so, we set parameters, such as:</p><ul local-id="1ce1f8b2-5053-3ea7-b948-0e5f7e47ac05"><li local-id="a088bdda-b203-380f-9d49-39e36168423b"><p local-id="f97a75d3-c7cf-3eca-bd31-26a3af540520"><code>minimumAspectRatio</code> and <code>maximumAspectRatio</code>: Filters to catch paper-like shapes.</p></li><li local-id="c83fc12c-2f7b-3d46-94b1-327334444405"><p local-id="003cccde-f0ad-3994-a5c2-97004667d742"><code>minimumSize</code>: Ignores very small detections.</p></li><li local-id="a2f423ac-f6a4-37df-b78c-e0cc939c1dc8"><p local-id="d7f703e8-b347-390a-a72e-cd14d5efb2c6"><code>maximumObservations</code>: Captures only one document at a time.</p></li><li local-id="587eefc1-5e9c-317b-8f14-b26db74d8cae"><p local-id="7c0a2c42-6c8d-317a-9f61-fac4c02f80f4"><code>quadratureTolerance</code>: Allows slight perspective variations.</p></li></ul><p local-id="8e020305-a86a-316d-96f4-877a821e2118">Note that the result of our request is a <code>VNRectangleObservation</code>, a class representing a detected rectangle in an image. Each instance of this class provides the coordinates of the rectangle’s four vertices, allowing precise localization of the detected area.</p><p local-id="1cb9890a-2a51-34d9-b482-31d7407e3d9f">We finish the example with code to draw the detected rectangle on the image:</p><h3 local-id="86a65834-0ac9-3ba4-8458-4ea287878df5" id="RectangleDetection-DrawingtheRectangle">Drawing the Rectangle</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func drawBoundingBox(on image: CGImage, observations: [VNRectangleObservation], outputPath: String) {
+    let size = CGSize(width: image.width, height: image.height)
+
+    guard let colorSpace = image.colorSpace else {
+        print(&quot;Error: No color space found.&quot;)
+        return
+    }
+
+    let context = CGContext(
+        data: nil,
+        width: image.width,
+        height: image.height,
+        bitsPerComponent: image.bitsPerComponent,
+        bytesPerRow: image.bytesPerRow,
+        space: colorSpace,
+        bitmapInfo: image.bitmapInfo.rawValue
+    )
+
+    context?.draw(image, in: CGRect(origin: .zero, size: size))
+    context?.setStrokeColor(NSColor.red.cgColor)
+    context?.setLineWidth(5)
+
+    for observation in observations {
+        let convertedRect = VNImageRectForNormalizedRect(observation.boundingBox, image.width, image.height)
+        context?.stroke(convertedRect)
+    }
+
+    if let newImage = context?.makeImage() {
+        let outputNSImage = NSImage(cgImage: newImage, size: size)
+        if let data = outputNSImage.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: data),
+           let pngData = bitmap.representation(using: .png, properties: [:]) {
+            try? pngData.write(to: URL(fileURLWithPath: outputPath))
+            print(&quot;Image saved successfully to \\(outputPath)&quot;)
+        }
+    } else {
+        print(&quot;Error creating image with markings.&quot;)
+    }
+}</pre>
+</div></div><p local-id="2b2c09ef-9f51-3857-b763-a88da5a2949f">This utility function is basically a way to give meaning to the result obtained from the points of the rectangle formed by the document. We use the following components:</p><ol start="1" local-id="498b7f96-fb18-334b-bee5-7deda3c4837e"><li local-id="df7bc5c7-b5b4-3ad3-afd2-b741718a7bc4"><p local-id="2ebd6d7f-8f53-38a2-8a66-4a4846bf7b44"><code>CGContext</code>:</p><ul local-id="44ca0d89-f47c-3ba6-adb2-3b1096b44894"><li local-id="b982c960-a631-3292-82d2-16a277555888"><p local-id="ac5670aa-f1a9-3db2-98f6-56a09a2bd27f">It’s the graphics context where all drawing operations happen. We can think of it as a &quot;screen&quot; or &quot;canvas&quot; where it’s possible to draw shapes, images, and text.</p></li><li local-id="096aa5a9-4a22-3cf3-a6b5-bbdd3276b23f"><p local-id="475709ea-6890-3bfc-82e0-78bbbc2242f1">In the function, the <code>CGContext</code> is created to have the same properties as the original image (width, height, color space, etc.). If the creation fails, the function returns an error.</p></li></ul></li><li local-id="ee0e0596-3b3a-3621-a62f-191d2260a25a"><p local-id="68d52375-f960-341b-b680-5c301d38d6bc"><code>VNImageRectForNormalizedRect</code>:</p><ul local-id="385b6214-e2ff-3a84-8fd9-b542ea106528"><li local-id="3b106223-3cca-3e44-81a9-3093c51be549"><p local-id="06a3444a-e188-389f-af4a-352aafc1d103">This function converts a normalized rectangle (with values between 0 and 1) into actual pixel coordinates of the image.</p></li><li local-id="28aac6e9-0eaf-3621-9752-b6598516352c"><p local-id="d135ed39-c15f-3862-bbff-fdc47c53c02d">In the context of the Vision Framework, detections return normalized coordinates. To draw on the image, it’s necessary to convert them to the image’s coordinate system using this function.</p></li></ul></li></ol><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="a501d0b0-b22a-36f6-aefa-5770e10fc62a">By lowering <code>minimumAspectRatio</code> and <code>minimumSize</code>, the detector can identify rectangles that have smaller or more irregular dimensions, but still represent meaningful document areas.</p><p local-id="524186d2-7d42-3bc4-b130-a684f44e9c6c">Increasing <code>maximumObservations</code> allows for multiple rectangles to be considered, enabling selection of the most appropriate one.</p>
+</div></div><p local-id="370eb974-cb10-38cc-9989-a772ff8a068d">And to use the components we created, we have:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Main flow: Load image, detect landmarks and draw points
+if let nsImage = loadImage(at: inputImagePath), let cgImage = nsImageToCGImage(nsImage) {
+    detectFaceLandmarks(in: cgImage) { faceObservations in
+        guard let faceObservations = faceObservations, !faceObservations.isEmpty else {
+            print(&quot;No face detected.&quot;)
+            return
+        }
+        drawFaceLandmarks(on: cgImage, faceObservations: faceObservations, outputPath: outputImagePath)
+    }
+} else {
+    print(&quot;Error loading the image.&quot;)
+}</pre>
+</div></div><p local-id="20d6da24-b961-393d-9221-d889c41ed9da">And in this way, we generate a new image from the updated context, converting this image into the <code>NSImage</code> format and then into PNG data.</p><h3 local-id="aa24b068-b004-3858-a58b-eb01b23f7c1e" id="RectangleDetection-Results">Results</h3><p local-id="4064fd4e-2eaa-3e6b-8456-27b1681cacaf">Here’s what we got as a result:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Untitled - Frame 2.jpg" width="650" src="attachments/att1208877100_Untitled%20-%20Frame%202.jpg"></span><p local-id="1537b1fa-d647-31a6-b519-885eee99452c">In another example, we have:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Untitled - Frame 3.jpg" width="650" src="attachments/att1208877103_Untitled%20-%20Frame%203.jpg"></span><p local-id="f769fe82-e7d2-3102-a65b-0deb4cbbd925"><strong>Improving:</strong></p><p local-id="0e26d246-88e4-3e84-b8d4-b6964f3a3b6c">Note that in this last example, only part of a document was detected. To achieve better results in such cases, it's important to adjust some properties.</p><p local-id="3d049e26-394a-3c2a-b17d-74913d67f5ce">We tweaked the parameters:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">    request.minimumAspectRatio = 0.2
+    request.minimumSize = 0.1
+    request.maximumObservations = 3 </pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="faadc78f-b41b-3dee-bb0d-63681334e866">We improved some detection details, allowing it to find more documents and detect a larger one.</p>
+</div></div><p local-id="4c568871-8656-3d82-8689-3c69be8f8c03">Resulting in:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Untitled - Frame 3 (1).jpg" width="650" src="attachments/att1208877106_Untitled%20-%20Frame%203%20_1_.jpg"></span><h1 local-id="37777402-d7d7-3fad-ac46-771026fe8607" id="RectangleDetection-Conclusion">Conclusion</h1><p local-id="0d5ad73e-cfb1-3cbc-9e78-11d31ee31a3f">In this article, we explored how to use the Vision Framework to detect rectangles in images. We covered:</p><ul local-id="09ad2d18-42ea-3876-a040-d9a10acec519"><li local-id="4b08ae68-65c0-350a-b591-f3390402c1b8"><p local-id="09546c74-a2b5-3278-b406-c5dea5986bed"><strong>How to configure and run </strong><code>VNDetectRectanglesRequest</code>, understanding its parameters.</p></li><li local-id="dd37dd43-478c-3982-af34-e0090ff4dd0c"><p local-id="a586ad0b-0ef4-3afd-b8d0-7ad7ca38b848"><strong>How to draw the detected rectangles</strong> on the image using <code>CGContext</code> and convert coordinates with <code>VNImageRectForNormalizedRect</code>.</p></li></ul><p local-id="bb4886b0-7320-374d-a893-8db2d741002e">This Request → Handler → Response flow demonstrates the modularity of the Vision Framework and its integration with AppKit APIs. You can fine-tune the parameters to better fit different detection scenarios, ensuring that your application meets the specific requirements of each project.</p><p local-id="e3cfd35e-b5cc-3df7-9933-a42681d2ea09">You can download and test this code from our repository. Try it out in different scenarios and adapt the code according to the results you get.</p><h2>Attachments</h2><ul><li><a href="attachments/att1208877097_Untitled%20-%20Frame%201%20_2_.jpg">Untitled - Frame 1 (2).jpg</a></li><li><a href="attachments/att1208877100_Untitled%20-%20Frame%202.jpg">Untitled - Frame 2.jpg</a></li><li><a href="attachments/att1208877103_Untitled%20-%20Frame%203.jpg">Untitled - Frame 3.jpg</a></li><li><a href="attachments/att1208877106_Untitled%20-%20Frame%203%20_1_.jpg">Untitled - Frame 3 (1).jpg</a></li></ul>

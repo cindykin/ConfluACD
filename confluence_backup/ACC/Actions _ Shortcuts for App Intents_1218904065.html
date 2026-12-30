@@ -1,0 +1,169 @@
+<meta charset="utf-8"><h1>Actions &amp; Shortcuts for App Intents</h1>
+<div class="contentLayout2">
+<div class="columnLayout fixed-width" data-layout="fixed-width">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<p local-id="344d3baa-8af3-37a5-8b27-217d3a64d4ea">Modern app development is no longer limited to the visible user interface. Thanks to the evolution of iOS and the growing integration between apps and the operating system, developers now have the ability to expose their app’s functionality to users in entirely new ways — through voice, automation, search, and system-wide interactions. One of the most powerful tools to accomplish this is the <strong>App Intents framework</strong>.</p><p local-id="714dc66d-6a09-3c4a-b089-572489c07e4b">App Intents represent a major leap in how developers declare app functionality and make it available to Apple’s ecosystem, including Siri, Spotlight, Shortcuts, and Apple Intelligence. The goal is simple: expose useful actions in your app and let users invoke them from anywhere — their Lock Screen, Siri, a widget, the Shortcuts app, or even from another app.</p><p local-id="fc1e2013-6e1e-35aa-9a80-e90f9ab7cbe2">In this first chapter, we will focus on <strong>Actions and Shortcuts</strong>, a foundational concept in App Intents. We'll explain how to declare actions using Swift, make them available in the Shortcuts app, and guide you through examples that are fully self-contained and ready to test.</p><hr local-id="9ccdc573-5f84-36a8-b671-3497f591a12d"/><h2 local-id="b4852b53-7fab-321f-9790-87d68281136f" id="Actions&amp;ShortcutsforAppIntents-WhatistheAppIntentsFramework?">What is the App Intents Framework?</h2><p local-id="15500ffd-61df-3d48-a1b6-7513372f6369">App Intents is a declarative Swift framework that allows you to express your app’s capabilities as system-level actions. These actions can be used in many places:</p><ul local-id="38638690-37f1-348c-8076-8f1bbc5b48d0"><li local-id="9425e0f3-8329-3119-bcd3-95438c03de41"><p local-id="7df66e22-8891-3df7-b366-9b5572f6dc38">In the <strong>Shortcuts app</strong>, where users can build workflows.</p></li><li local-id="a801ceec-746f-3a5c-9c6a-c473b95148be"><p local-id="09d60376-dff4-3a3f-905e-7d7132963678">Invoked directly by <strong>Siri</strong>.</p></li><li local-id="94d5e7f2-621c-33c8-b9e3-4013eefb2ea9"><p local-id="7935f1b1-2f04-34be-acc2-51ef3b7f8c52">Triggered through <strong>Spotlight suggestions</strong>.</p></li><li local-id="41a7d354-2d1c-3b89-8f94-2ccfce33a16b"><p local-id="ebba662e-f4a7-3402-8e2c-b4967fb707af">Accessed from <strong>widgets</strong> and <strong>controls</strong>.</p></li><li local-id="c16f3bfb-7f1c-3259-bb48-214d9257d2c5"><p local-id="20dfee56-f296-3d4e-9f16-a58fc2294f46">Suggested proactively by <strong>Apple Intelligence</strong> (iOS 18+).</p></li></ul><p local-id="43bc3955-3ace-3c8f-83da-1237c92fc1d9">The framework is entirely written in Swift and uses Swift’s protocol-oriented design to make declaring intents clear, safe, and expressive. Unlike SiriKit (its predecessor), App Intents requires <strong>no external configuration files</strong>, <strong>no intent definitions in Xcode</strong>, and is <strong>entirely contained within your app’s code</strong>.</p><hr local-id="689f0b7e-ccfe-3c97-93ca-2337480a0d8e"/><h2 local-id="7f8b25a8-c524-37ef-a60b-30bc098cf552" id="Actions&amp;ShortcutsforAppIntents-KeyConcepts">Key Concepts</h2><p local-id="74eb29c1-b4e5-366a-85cd-aa2dcaef6893">Let’s clarify the key components before we build anything:</p><ul local-id="a26ad1a5-02d1-389c-9f6a-45562dc94a3f"><li local-id="2cddbcea-a180-3c1a-b8fe-6ff7562fc706"><p local-id="89bbf87d-221e-3766-bd90-cd989ebfb675"><strong>AppIntent</strong>: A Swift struct that describes one specific action (e.g., “Open Favorites”, “Add a Reminder”).</p></li><li local-id="00e052a2-30af-323e-9d43-d8473b4f6a56"><p local-id="bb29bf41-0234-3071-a873-e94df6f228e9"><strong>AppShortcutsProvider</strong>: A Swift struct that lists your app’s top shortcuts, associating intents with phrases and metadata.</p></li><li local-id="dd61063c-a2c3-3012-8be9-202d6126b5a6"><p local-id="50c2ef68-49c8-32dd-8e9b-0975b578f175"><strong>AppShortcut</strong>: A bundle of an intent, user-facing phrases, icon, and title.</p></li><li local-id="e55cfd6a-93c8-3fda-94bc-70591efeba30"><p local-id="cb503f81-6a4d-3b5e-b0b9-f0279cb11c5d"><strong>perform()</strong>: The function that executes your action when the intent is triggered.</p></li></ul><hr local-id="c2467537-5c77-3567-8401-203c0134773e"/><h2 local-id="8157575f-99e6-34c9-86ab-ac5ed84014fa" id="Actions&amp;ShortcutsforAppIntents-AppIntent">App Intent</h2><p local-id="26965a3c-3641-33a3-9654-63deb3514660">Let’s begin with an extremely simple intent — one that <strong>opens the app</strong> and shows a confirmation message. It doesn’t require any navigation system or data model.</p><p local-id="5178559c-6da1-38e5-9a6c-172ec17f7dac">We’ll declare an intent called <code>OpenAppIntent</code>, which does nothing more than launch your app and show a dialog.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import AppIntents
+
+struct OpenAppIntent: AppIntent {
+    static var title: LocalizedStringResource = &quot;Open the App&quot;
+
+    static var description = IntentDescription(&quot;Launches the app and shows a welcome message.&quot;)
+
+    static var openAppWhenRun: Bool = true
+
+    @MainActor
+    func perform() async throws -&gt; some IntentResult &amp; ProvidesDialog {
+        return .result(dialog: &quot;Welcome back to the app!&quot;)
+    }
+}</pre>
+</div></div><h3 local-id="62149ff7-43c5-3883-8628-3c804c22c7a9" id="Actions&amp;ShortcutsforAppIntents-Explanation:">Explanation:</h3><ul local-id="1edce3ec-d667-32f7-aea9-9f232e90d355"><li local-id="bcbe5150-787d-3db2-94e5-07df76c59b6b"><p local-id="8e97b5a5-c865-340c-8809-9c6f8f34f94d"><code>AppIntent</code>: This protocol is what makes this a system-recognizable action.</p></li><li local-id="7535a0fc-e378-31a3-bad1-7f381a0c8c2b"><p local-id="57b69977-a964-303b-959c-b827b0cb4326"><code>title</code>: The name shown in the Shortcuts app.</p></li><li local-id="9f1bfd46-2cba-3620-a974-4f4f0dfd90aa"><p local-id="e71e7b8a-214a-32d9-854f-684b155b5b5c"><code>description</code>: Additional context displayed in the Shortcuts editor.</p></li><li local-id="1199f455-ab4c-3a75-89c7-dd7bc09f4e6d"><p local-id="2d21829c-c7c3-3cb0-9193-28f6d5620af8"><code>openAppWhenRun</code>: Ensures the app launches visibly.</p></li><li local-id="d291bc19-15c1-31d9-b775-cf3fc605b194"><p local-id="31482043-9c77-37de-aa09-26b866190631"><code>perform()</code>: Executed when the shortcut runs. We return a simple dialog message.</p></li></ul><p local-id="ca61dc4d-7a07-350a-a548-6b5208f62e77">This is your minimal, working example of an App Intent.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="724034a7-314f-3001-a4b0-9aab0f5ca616">The return on the <code>perform()</code> has an <code>ProvidesDialog</code> because in this context the result is sending just an Dialog, each different <code>.return</code> should have an equivalent return type.</p></div></div><p local-id="176ed98b-92a9-3186-91bc-e6c0d50ad132">Now let’s make this visible and usable inside the Shortcuts app.</p><hr local-id="bd50a157-8d56-3b0e-aeef-c99c9ef3530d"/><h2 local-id="0ba69dda-22b8-3d3f-bf2e-14e54c83b5d7" id="Actions&amp;ShortcutsforAppIntents-RegisteringtheShortcut">Registering the Shortcut</h2><p local-id="da3d3983-2690-368d-8d60-770019151d01">To let the system discover your app's shortcuts and surface them in the Shortcuts app (and via Siri), you use <code>AppShortcutsProvider</code>.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import AppIntents
+
+struct MyAppShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] = [
+            AppShortcut(
+                intent: OpenAppIntent(),
+                phrases: [
+                    &quot;Launch \\(.applicationName)&quot;,
+                    &quot;Open \\(.applicationName)&quot;
+                ],
+                shortTitle: &quot;Open App&quot;,
+                systemImageName: &quot;app&quot;
+            )
+        ]
+}</pre>
+</div></div><p local-id="eb1743bb-e72a-367e-8037-821a7ca75193">This declares a shortcut for your intent with:</p><ul local-id="21b26f61-ec5e-39bc-8aeb-02bc4b683d0e"><li local-id="52ea76f4-444a-3933-82c1-b32786f7d33f"><p local-id="1ee41fc1-e669-3dd0-be38-a69e7c0cd049">Suggested <strong>phrases</strong> that users can say to Siri.</p></li><li local-id="38458708-f881-3694-acd1-b345481ee026"><p local-id="6ab085a6-1398-33a5-94ec-04996d59d27c">A <strong>shortTitle</strong> for visual display.</p></li><li local-id="d43c5282-ac07-31e9-a4b6-229ce7540459"><p local-id="f17d85ee-e367-32dc-9882-6e00c0b199ac">An <strong>SF Symbol</strong> icon name.</p></li></ul><p local-id="5020f09a-0efe-3c83-8184-1a9727a2c2fb">Finally, register this in your app entry point.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+@main
+struct ShortcutsExampleApp: App {
+
+    init() {
+        MyAppShortcuts.updateAppShortcutParameters()
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+        }
+    }
+}
+</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="c2a43705-4c50-34fa-bbbf-1f9c6c3a26f6">You have to call updateAppShortcutParameters() during launch to register shortcuts every time the app is installed or updated.</p>
+</div></div><p local-id="e75aba4a-aeb0-311a-b334-107da31cd30a">when tapping the action it should open that app as this:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="screens.png" width="375" src="attachments/att1218904081_screens.png"></span></div>
+</div>
+</div>
+<div class="columnLayout two-equal" data-layout="two-equal">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="70a0db14-14d7-398b-98ee-8974a2e71be4">what about the done Button ?</p><p local-id="275993b6-fcc4-3f68-b1fc-efd0e38a1d59">This done button is a default behavior from<code>ProvidesDialog</code> .</p>
+</div></div></div>
+</div>
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="09779a3f-b30a-31b6-ac80-0b25d51983d2">Many Intent options provides default behavior, we will see more as we explore them</p></div></div></div>
+</div>
+</div>
+<div class="columnLayout fixed-width" data-layout="fixed-width">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<h2 local-id="9d0bc228-f94d-3f1e-a3b8-3ad078ce688c" id="Actions&amp;ShortcutsforAppIntents-VerifyingtheBehavior">Verifying the Behavior</h2><p local-id="abba7492-45e8-3c92-a4e6-bf1708ea136a">During development, validate that your intents behave as you expect by testing them in Simulator or on-device. If you’re adding intents to a macOS app, build and run the app. For other platforms, select the relevant simulator or connected device and then build and run. After your app launches, follow these steps:</p><ol start="1" local-id="b689d04d-519c-354d-a683-5891be450bde"><li local-id="6fb08435-2d95-33d0-bae8-7887d53bd71e"><p local-id="3bed1368-6a71-3725-adea-5de963d1bbe7">Launch the Shortcuts app.</p></li><li local-id="fd890189-241e-310b-869f-e4fc81891e85"><p local-id="ec1dcc5a-6435-399d-aafa-d185808a6f92">Tap or click the New Shortcut (+) button to create a shortcut.</p></li><li local-id="8e3df101-8fbd-3b8e-9864-089e8d9c9e4a"><p local-id="49acd286-aa33-3f27-b551-6292143f7f90">Choose Apps in the Action Library’s segmented control.</p></li><li local-id="d708e002-d1a6-367e-a20a-808dd26f21f3"><p local-id="ef671804-1aff-3100-aaf4-999447960528">Tap or click your app’s icon.</p></li><li local-id="b2a51ff3-994b-39c0-a412-023d47829e08"><p local-id="4b651e56-be54-3f00-ac64-3bfa860cb33f">Select the action to test.</p></li><li local-id="f58df0ab-3acf-3549-9cf4-a4a85f2c1ebf"><p local-id="7daccad2-126f-3eba-85c1-b7a328804182">For app intents with parameters, use the summary to set the parameter values.</p></li><li local-id="2aee3b5a-c30a-31d0-bca0-48996e43f30e"><p local-id="3cea355a-6918-3324-8876-19c715772c51">Tap or click the Run button.</p></li></ol><p local-id="1d7f0a0d-13ab-32ee-9a0e-c1a6d0487e2c">Set a breakpoint at the top of your <code>perform()</code> method to confirm your implementation is working. The debugger pauses execution immediately after you run the shortcut, enabling you to step through the code and inspect the intent’s parameters to verify they have the values they require.</p><h2 local-id="41440910-5572-33bc-8f6d-e6bf5958ece6" id="Actions&amp;ShortcutsforAppIntents-UsingAppIntentsInsidetheApp">Using App Intents Inside the App</h2><p local-id="acec4475-0683-3978-8e2d-6f87df5fab17">You can also use <strong>intents directly within your SwiftUI app</strong>, enabling a seamless link between system-level actions and your UI.</p><p local-id="885afa38-cebf-3130-831f-4833b26d4bad">For instance, we use a <code>Button</code> with an <code>intent:</code> action:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Button(intent: OpenAppIntent()) {
+    Label(&quot;Open App&quot;, systemImage: &quot;arrow.forward&quot;)
+}</pre>
+</div></div><p local-id="7fb7710c-a074-303c-941d-19ca5edbe2c1">This enables <strong>zero-logic buttons</strong> that trigger App Intent behaviors in your interface. The power here is that the same logic used by Siri or Shortcuts is reused in your own app.</p><p local-id="919c3d2d-1cba-3709-9c6d-ee6b5c81274f">Intents become universal entry points. Your app, Siri, Shortcuts, and widgets can all use the same <code>AppIntent</code>, reducing duplication.</p><h2 local-id="0463e051-7ec7-336b-a4df-a53671ec97c4" id="Actions&amp;ShortcutsforAppIntents-SendActions">Send Actions</h2><p local-id="c7a764b9-937b-3d83-8cd2-967a6b8e7185">Now to explain how the App receives any data from the User in those actions we will use as example an Project made to this in the Github:</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="3ffc81bc-68ac-364f-ac21-6585c2dbaa50"><strong><a class="external-link" href="https://github.com/MagnoCarta/AppIntentsDiary" rel="nofollow">Diary App</a>:</strong></p><p local-id="a7844c41-8806-3938-a624-3823b329eb6a">An App that allows the user to Write daily notes to his Diary</p></div></div><p local-id="4f789ec9-ed28-3c2f-930a-928270b02d08">Let’s explore how to make a shortcut that sends <strong>data into your app</strong>: in this case, a message and a mood emoji. These are passed through intent <strong>parameters</strong>.</p><p local-id="6b11fd58-1800-38db-8d4e-7da23caa7c97">Let’s define our Tag enum:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">enum Tag: String, CaseIterable, Codable, AppEnum {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation  {
+        .init(name: &quot;Tag&quot;)
+    }
+    static var caseDisplayRepresentations: [Tag : DisplayRepresentation] {
+        [
+            .happy: .init(title: &quot;😊&quot;),
+            .sad: .init(title: &quot;😭&quot;),
+            .angry: .init(title: &quot;😡&quot;),
+            .neutral: .init(title: &quot;😐&quot;),
+            .confused: .init(title: &quot;😕&quot;),
+            .grateful: .init(title: &quot;🙏&quot;)
+        ]
+    }
+    case happy, sad, angry, neutral, confused, grateful
+
+    var emoji: String {
+        Tag.caseDisplayRepresentations[self]?.title.key ?? &quot;&quot;
+    }
+}
+</pre>
+</div></div><p local-id="74a9e57b-4c26-361a-826d-8eab88cf5cc0">The <code>AppEnum</code> protocol is what enables an enum to be recognized by the App Intents system as a list of selectable options.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="609a9668-1ce0-3225-9553-c1e59c5b0d7d">When you conform an enum to <code>AppEnum</code>, each of its cases becomes available as a tappable choice in the Shortcuts app, complete with localized display names and optional icons.</p></div></div><p local-id="9620b443-3c7c-3fbe-8070-3a560b751380">To make this work, you must define two static properties: <code>typeDisplayRepresentation</code>, which declares how the enum type itself appears to users (such as the name &quot;Tag&quot;), and <code>caseDisplayRepresentations</code>, which maps each case to a user-friendly label or emoji. These representations not only improve clarity for users, but also help Siri and the system know how to phrase and render your data.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="screens2.png" width="375" src="attachments/att1218904078_screens2.png"></span><p local-id="16e0450c-16d1-32f1-af13-776b6637d7f9">Without <code>AppEnum</code>, your enum won’t show up in Shortcuts as a selectable list. You’d need users to type raw text—a poor experience that defeats the purpose of declarative automation.</p><h3 local-id="864b3cd8-a253-3aef-ae16-30aa49e2a620" id="Actions&amp;ShortcutsforAppIntents-SnippetViews">Snippet Views</h3><p local-id="35d28d7b-253b-377d-a708-f9df641834b7">A <code>Snippet View</code> is a small, stylized SwiftUI view designed to complement your shortcut result. It must be visually concise, accessible, and render well across different system surfaces.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="3aba6e3a-5a33-3e28-9ba3-b016a3c0fc6b">Any SwiftUI View can be an Snippet View, but not Every SwiftUI View will fit visually in this role, so try to be concise and direct with few actions on those views.</p></div></div><p local-id="7970f3cd-7566-30a9-96cf-79ad40768247">Let's create a view that renders feedback after the shortcut executes:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct GreetingView: View {
+    var message: String
+    var emoji: Tag
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(&quot;Note sent to the Diary!&quot;)
+                .font(.title2)
+            Button(intent: OpenAppIntent(), label: {
+                RoundedRectangle(cornerRadius: 24)
+                    .fill(Color.accentColor)
+                    .frame(height: 48)
+                    .overlay {
+                        Text(&quot;Open&quot;)
+                    }
+                    .foregroundStyle(.white)
+            })
+        }
+        .foregroundStyle(Color(UIColor.label))
+        .padding()
+        .onAppear {
+            Diary.shared.updateNote(.init(text: message,
+                                          tag: emoji,
+                                          date: Day.today))
+        }
+    }
+}</pre>
+</div></div><p local-id="30a3a26b-c365-3a91-8443-1cf365d5f534">This view:</p><ul local-id="3761f037-fd23-3d8e-a5e5-7b1fcc7e3115"><li local-id="86b1501c-4933-3262-8ccd-8024763adf77"><p local-id="693cc866-cb9f-3f58-8b0e-caf3b79a67c6">Confirms the note was saved</p></li><li local-id="609060dd-deb0-38c7-ba6a-94efc16e492c"><p local-id="10dc1453-3a4b-38af-84e1-79e61960d71c">Includes a button to open the app</p></li><li local-id="a81d78d8-4452-333e-bce0-e5dd9e376bd0"><p local-id="95b39e26-d1d6-3bc2-81a7-b77ec8575399">Writes the data to the shared model when it appears</p></li></ul><p local-id="cb446f25-98e1-3f85-9791-edd9c74d57c3">The object of this View is to be returned in <code>.result(view:)</code> , this way being called <strong>Snippet Views</strong>. These are displayed in Siri, Spotlight, or widgets and should remain compact and readable.</p><p local-id="d6b692e8-bd25-3125-90ac-52891414772c">Now, create an intent that accepts both a message and a Tag:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct SendNoteIntent: AppIntent {
+    static var title: LocalizedStringResource = &quot;Write a Note&quot;
+    static var description = IntentDescription(&quot;Sends a note to the Diary.&quot;)
+
+    @Parameter(title: &quot;Message&quot;)
+    var message: String
+
+    @Parameter(title: &quot;Emoji&quot;)
+    var emoji: Tag
+
+    @MainActor
+    func perform() async throws -&gt; some IntentResult &amp; ShowsSnippetView &amp; ProvidesDialog {
+        let view = GreetingView(message: message, emoji: emoji)
+        return .result(dialog: &quot;👋&quot;, view: view)
+    }
+}</pre>
+</div></div><p local-id="4683691c-f455-384c-bc4f-9e7e4f570eab">Here, we're using <code>@Parameter</code> to capture user input and <code>perform()</code> to respond with both a dialog and a SwiftUI view. The <code>@Parameter</code> properties define what the system will ask the user to provide when they configure the shortcut in the Shortcuts app. In this case, the user provides a message and selects an emoji (Tag).</p><p local-id="d66e0f5e-c45d-3361-a859-60fa9b3bded1">The return type of the <code>perform()</code> function includes <code>ShowsSnippetView</code> and <code>ProvidesDialog</code>. These protocol markers are what enable two specific forms of feedback:</p><ul local-id="ce630cc7-b256-31e5-a718-99c647c0ab80"><li local-id="2c8dfc5d-d3ea-3ee3-a93d-aa7dc9651314"><p local-id="aac8c690-ee0e-31e5-958b-f527ddf7b6da"><code>ProvidesDialog</code> lets you show a plain text message (e.g., &quot;👋&quot;) when the shortcut finishes.</p></li><li local-id="5aed1add-f7b1-3d81-bc8c-203f72674a33"><p local-id="4158694c-e0f2-36bc-a3a3-36994b0d23f3"><code>ShowsSnippetView</code> allows you to return a lightweight SwiftUI view that appears in contexts like Siri cards, widgets, and shortcut results.</p></li></ul><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="d2f3c2ef-7c96-3f99-a5e5-26b9703c9055">Don't forget to update your AppShortcuts Entry every time you create a new Intent.</p></div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import AppIntents
+
+struct MyAppShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] = [
+            AppShortcut(
+                intent: OpenAppIntent(),
+                phrases: [&quot;Launch \\(.applicationName)&quot;],
+                shortTitle: &quot;Open App&quot;,
+                systemImageName: &quot;app&quot;
+            ),
+            AppShortcut(
+                intent: SendNoteIntent(),
+                phrases: [&quot;Write \\(.applicationName)&quot;,
+                          &quot;Write a Note&quot;],
+                shortTitle: &quot;Write a Note&quot;,
+                systemImageName: &quot;pencil.and.scribble&quot;
+            )
+        ]
+}
+</pre>
+</div></div><p local-id="eeae83ab-d93b-3a8a-8b0d-812ee28415f4">as result we can see this result:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="screens3.mov" width="375" src="attachments/att1218904075_screens3.mov"></span><p local-id="270efe02-a51b-376a-af45-c395b714c798">Congratulations because with all you've learned during this chapter, now creating some extra layers of interactivity in your Apps with Intents will be much easier and smoother, and this is just the beginning, this is the first of a Three articles focused on Intents, in the next we will go deeper and learn how to use App Intents to increase the power of our App with Apple Intelligence and Siri.</p><hr local-id="dec6440f-ff54-364d-adeb-bb6e6b429913"/><h2 local-id="5cbadf2e-aa87-33cf-903a-e1bdf5d3b813" id="Actions&amp;ShortcutsforAppIntents-Challenge">Challenge</h2><ol start="1" local-id="a6d4721b-fec9-3526-a659-bcb2f8f4b5d8"><li local-id="42d4cd9f-840e-3780-b1a7-bc5016b81543"><p local-id="5dbce12e-2c62-395f-9c34-a37a48e1ce58"><strong>Custom Emoji Shortcuts</strong>: Extend the <code>Tag</code> enum to include 3 new emojis. Update <code>SendNoteIntent</code> to use them and test them in the Shortcuts app.</p></li><li local-id="2aa6171c-ff78-31ef-bd84-614a88d93c4d"><p local-id="e99b5fd5-124c-3152-ab5c-662c1dace818"><strong>Intent in App</strong>: Create a SwiftUI view that lets users send a message using <code>SendNoteIntent</code> directly from inside the app via <code>Button(intent:)</code>.</p></li><li local-id="8923cd7c-513d-34fc-80f4-944bbf2e7685"><p local-id="07edc03f-6345-39c1-9242-cb9e87aabee0"><strong>Custom View</strong>: Modify <code>GreetingView</code> to show the selected emoji and message content in a styled card.</p></li></ol><hr local-id="03b8c972-6631-3795-8b09-a1d8686e168c"/><h2 local-id="638dde91-cf8b-3b35-a166-03931c6870cc" id="Actions&amp;ShortcutsforAppIntents-Recap">Recap</h2><p local-id="2e42c773-21cb-3c01-9179-5ac9db9d3c86">App Intents provide a modern way to expose your app’s actions to Siri, Shortcuts, Spotlight, and system-wide automation. In this chapter, we explored:</p><ul local-id="4a42de6f-a18d-3583-8013-a5b37baa5c2f"><li local-id="958d768e-ee11-32ff-b1d7-8cdad4cd4bb4"><p local-id="21345f4e-6294-39d0-bb0f-2bee03d3a5c2">Declaring an <code>AppIntent</code> and attaching metadata</p></li><li local-id="44098119-1724-3e94-9090-b0c2b2fa97b7"><p local-id="ab69ef99-893d-3cd3-8f35-682ba70f3973">Using parameters to receive user input</p></li><li local-id="4b9ff953-1332-3bdb-8d51-e974f00ab842"><p local-id="e4c59526-432f-35d6-8142-5b96f1e2b684">Returning results with dialogs and SwiftUI snippet views</p></li><li local-id="057ce96e-b7ea-3098-bae9-d2e461a63069"><p local-id="330994b1-4948-31d1-9240-ac09b7fc6512">Surfacing your shortcuts with <code>AppShortcutsProvider</code></p></li><li local-id="64d34301-3b2d-3de5-8914-2b24f4315a8c"><p local-id="be9b57fd-bfbf-356a-b2d2-4ad4840a3b0f">Sending data to your app with <code>@Parameter</code></p></li><li local-id="d7dbc8f8-cb2a-3c5a-b3a6-b5b56c661877"><p local-id="7d2e2f62-1115-3015-94c5-c77f686fed84">Reusing intents within your own SwiftUI interface</p></li></ul><p local-id="520de655-11a9-339d-a65e-194b34cd115c">In case you feel difficult to remember some of its components and purposes, this table will always be helpful:</p><div class="table-wrap"><table data-table-width="760.0" data-layout="default" data-local-id="ea346c11-506e-4af3-b9b5-f245b168f480" class="confluenceTable"><tbody><tr data-local-id="6c162b6f-a65e-3898-be13-8903f5bec5df"><th data-local-id="8bbd2d52-bc45-3070-a06f-9f4a1e39268a" class="confluenceTh"><p local-id="47ef11a7-a0cc-361d-8bdf-3df2b03bf8cd">Component</p></th><th data-local-id="380fb343-c93a-39dc-8f26-827c8726aff3" class="confluenceTh"><p local-id="df268bfa-28e3-35c4-b274-718bc544a8c0">Purpose</p></th></tr><tr data-local-id="27f11172-716f-3cc9-9032-b83627bcfecf"><td data-local-id="d20b7517-7f86-317f-b5cd-8ac50de0b142" class="confluenceTd"><p local-id="18524ede-19f2-37cc-98b5-2428c67b6907"><code>AppIntent</code></p></td><td data-local-id="f34988b7-ddf7-3282-a6cd-7305b87c40ca" class="confluenceTd"><p local-id="d4db2abf-8c88-3da2-b35a-58f863575a3b">Declares the system-facing action</p></td></tr><tr data-local-id="b70c874d-445c-3863-ab39-08f0b23c939a"><td data-local-id="c4394177-70b9-377a-ad1b-4ba4e676233d" class="confluenceTd"><p local-id="09b6d5a9-f0d1-3984-b41e-9cf65c8e59ad"><code>perform()</code></p></td><td data-local-id="4293f548-cc24-302c-8a43-04a72300fb9d" class="confluenceTd"><p local-id="912ee9c0-6771-3c2c-a34f-f00762805c4c">Executes your logic and returns a result</p></td></tr><tr data-local-id="84539915-84d6-3e87-a4c9-78f7da32f525"><td data-local-id="e50bbcb5-a25d-3e22-8e0f-79258da8454c" class="confluenceTd"><p local-id="0cc503c9-604a-3d5e-ad3c-530e1e56f0a1"><code>@Parameter</code></p></td><td data-local-id="ea734dbc-3d52-34aa-bebd-80e4557a9b1b" class="confluenceTd"><p local-id="e26ae7de-a536-30d1-8229-a4e30fddf908">Captures user-provided input</p></td></tr><tr data-local-id="5d32c8d4-05e4-3ad0-98a3-5a97b8f99835"><td data-local-id="ba477133-d11b-38db-a3b3-d52d75c61766" class="confluenceTd"><p local-id="b2ab9009-7550-3cd2-acf8-77a5cccf0a1f"><code>AppShortcut</code></p></td><td data-local-id="c7d6c593-6baa-3b86-94c3-7ea54607cf8a" class="confluenceTd"><p local-id="366e48d3-9fc9-3314-9e86-b55cf400bcfc">Describes how the action is exposed in Shortcuts</p></td></tr><tr data-local-id="8cd11952-23b6-3fa5-99a3-fb708817e6ae"><td data-local-id="2f172cfb-5d10-3c38-a237-4529e78ed0fb" class="confluenceTd"><p local-id="e5219366-0790-32bf-ba69-569fbef1a197"><code>AppShortcutsProvider</code></p></td><td data-local-id="d7bfa1ee-ba58-3a58-8ed4-f253368eba81" class="confluenceTd"><p local-id="85e9de93-1480-358f-9d2a-fdc11a4d9e30">Lists your app’s top shortcuts</p></td></tr><tr data-local-id="18cfa02e-4f56-36e0-9ec1-73f94d61aafd"><td data-local-id="4c502696-940f-395f-9f45-13da174cf10d" class="confluenceTd"><p local-id="8c4b6402-d9e4-333b-a8ee-fdd2b793228d"><code>.result()</code></p></td><td data-local-id="558a5f3e-5f67-333d-b3ad-5bcd606eb294" class="confluenceTd"><p local-id="eb00a11d-ab2e-3a75-8d63-76852ed5ab72">Signals completion with optional dialog, value, or view</p></td></tr></tbody></table></div><p local-id="4abe3b6d-bf5b-318a-a5d5-bd43434ba29c">By integrating App Intents, you make your app more accessible, intelligent, and tightly integrated with the Apple ecosystem. Your app stops being a static island and becomes part of the user’s greater digital landscape—spoken, suggested, and ever-present.</p><p local-id="f7be6a48-3b27-36da-8681-bad2b8366d95">In the next chapter, we’ll explore how to define custom data types, integrate entities into Spotlight search, and connect workflows across multiple shortcuts.</p><hr local-id="16adbbf4-28b6-3e79-95a4-e9ca13659673"/></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att1218904075_screens3.mov">screens3.mov</a></li><li><a href="attachments/att1218904078_screens2.png">screens2.png</a></li><li><a href="attachments/att1218904081_screens.png">screens.png</a></li></ul>

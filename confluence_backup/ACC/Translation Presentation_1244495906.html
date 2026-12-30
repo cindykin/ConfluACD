@@ -1,0 +1,50 @@
+<meta charset="utf-8"><h1>Translation Presentation</h1>
+<h2 local-id="e9fbdb0f-e7e3-34f2-b20e-274009cc1557" id="TranslationPresentation-Introduction">Introduction</h2><p local-id="3781b569-bd18-326c-81b1-6440e46c9881">Internationalization and content translation have become essential features for modern apps. Users demand interfaces that overcome language barriers with ease and privacy. With the arrival of iOS 17, Apple introduced the <code>.translationPresentation</code> view modifier into the SwiftUI framework. With this new feature, it's easier and faster to integrate the system's native automatic translation UI directly into your views, offering end users a seamless, private experience that fits right in with the rest of the Apple ecosystem.</p><h2 local-id="537f01b0-b4d6-3168-9c6a-21251eb0eb2b" id="TranslationPresentation-Whatis.translationPresentation?">What is <code>.translationPresentation</code>?</h2><p local-id="28e40cf1-1c69-36f8-8f76-bbf7e9ab7432">The <code>.translationPresentation</code> method is part of the Translation framework and was introduced in iOS 17, macOS 14, and visionOS 1. It allows you to display the native translation panel of the system on any screen of your SwiftUI app, similar to what exists in Apple’s Translate app. With this method, a single command enables secure, automatic translation without the need to create custom translation screens or logic from scratch. Additionally, using this modifier ensures the interface follows system standards, maintains accessibility, and preserves user privacy, as translations are performed locally whenever possible, without sending data to external servers.</p><h2 local-id="e468aa6f-47b7-389c-8c4b-b060fc06fdda" id="TranslationPresentation-SyntaxandParameters">Syntax and Parameters</h2><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">.translationPresentation(
+    isPresented: Binding&lt;Bool&gt;,
+    text: String,
+    attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),
+    arrowEdge: Edge = .top,
+    replacementAction: TranslationPresentationReplacementAction? = nil
+)</pre>
+</div></div><ul local-id="81d6083a-2d75-378e-8f48-c317a542bb2e"><li local-id="18be441e-ccaa-34fb-adf8-90ccf7299846"><p local-id="1e80aff3-e522-3ad4-8961-94d5f6a673cc"><strong>isPresented:</strong> A Boolean binding that controls the display of the translation UI.</p></li><li local-id="601173e5-3a5d-34c8-b1c9-1580b9ee4ce6"><p local-id="c566c7a1-1194-3d6a-b978-624804216853"><strong>text:</strong> The text to be translated.</p></li><li local-id="8a31f32b-ebb6-37bd-8e24-1fabb87bc3de"><p local-id="3623222a-0fbd-30b0-995c-7fdef93fbc53"><strong>attachmentAnchor:</strong> <em>(Optional)</em> Where the view is “anchored”, useful for popovers on iPad/macOS.</p></li><li local-id="01f41310-5c67-33df-a37c-cf34af099ff0"><p local-id="f94c00d3-2c7f-3c99-af88-852cafe13fbe"><strong>arrowEdge:</strong> <em>(Optional)</em> The direction of the popover’s arrow.</p></li><li local-id="0b52b2c7-f08e-39aa-845c-4ff28d0adfd1"><p local-id="db6f5edf-6b1c-368c-8032-296f62293986"><strong>replacementAction:</strong> <em>(Optional)</em> A closure triggered if the user chooses to replace the original text with the translated one.</p></li></ul><h2 local-id="75023f52-3ba4-34f9-ac33-5317a08ccf92" id="TranslationPresentation-PracticalExample">Practical Example</h2><p local-id="13632050-f1ab-3cc8-b7b9-4ff5164c4af7">Below is a simple example of how to implement <code>.translationPresentation</code> in SwiftUI. This example simulates a short conversation between users from different countries:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">...
+...
+struct ContentView: View {
+    ...
+    ...
+    
+    var body: some View {
+        VStack {
+            Spacer()
+            
+            HStack(alignment: .bottom, spacing: 8) {
+                Spacer()
+
+                Text(myMessage.text)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 16)
+                    .background(Color.blue.opacity(0.1))
+                    .cornerRadius(18)
+                    .foregroundColor(.black)
+                    .onTapGesture {
+                        showTranslationMine = true
+                    }
+                    .translationPresentation(
+                        isPresented: $showTranslationMine,
+                        text: myMessage.text
+                    )
+
+                ...
+                ...
+            }         
+            ...
+            ...
+            
+            Text(&quot;Tap a message to translate&quot;)
+                ...
+                ...
+        }
+    }
+}</pre>
+</div></div><p local-id="9c46e01c-7538-300f-b7db-46bb0a68cbd7">To see the full code, access this <a class="external-link" href="https://gist.github.com/42d7b8dd884936d9a3751f2a431036b5.git" rel="nofollow">link</a>.</p><p local-id="60bf1b65-d26c-3804-b37e-dde3030c318a">Below are screenshots of this implementation in action:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="simulator_screenshot_4AC8EA32-04B4-43F2-A6C9-DFBF465A01E2.png" width="300" src="attachments/att1244495923_simulator_screenshot_4AC8EA32-04B4-43F2-A6C9-DFBF465A01E2.png"></span><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="simulator_screenshot_77C8ABC7-C52E-4918-961D-9590797A4D5C.png" width="300" src="attachments/att1244495920_simulator_screenshot_77C8ABC7-C52E-4918-961D-9590797A4D5C.png"></span><h3 local-id="ba4b1971-dc2c-36f4-8dab-695e6f325374" id="TranslationPresentation-Howitworks:"><strong>How it works:</strong></h3><p local-id="82405a55-f5ab-37af-9b16-9f089a90fbdb">When the user taps the text, the <code>showTranslation</code> binding is triggered, and the native iOS translation UI automatically appears, offering options to listen, copy, or even replace the original text with the suggested translation—if the app implements the <code>replacementAction</code> parameter.</p><h2 local-id="62e6f0c9-1a2d-3d46-9143-513023ab7b9a" id="TranslationPresentation-Conclusion">Conclusion</h2><p local-id="84447724-038a-3bb3-9388-bc6233db0a23">The arrival of <code>.translationPresentation</code> in SwiftUI marks a new level of ease for apps that want to offer automatic translation, privacy, and accessibility without compromising development productivity. With just a few lines of code, you can add a powerful and widely appreciated feature. This functionality is simply indispensable in the modern Apple ecosystem.</p><h2>Attachments</h2><ul><li><a href="attachments/att1244495920_simulator_screenshot_77C8ABC7-C52E-4918-961D-9590797A4D5C.png">simulator_screenshot_77C8ABC7-C52E-4918-961D-9590797A4D5C.png</a></li><li><a href="attachments/att1244495923_simulator_screenshot_4AC8EA32-04B4-43F2-A6C9-DFBF465A01E2.png">simulator_screenshot_4AC8EA32-04B4-43F2-A6C9-DFBF465A01E2.png</a></li></ul>

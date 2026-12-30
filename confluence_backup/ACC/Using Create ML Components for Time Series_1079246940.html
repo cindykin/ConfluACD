@@ -1,0 +1,211 @@
+<meta charset="utf-8"><h1>Using Create ML Components for Time Series</h1>
+<p local-id="9af08dba-3d13-3e9a-91a8-52d62e858b01">In this article, we’ll cover how to use Create ML Components when working with data that has patterns that repeat over time. To do that, we can take advantage of several tools to build solid models.</p><p local-id="fc2f38c0-6c33-3eec-8902-cb85c7819102">As an example, we’ll adopt a generic dataset containing daily minimum temperature values.</p><p local-id="7829dfd9-c198-39de-97c0-7f33e91134fc">The workflow we’ll follow is similar to what we’ve seen before and consists of these steps:</p><ul local-id="825267b2-9fe9-3b17-9672-4f2ccd0abb45"><li local-id="5c2f3e89-32e7-38c7-8dca-11975cfb6fe8"><p local-id="95dc6066-348a-3aa9-b42d-15aa97777a36">What’s a time series?</p></li><li local-id="57ce2213-cdef-3fcb-8baf-386d88b70bb8"><p local-id="5c989716-fa4c-3b48-b5e2-664eb8c1e44f">Loading the dataset</p></li><li local-id="cf63f8f4-5b16-3e27-8e41-bb353366c30b"><p local-id="1aa29a04-f36b-377c-b39e-57ae752d55e1">Data handling</p></li><li local-id="cea2631b-d0e0-3983-8ce8-7006a01c474d"><p local-id="86e27488-4b6d-3fc7-bfbd-ba930634fe10">Model setup</p></li><li local-id="1249b213-dd00-320a-ae8d-cb1165821375"><p local-id="9ae11c73-c2e8-3bf5-8894-fe292d7820bd">Model evaluation</p></li><li local-id="f2d43174-1c5a-3271-a296-a3243e435120"><p local-id="5261cd67-14c6-3432-b45b-d1a056dc0db1">Training results</p></li></ul><h3 local-id="87c53df1-3268-3546-aae1-69fc5ac35a5c" id="UsingCreateMLComponentsforTimeSeries-What’satimeseries?">What’s a time series?</h3><p local-id="aa121897-46c5-31ec-8b4f-007ad55cf6a7">A time series is a sequence of observations recorded as time passes, usually at regular intervals. This type of data has a strong temporal dependency, meaning that a value measured at a certain moment can influence future values.</p><p local-id="5d836d56-684a-3a1c-8655-318485ad1e6a">From a time series, we can identify trends that help predict or estimate future values. Let’s take a look at the example below:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Temporal Series.png" width="760" src="attachments/att1079246958_Temporal%20Series.png"></span><p local-id="1f899ccb-2d17-30df-8246-b948fb2a4e78" /><p local-id="17b5961f-e474-35cc-8e8d-4e112c860126">In the image above, we’ve got a sales graph over time with some important points highlighted in rectangles:</p><ol start="1" local-id="b19a9dbb-8739-3e5a-b6ad-1be462fa3449"><li local-id="4e6f9630-70a0-3da1-a25a-1763fe827811"><p local-id="3ea7f1ab-3af9-3a95-b5b4-e0f32c1eeb6c">A continuous line marks the distance between sales peaks in 1960 and 1961. The idea is to check if this difference is consistent over the years, which would indicate a trend, meaning that during this time of year sales reach their highest. This distance serves as a reference for analyzing other years.</p></li><li local-id="5a29817f-7475-3601-80d4-79c09f737209"><p local-id="74b6de8e-b539-3c8a-bf8b-5a07ce17b599">In later years, like 1963 and 1964, the distance isn’t exactly the same, it’s a bit larger. This suggests that the sales peak happened slightly later, though the overall trend remains with relatively small variations.</p></li><li local-id="6ddeef04-c093-35ff-b530-0501093885c2"><p local-id="532006e4-5e1f-3c8f-b28d-2fdc8cc2bba6">The next expected sales peak is predicted based on the difference observed between the 1960 and 1961 peaks. The algorithm we’ll use is more sophisticated and, by considering a larger set of data, finds the best distance that minimizes prediction errors.</p></li></ol><p local-id="e515f79d-c879-3e38-a4fd-c2eee7a2fb4a">Among the main elements that characterize a time series, there are:</p><ul local-id="512a30d7-084d-356e-a574-8d1be234fa88"><li local-id="1bbfffda-038f-32fd-99d2-61e8d28907af"><p local-id="8b15cd7d-ada9-37b1-aa95-a2c156f96365">Trend: Represents the general behavior of the series over time, indicating whether values tend to increase, decrease, or remain stable.</p></li><li local-id="6e2793c5-1500-37ae-ad57-b19a3a0a200d"><p local-id="b8726ec7-3db9-3d62-a1b4-5d4bcf380cbb">Seasonality: Reflects patterns that repeat periodically, with daily, weekly, monthly, or yearly variations. This pattern can be commonly observed in sales or temperature data, which fluctuate according to the seasons.</p></li><li local-id="9c8f34c3-1866-3965-a0a8-d6f865522092"><p local-id="8ea42a18-7ba6-3fab-a73b-a7d4e42f6ee7">Cyclicity: Refers to long-term variations that don’t follow fixed intervals and can be influenced by economic, social, or external factors.</p></li><li local-id="5f8baa24-39e0-3d07-94ea-f3673db4038b"><p local-id="523f44ed-39c3-3de3-9c7c-4b9e90975b93">Randomness: Fluctuations that aren’t explained by trends or seasonal patterns. These represent unpredictable variations.</p></li></ul><p local-id="5618119c-73d2-39c1-b104-6ea1d1616944">Time series analysis is crucial in many fields, including demand forecasting, economic analysis, meteorology, and industrial monitoring systems. By modeling these series, the goal is to identify underlying patterns and use historical data to predict future behavior, aiding decision-making.</p><p local-id="843e462b-8a69-37be-8f9c-71882efbd9af">In the context of CreateML Components, time series modeling enables the development of forecasters that learn from historical data and can anticipate future values.</p><p local-id="271049d9-354d-30ea-a30d-cb5b6e9d51d1">For our example, we’ll use this dataset, represented in the following graph:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Daily Minimum Temperature over Time.png" width="760" src="attachments/att1079246955_Daily%20Minimum%20Temperature%20over%20Time.png"></span><p local-id="54617037-d38d-377d-99ec-6d27ff095df3">Let’s start building our model:</p><h3 local-id="42545408-ad98-3e6b-8951-3ceeeb6d4bb1" id="UsingCreateMLComponentsforTimeSeries-LoadingtheDataset">Loading the Dataset</h3><p local-id="c066e979-df6f-372b-8dc1-b85a77973c76">At this stage, we’ll load our dataset into a DataFrame using native tabular data functions.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func loadData(from csvURL: URL) throws -&gt; DataFrame {
+    // Setting up the columns in our file.
+    let columns:[String: CSVType] = [
+        &quot;Date&quot;: .date,
+        &quot;Daily minimum temperatures&quot;: .float
+    ]
+    
+    // CSV reading configuration: &quot;m/d/yyyy&quot; date format
+    // For date types, it’s important to set the correct format based on
+    // how dates appear in the file.
+    var options = CSVReadingOptions()
+    options.floatingPointType = .float
+    options.addDateParseStrategy(
+        Date.ParseStrategy(
+            format: &quot;\\(month: .defaultDigits)/\\(day: .defaultDigits)/\\(year: .defaultDigits)&quot;,
+            locale: Locale(identifier: &quot;en_US&quot;),
+            timeZone: TimeZone(abbreviation: &quot;GMT&quot;)!
+        )
+    )
+    
+    return try DataFrame(
+        contentsOfCSVFile: csvURL,
+        columns: columns.map { $0.key },
+        types: columns,
+        options: options
+    )
+}</pre>
+</div></div><h3 local-id="08b97a57-8f2c-3745-a7b0-6870d3619182" id="UsingCreateMLComponentsforTimeSeries-DataHandling">Data Handling</h3><p local-id="5feaa243-f7d4-3498-851c-6913de82a6f8">Now that we've loaded our data and configured our dataframe, it's time to treat the data. There are different strategies for this that might vary depending on the project. In our case, our CSV file looks like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: plain; gutter: false; theme: Confluence" data-theme="Confluence">Date,      Daily minimum temperatures
+1/1/1981,  20.7
+1/2/1981,  17.9
+1/3/1981,  18.8
+1/4/1981,  14.6
+       ...
+6/24/1982, 4
+6/25/1982, 1.3
+6/26/1982, 0.8
+6/27/1982, 4.3
+       ...</pre>
+</div></div><p local-id="6bfc307a-5b01-3a71-b9e7-bcbfb76dc05f">The first thing we need to do is scale the <em>Temperature</em> data to make sure the model is more accurate and balanced in its predictions.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func scaleData(_ dataFrame: DataFrame, trainingPortion: Range&lt;Int&gt;) async throws -&gt; (scaledDF: DataFrame, mean: Float, stddev: Float) {
+    // Preprocessing: scaling the &quot;Daily minimum temperatures&quot; column
+    let toEscaleColumns: [String] = [&quot;Daily minimum temperatures&quot;]
+    
+    let scalerEstimator = ColumnSelector&lt;_, Float&gt;(
+        .include(columnNames: toEscaleColumns),
+        estimator: OptionalUnwrapper().appending(StandardScaler&lt;Float&gt;())
+    )
+    
+    let trainingDF = DataFrame(dataFrame[trainingPortion])
+    let scaler = try await scalerEstimator.fitted(to: trainingDF)
+    let scaledDF = try await scaler.applied(to: dataFrame)
+    // Extracting scaling parameters to revert the transformation later if needed
+    let mean = scaler.transformers[&quot;Daily minimum temperatures&quot;]!.outer.mean
+    let stddev = scaler.transformers[&quot;Daily minimum temperatures&quot;]!.outer.standardDeviation
+    
+    return (scaledDF, mean, stddev)
+}</pre>
+</div></div><p local-id="b8f088e7-d924-3d0c-8b79-b9b479776cd8">To do that, we're using <code>scalerEstimator</code>, which applies <code>ColumnSelector</code> to pick the &quot;Daily minimum temperatures&quot; column from the dataframe, along with <code>OptionalUnwrapper</code> (which unwraps optional values, if they exist) chained with <code>StandardScaler&lt;Float&gt;()</code>.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="c6c718e1-7cd9-3ffc-91bb-a090b00420af"><code>StandardScaler</code> normalizes the values in the column—usually by adjusting data so it has a mean of zero and a standard deviation of one.</p>
+</div></div><p local-id="78c8ac5e-97dc-3917-952d-9aaa50e65e1b">In our <code>scaleData</code> function, the <code>scalerEstimator</code> is fitted using only the training data (that is, the part of the dataframe defined by <code>trainingPortion</code>). This means that it calculates the scaling parameters (mean and standard deviation) based only on the training set, preventing information leakage from the validation or test sets.</p><p local-id="2d15e3a1-2257-352f-a130-9d6fec5e5d29">Once the scaler is trained, we apply the transformation to the entire DataFrame to obtain the scaled data (<code>scaledDF</code>). We also extract the mean and standard deviation in case we need to revert the normalization later.</p><p local-id="4fd88559-5a46-3b70-b17b-8c35d17f21e9">Besides scaling values, we also need a function to split our dataset into training, validation, and test sets:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">//MARK: - Function to Split the Dataset
+func splitData(_ dataFrame: DataFrame, trainingPortion: Float = 0.8, validation: Float = 0.1, testing: Float = 0.1) -&gt; (training: Range&lt;Int&gt;, validation: Range&lt;Int&gt;, testing: Range&lt;Int&gt;) {
+    let totalCount = dataFrame.rows.count
+    let trainingCount = Int(Float(totalCount) * trainingPortion)
+    let validationCount = Int(Float(totalCount) * validation)
+
+    let training = 0..&lt;trainingCount
+    let validation = trainingCount..&lt;(trainingCount+validationCount)
+    let testing = (trainingCount+validationCount)..&lt;totalCount
+    
+    return (training, validation, testing)
+}
+</pre>
+</div></div><p local-id="797e702e-8ebe-3b06-9c1a-1366222c1eef">Along with that, we also need a function to extract features from our dataframe:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// MARK: - Function to extract features from the date
+func extractFeatures(from dataFrame: DataFrame) async throws -&gt; DataFrame {
+    let dateFeatureExtractor = ColumnSelector&lt;_, Date&gt;(
+        .include(columnNames: [&quot;Date&quot;]),
+        transformer: OptionalUnwrapper().appending(
+            DateFeatureExtractor&lt;Float&gt;(features: [.weekday, .day, .month, .dayOfYear])
+        )
+    )
+    
+    let concatenator = ColumnConcatenator&lt;Float&gt;(
+        columnSelection: .all,
+        concatenatedColumnName: &quot;Features&quot;
+    )
+    
+    let preprocessor = try await dateFeatureExtractor.appending(concatenator).fitted(to: dataFrame)
+    let featuresDF = try await preprocessor.applied(to: dataFrame)
+    return featuresDF
+}
+</pre>
+</div></div><p local-id="3ccf85f4-4e13-3c1c-9700-1ff7ee7f7d4a">The <code>extractFeatures</code> function helps extract important information from the data that isn’t necessarily explicit in the file. Here are some key points:</p><ul local-id="3b0cc6af-2b03-36be-98c5-bf1befe1f240"><li local-id="4570dcd8-6f0b-3714-9677-447a1ce68db5"><p local-id="30189f02-d2c0-33da-89ff-c2a3f4b9ab3d"><strong>dateFeatureExtractor:</strong></p><p local-id="1d55ea4c-4acc-31a1-be56-930008a3f2f9">This variable is a <code>ColumnSelector</code> configured to select the &quot;Date&quot; column. It also applies a transformer composed of <code>OptionalUnwrapper</code>, followed by <code>DateFeatureExtractor&lt;Float&gt;</code>. The <code>DateFeatureExtractor</code> converts the date into a set of numerical values by extracting information such as:</p><ul local-id="12d29e93-e197-396e-9c6c-52becb99964a"><li local-id="d48ced41-d4bd-3abb-9041-5f321bb4d94c"><p local-id="8eea58b7-e0fb-37f4-8368-540af321d098"><code>weekday</code></p></li><li local-id="71dca2e0-7687-306a-af1d-33d49b4362ef"><p local-id="3ffad09f-79ca-3810-a4c5-312cd43e55a1"><code>day</code></p></li><li local-id="15a41c84-a1a9-3a0b-8ad8-676f7c567e16"><p local-id="1b3d6cee-bcb2-3e96-a2f4-f43a71bbcb1e"><code>month</code></p></li><li local-id="fca3b906-756e-3562-877c-6bb8fba09d55"><p local-id="345bc511-3778-3ac0-a530-65e0e8a9d27b"><code>dayOfYear</code> So, for each value in the &quot;Date&quot; column, the corresponding numerical attributes are generated, making the date more informative for the model.</p></li></ul></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="9c4a0e91-f891-3b38-9574-dceacc291b73">Our set of date attributes is now more complete and robust, which can improve the model's performance and cut down on learning time.</p>
+</div></div><ul local-id="1ec813d2-1667-3ddb-8822-6095c8db7b3d"><li local-id="35d6a3d1-470f-3066-a36e-69ec8fcc3907"><p local-id="5f634a47-7aac-3879-9f52-b552b88d0702"><strong>concatenator:</strong> The <code>concatenator</code> is a <code>ColumnConcatenator&lt;Float&gt;</code> that has the purposeof combining (concatenating) all the selected columns into a single column. In this pipeline, it takes the numerical values extracted in the previous step and merges them into a single column called &quot;Features.&quot; This consolidated column makes it easier to use the data as input for the model.</p></li><li local-id="8b155dd7-cf8c-3e64-9b8d-27bcde196082"><p local-id="46a73a9b-694b-3cf5-a730-94564b441c68"><strong>preprocessor:</strong> The <code>preprocessor</code> variable (which is the combination of <code>dateFeatureExtractor</code> and <code>concatenator</code>) represents the transformation pipeline fitted to the data. When calling <code>dateFeatureExtractor.appending(concatenator).fitted(to: dataFrame)</code>, the code trains this pipeline to learn the structure and prepare the transformation to be applied to the DataFrame. In other words, this pipeline is responsible for:</p><ol start="1" local-id="b8d717d1-c8df-332c-909e-2d3dbcbe2106"><li local-id="b68f5cdb-233f-3500-95d8-3f4e43c867cb"><p local-id="91492337-bc24-35b6-aac6-c9d77e995d57">Extracting numerical attributes from the date.</p></li><li local-id="2d3efff6-4b42-38e4-85d5-289d438468d8"><p local-id="dd2062b8-f02c-3181-90cd-8b10621941d3">Concatenating these attributes into a single &quot;Features&quot; column.</p></li></ol></li><li local-id="f4670a95-9913-3fa0-97bf-81aa995abe5d"><p local-id="b67f35e0-96fa-3bbd-bfdf-de660653c8d8"><strong>featuresDF:</strong> The <code>featuresDF</code> variable is the result of applying the <code>preprocessor</code> pipeline to the original DataFrame. It contains the transformed DataFrame, where the &quot;Features&quot; column has been created and now holds all the extracted information from the &quot;Date&quot; column. This processed data will later be used to train the model.</p></li></ul><p local-id="e4b40824-cd02-31a3-bf94-4f11a1cdf1c8">Next, we split our dataset using the DataFrames we’ve built so far with the <code>prepareDatasets</code> function:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct Dataset {
+    let trainingSet: [AnnotatedFeature&lt;MLShapedArray&lt;Float&gt;, MLShapedArray&lt;Float&gt;&gt;]
+    let validationSet: [AnnotatedFeature&lt;MLShapedArray&lt;Float&gt;, MLShapedArray&lt;Float&gt;&gt;]
+    let testingSet: [AnnotatedFeature&lt;MLShapedArray&lt;Float&gt;, MLShapedArray&lt;Float&gt;&gt;]
+}
+
+// MARK: - Function to prepare datasets
+func prepareDatasets(featuresDataFrame: DataFrame, scaledDataFrame: DataFrame, training: Range&lt;Int&gt;, testing: Range&lt;Int&gt;, validation: Range&lt;Int&gt;) -&gt; Dataset {
+    let features = featuresDataFrame[&quot;Features&quot;, MLShapedArray&lt;Float&gt;.self]
+        .filled(with: MLShapedArray&lt;Float&gt;())
+    let annotations = scaledDataFrame[&quot;Daily minimum temperatures&quot;, Float.self]
+        .filled(with: 0.0)
+        .map { MLShapedArray&lt;Float&gt;(scalars: [$0], shape: [1])}
+    
+    let trainingSet = zip(features[training], annotations[training]).map(AnnotatedFeature.init)
+    let validationSet = zip(features[validation], annotations[validation]).map(AnnotatedFeature.init)
+    let testingSet = zip(features[testing], annotations[testing]).map(AnnotatedFeature.init)
+    return Dataset(trainingSet: trainingSet, validationSet: validationSet, testingSet: testingSet)
+}
+</pre>
+</div></div><p local-id="bbfc4c3f-35ba-3e96-ad6d-af5d28f2bdda">In the <code>prepareDatasets</code> function, we’ve got two main variables that represent the input data and output labels:</p><ul local-id="d1d0aa5e-f882-3208-bbac-dbe029634dc4"><li local-id="72fe6fd9-0dc9-3d89-b28b-f9224709f71e"><p local-id="b78f5656-a939-3488-9a51-a99bbdf0c829"><strong>features:</strong> This variable extracts the &quot;Features&quot; column from the feature DataFrame (which was generated by the feature extraction function). It’s then converted into an <code>MLShapedArray&lt;Float&gt;</code>, a structure that organizes the data in an array with a defined shape. In other words, the <code>features</code> variable holds the inputs used to train the model, representing the extracted characteristics (like date-derived information such as the day of the week, day, month, etc.).</p></li><li local-id="5dae5eaf-2b77-36ee-af9a-7676caca6438"><p local-id="0b48df00-8e1f-3d2e-91fa-775709236cd6"><strong>annotations:</strong> This variable extracts the &quot;Daily minimum temperatures&quot; column from the scaled DataFrame. Each value is retrieved as a <code>Float</code> and then mapped into an <code>MLShapedArray&lt;Float&gt;</code> with a <code>[1]</code> shape. That way, each example in the dataset has an associated label (target), which is the minimum (normalized) temperature. In short, <code>annotations</code> represents the expected outputs for the model.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="e5cd3821-3fed-340a-ac4b-1798c92481e1"><strong>Zip</strong> is used to combine elements from two sequences—here, the <code>features</code> and <code>annotations</code> arrays.</p>
+</div></div><p local-id="bbd9be45-4b0d-363d-aa1f-45173d5346f6">Now that our dataset is ready, we can move on to building our model!</p><h3 local-id="4c258bc9-dafa-3734-a833-8f5867e6c12e" id="UsingCreateMLComponentsforTimeSeries-ModelSetup">Model Setup</h3><p local-id="f423c361-d427-3a5d-bf0a-4ff27ebdb873">In this part of the code, we’ll use the <code>trainModel</code> function, which is responsible for setting up and training a forecasting model using the provided dataset. Let’s break it down:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func trainModel(dataset: Dataset, inputWindowSize: Int, forecastWindowSize: Int, maxIterations: Int) async throws -&gt; LinearTimeSeriesForecaster&lt;Float&gt;.Model {
+    var configuration = LinearTimeSeriesForecasterConfiguration(
+        inputWindowSize: inputWindowSize,
+        forecastWindowSize: forecastWindowSize
+    )
+    
+    configuration.maximumIterationCount = maxIterations
+    let estimator = LinearTimeSeriesForecaster&lt;Float&gt;(configuration: configuration)
+    let model = try await estimator.fitted(to: dataset.trainingSet, validateOn: dataset.validationSet) { event in
+            if let validationLoss = event.metrics[MetricsKey.validationLoss] as? Double {
+                print(&quot;Validation loss: \\(validationLoss)&quot;)
+            }
+        }
+    return model
+}</pre>
+</div></div><ul local-id="ac086f04-1bed-3a01-8060-2be0f5238f33"><li local-id="d4677094-3488-3323-8a37-070a4ef0d0f8"><p local-id="80696df0-a981-3906-8342-559c6d2a57ae"><strong>Input Parameters:</strong></p><ul local-id="39291493-abcf-386a-ad85-2d4f8fca04b4"><li local-id="8daf34e4-08b6-362f-9f73-f2af6b217af3"><p local-id="98097c05-7599-34f3-a694-7ded5021f7e4"><code>dataset</code>: Contains the annotated datasets (training, validation, and test).</p></li><li local-id="2b990e0d-b436-316c-bbeb-36d6ef4710ba"><p local-id="82c81d32-2644-3abf-b01d-7ebbebd5b371"><code>inputWindowSize</code>: Defines how many samples (or periods) will be used as input for the model. For example, if you set <code>inputWindowSize</code> to 14, the model will use the last 14 records to predict future values. This parameter helps the model capture context and historical patterns in the time series.</p></li><li local-id="bff58562-88a9-38c9-8fc9-e8f709a64180"><p local-id="7453e2c7-4eb4-30c4-8ba3-d1fb62acd69e"><code>forecastWindowSize</code>: Determines how many future samples the model should predict. If <code>forecastWindowSize</code> is set to 7, the model will generate predictions for the next 7 periods. This parameter defines the prediction range.</p></li><li local-id="331116a8-8517-371b-bdc8-e3e57ea42d87"><p local-id="69b13f87-2923-3c31-ae52-54dcedf67f5d"><code>maxIterations</code>: Defines the maximum number of iterations the training algorithm will perform to adjust the model's parameters. In simple terms, it determines how many times the algorithm will try to improve the model, minimizing the error function during the training process.</p><p local-id="9bff95b3-00c1-31b8-8ace-2bc256f783b1"><strong>Some important points about </strong><code>maxIterations</code><strong>:</strong></p><ul local-id="315c57dd-52eb-34ea-841e-9464402cc7f9"><li local-id="9b0bca59-2911-34a9-835b-4833a28c1a61"><p local-id="257690a5-d5bd-3e83-9670-24b47fd84c6a"><strong>Convergence:</strong></p><p local-id="d8764a06-5b31-393d-8efc-195c864a0e84">If the model converges before reaching the max iteration count (meaning the improvement in loss becomes insignificant), training might stop early. On the other hand, if this value is too low, the model might not have enough opportunity to learn the data patterns.</p></li><li local-id="2bf5a657-5c81-3ca4-be38-e4c530301a0f"><p local-id="33f8079c-fbf7-3148-859e-4b373652c70c"><strong>Training Time:</strong></p><p local-id="eb1bdad3-a912-3b1f-a0e3-125ed1f00a8e">Higher <code>maxIterations</code> values might increase training time, since the algorithm will perform more updates. However, if the model isn’t improving significantly after a certain number of iterations, increasing this value won’t necessarily help.</p></li><li local-id="3b3aed9e-2c4a-30b7-967a-9e6a2ee23aa4"><p local-id="da515a21-da29-392e-a894-2f1c505d89e4"><strong>Overfitting:</strong></p><p local-id="b8d55cd0-9ec6-3b01-bba6-891a74ee0bad">In some cases, if the model trains for too many iterations, there’s a risk of overfitting. This means the model adapts too much to the training data and fails to generalize to new data.</p></li></ul><p local-id="69d41c2a-76ca-3d4a-96aa-787fc86a9885">In the code, we set this parameter in the model configuration to ensure the algorithm has a maximum iteration limit, allowing control over the time and optimization process. This way, we can adjust <code>maxIterations</code> based on the specific needs of the problem and the complexity of the data.</p></li></ul></li><li local-id="020d1634-079f-3b7e-b8f2-899903c73901"><p local-id="6bb48b53-51e1-3a92-b0d0-fcb334972247"><strong>Model Configuration:</strong></p><ul local-id="5678e192-f470-386f-a448-379c983345a0"><li local-id="4fc54eca-faff-308a-815e-ea017fedec41"><p local-id="3e27ef84-931a-3195-972a-14dd13452a21">The function starts by creating an instance of <code>LinearTimeSeriesForecasterConfiguration</code> using the <code>inputWindowSize</code> and <code>forecastWindowSize</code> parameters. This configuration defines the format of the data the model will process.</p></li><li local-id="cfa58c6a-2734-3a2b-bdca-f6b52adbcaba"><p local-id="10e52d43-0678-386b-bc7a-d6d7aeeb9c28">Next, <code>configuration.maximumIterationCount</code> is set to <code>maxIterations</code>, which determines how many iterations the training process can run.</p></li></ul></li><li local-id="958cb9ae-0aca-3cb3-8fb2-99f042af4128"><p local-id="94082937-87c0-3ac9-8b6c-06c5f8bb5c1d"><strong>Creating the Estimator:</strong></p><ul local-id="06e6e5b0-e03d-3802-a099-8a70b1e35415"><li local-id="852f5cf7-85cd-38bf-b4d2-16e7bbbdc628"><p local-id="980b0326-d7c3-34e8-94d5-a464a843287f">A <code>LinearTimeSeriesForecaster&lt;Float&gt;</code> object is created using the defined configuration. This estimator is responsible for building and fitting the linear forecasting model to the data.</p></li></ul></li><li local-id="b752809c-e1d9-38b9-a000-8cbf32bc2268"><p local-id="7dce0314-578b-3a0e-8d79-37726654491a"><strong>Training the Model:</strong></p><ul local-id="319be5f6-f2e8-37ee-9303-827d57bede78"><li local-id="df956a18-8af7-37f8-8231-d0257cd2e4d2"><p local-id="0fab2810-0b7b-3dae-8f16-b2da9ff3f2ea">The function calls <code>estimator.fitted(to:validateOn:)</code>, passing the training and validation datasets.</p></li><li local-id="a506a859-c2e4-38ea-b7f6-4191c42668da"><p local-id="4f88f0d2-036e-3131-8a5f-a205bea2b910">During training, a closure is provided to monitor progress. Inside this closure, the <code>validationLoss</code> metric is printed at each iteration, allowing us to track the reduction in validation error.</p></li></ul></li><li local-id="52ec568f-e509-389f-9a44-af75a2d598a4"><p local-id="ec51ceff-86ee-307c-bb72-6362a3ff7401"><strong>Returning the Trained Model:</strong></p><ul local-id="7778ad0b-d986-31b1-8981-e8c6e2dcfdda"><li local-id="5e29d636-3646-3d7e-8952-9ec308912bce"><p local-id="9b0ec9dd-a753-31da-ab1a-9e7bec1b59c6">Once the model is fitted, the function returns the trained model as a <code>LinearTimeSeriesForecaster&lt;Float&gt;.Model</code>.</p></li></ul></li></ul><p local-id="575ff751-3e7f-3b6d-bda7-7bb654f3ec2d">This way, the <code>trainModel</code> function sets up the time series model training process, trains the model using the training and validation data, and returns the fitted model.</p><h3 local-id="e16caf55-e792-3a60-98a2-47bd2681ac4a" id="UsingCreateMLComponentsforTimeSeries-ModelEvaluation">Model Evaluation</h3><p local-id="62a93778-355d-3f5e-8e20-6f7c05a29645">Before we run our model training, let’s define the function we’ll use to validate the model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func evaluateModel(_ model: LinearTimeSeriesForecaster&lt;Float&gt;.Model,
+                   dataset: Dataset,
+                   forecastWindowSize: Int) async throws -&gt; (mse: Double, mae: Double, predictions: [MLShapedArray&lt;Float&gt;]) {
+    let predictions = try await model.applied(to: dataset.testingSet.map(\\.feature))
+    var mseValues = [Double]()
+    var maeValues = [Double]()
+    let groundTruths = dataset.testingSet.dropFirst(forecastWindowSize).map(\\.annotation)
+    for (prediction, groundTruth) in zip(predictions, groundTruths) {
+        let mse = meanSquaredError(prediction.scalars, groundTruth.scalars)
+        let mae = meanAbsoluteError(prediction.scalars, groundTruth.scalars)
+        mseValues.append(Double(mse))
+        maeValues.append(Double(mae))
+    }
+    let mseFinal = mseValues.reduce(0, +) / Double(mseValues.count)
+    let maeFinal = maeValues.reduce(0, +) / Double(maeValues.count)
+    
+    return (mseFinal, maeFinal, predictions)
+}</pre>
+</div></div><p local-id="78e6bd9a-34a8-38dd-ab9b-c49b78f7b6a1">The <code>evaluateModel</code> function applies the trained model to the test dataset to generate predictions and then calculates two key performance metrics: Mean Squared Error (MSE) and Mean Absolute Error (MAE).</p><ul local-id="8ca766a6-c2fb-30b9-a4ff-ab36895b5698"><li local-id="01ec9ba5-1731-323d-8506-d2e7a956c693"><p local-id="7354e1e7-e9ac-3b1b-8b0f-085c9224a9f1"><strong>MSE:</strong></p><p local-id="93fa37fd-9098-3d83-b408-2252fc253e01">Measures the average of the squared errors between predictions and actual values. Since it squares the errors, it penalizes larger errors more heavily, which can be useful for identifying cases with significant discrepancies.</p></li><li local-id="f467ac41-7d95-333a-b81b-6532c9516e05"><p local-id="b04a9bc4-7d44-3ccf-a482-965202c14d03"><strong>MAE:</strong></p><p local-id="95848492-3b6a-3c5f-b2a4-0b74e373c2f6">Calculates the average of absolute errors, providing an intuitive measure of the average error. Unlike MSE, this metric doesn’t penalize large errors as severely.</p></li></ul><p local-id="8bf7b968-79ba-3cc3-9a3c-6f1f976c0a83">Together, these metrics provide a good view of the model’s performance, helping us evaluate both its sensitivity to large errors and its overall average error in prediction.</p><p local-id="ff186f9b-e232-3d07-b844-db68d5e110c2">And finally, this is how we use these functions:</p><h3 local-id="9a85ae52-9ddf-3350-a8f2-cd498c9b2d74" id="UsingCreateMLComponentsforTimeSeries-UsingourModel">Using our Model</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Path to the CSV file with the data
+let csvFileURL = URL(fileURLWithPath: &quot;...&quot;)
+
+Task {
+    do {
+        // Loading the CSV data into a DataFrame, specifying the types of columns
+        let dataFrame = try loadData(from: csvFileURL)
+        
+        // Splitting the data: 80% training, 10% validation, 10% testing
+        let (training, validation, testing) = splitData(dataFrame)
+        
+        // Scaling the data (using only part of the training set to fit the scaler)
+        let (scaledDataFrame,meanValue, stddevValue) = try await scaleData(dataFrame, trainingPortion: training)
+        
+        // Extracting features: adding weekday, day, month, and dayOfYear to capture seasonality
+        let featuresDataFrame = try await extractFeatures(from: dataFrame)
+        
+        // Preparing feature arrays and annotations
+        // And creating the annotated datasets for training, validation, and testing
+        let dataset : Dataset = prepareDatasets(featuresDataFrame: featuresDataFrame, scaledDataFrame: scaledDataFrame, training: training, testing: testing, validation: validation)
+        
+        // Setting up and training the forecasting model
+        // New configuration: input window of 1 sample, forecast of 1 sample, with more iterations
+        let model = try await trainModel(dataset: dataset, inputWindowSize: 1, forecastWindowSize: 1, maxIterations: 1000)
+        
+        // Evaluating the model with test data
+        let (mse, mae, predictions) = try await evaluateModel(model, dataset: dataset, forecastWindowSize: 1)
+        print(&quot;MSE: \\(mse)&quot;)
+        print(&quot;MAE: \\(mae)&quot;)
+        
+        // Exporting the model as a Core ML package
+        let exportURL = URL(fileURLWithPath: &quot;...&quot;)
+        try model.export(to: exportURL)
+        print(&quot;Model successfully exported to: \\(exportURL.path)&quot;)
+        
+        exit(0)
+        
+    } catch {
+        print(&quot;Error during model training or export: \\(error)&quot;)
+        exit(1)
+    }
+}
+
+RunLoop.main.run()</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="6ddee40b-bbcd-311d-90ef-170b9f4c9546">When we set <code>inputWindowSize = 1</code> and <code>forecastWindowSize = 1</code>, the model is using only the previous value to predict the next one in the time series. In other words, it's making a univariate forecast for a single step ahead, relying solely on the last available record.</p>
+</div></div><p local-id="855ca5d7-5e9f-3c05-8a3a-890341ff5872">In this case, we chose <code>inputWindowSize = 1</code> and <code>forecastWindowSize = 1</code> because this setup gave us MSE and MAE values that were within an acceptable range.</p><h3 local-id="1cdb4b27-7f91-3d8f-a025-87681c3bf7a6" id="UsingCreateMLComponentsforTimeSeries-TrainingResults">Training Results</h3><p local-id="2f0edb3d-740c-3e8c-b277-557abef4d314">And now, for the grand finale, here are the results we got from our model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">.....
+Validation loss: 0.34325575828552246
+Validation loss: 0.34143030643463135
+Validation loss: 0.3456364870071411
+MSE: 0.369585119591964
+MAE: 0.48205838308554805</pre>
+</div></div><p local-id="64cbadf2-d194-3f86-a247-0f7b4ade24ce">From our model, a graph that compares some predictions with the actual data was generated, and here's what we got:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="predictions.png" width="760" src="attachments/att1079246952_predictions.png"></span><p local-id="4bff2495-f0ab-3fd7-aee9-cc082b2a2473">We went with a simple setup (<code>inputWindowSize = 1</code> and <code>forecastWindowSize = 1</code>), meaning the model relies only on the previous value to predict the next one. This approach led to decent performance metrics (MSE: 0.3696, MAE: 0.4821), showing that for this daily minimum temperature dataset, the configuration worked well.</p><p local-id="6498d8c9-9f5a-3b55-9f9a-5200255cbef2">And with that, we’ve demonstrated how you can use CreateML Components to build a time series forecasting model. With a modular pipeline, we covered all the essential steps: from loading and preprocessing the data (scaling and extracting relevant features), to splitting the dataset for training, validation, and testing, all the way to training and evaluating the model.</p><h2>Attachments</h2><ul><li><a href="attachments/att1079246952_predictions.png">predictions.png</a></li><li><a href="attachments/att1079246955_Daily%20Minimum%20Temperature%20over%20Time.png">Daily Minimum Temperature over Time.png</a></li><li><a href="attachments/att1079246958_Temporal%20Series.png">Temporal Series.png</a></li></ul>

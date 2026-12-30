@@ -1,0 +1,123 @@
+<meta charset="utf-8"><h1>Object Tracking</h1>
+<h2 local-id="041fb5c2-37e0-35ef-b84d-ff6d970143c1" id="ObjectTracking-Introduction">Introduction</h2><p local-id="424c0cd1-1a78-3330-8652-56b814296249">Object tracking in computer vision is the process of identifying and following the position of a single object or multiple objects across a sequence of images or video. This involves detecting the object initially in one image or frame and then continuously updating its position as the video or image sequence progresses.</p><p local-id="999d670b-6c6f-36e3-a6cf-0353822fe751">The goal is to make sure the object is followed accurately, even when it moves, changes its appearance, or interacts with other objects in the environment.</p><p local-id="2c684d03-ab39-3813-ae02-b6816d4b12a7">Object tracking is one of the main challenges in computer vision, as it requires not only accurately detecting objects but also doing so robustly and efficiently across multiple images or video frames, taking into account factors such as:</p><ul local-id="2f6cf51c-203b-36b3-8edb-6563e6dc002a"><li local-id="c889a4ae-1860-3490-b2e8-86e9ec6189b0"><p local-id="e105be27-7013-3d11-8b2d-608298d5ffba"><strong>Position changes</strong>: The object might move quickly or unpredictably.</p></li><li local-id="6009908d-1c33-3961-a15f-6fc3f88ff6c0"><p local-id="9724a059-0c0b-3a97-94de-974d0faa14d1"><strong>Appearance changes</strong>: The object might change color, shape, or get occluded.</p></li><li local-id="28c827d0-2b74-3ac1-95a9-83bb4e3d9bee"><p local-id="69aaa65b-fa16-333c-b074-7f5830928bd6"><strong>Dynamic environments</strong>: Other objects or people might come into view.</p></li></ul><h3 local-id="573bd447-e100-36c4-a35a-99b73d3c74d6" id="ObjectTracking-ExamplesofUseinAppleProducts">Examples of Use in Apple Products</h3><p local-id="3249d979-d789-30a6-bbb5-35e74673fc76">Apple uses object tracking techniques in various products and features through the <strong>Vision framework and other technologies</strong> to enhance user interaction and experience. Some examples include:</p><ol start="1" local-id="f67f5eb4-1d22-350b-9aa9-83627184fa97"><li local-id="793c5de9-dcda-3106-bee3-4e92aa79d14b"><p local-id="794ca3da-ebc0-38b8-a7fb-096d14ad9380"><strong>Augmented Reality (AR) with ARKit</strong>: ARKit, Apple’s platform for creating augmented reality experiences, uses object and surface tracking to allow virtual objects to interact correctly with the real world. For example, ARKit can track the position of an object in 3D space and project virtual models onto it.</p></li><li local-id="65158e8b-540b-323b-a7c3-88158af17a7e"><p local-id="9a8cda0e-bc82-3b8c-b27e-96c6bc64d6c5"><strong>iPhone Camera (Photography and Video)</strong>: In Portrait Mode, Apple uses tracking to identify and isolate the face or object in focus, blurring the background to create a depth effect.</p></li><li local-id="7dd60869-da8b-3455-bb35-ae0abd652866"><p local-id="4e0df92b-a773-3988-a486-de5c363ff839"><strong>Face ID</strong>: Face ID, Apple’s facial recognition technology, uses advanced object tracking techniques to identify and track the user’s face through a system called TrueDepth.</p></li></ol><h2 local-id="b12763ff-d9ee-315d-9912-876f82370064" id="ObjectTracking-HowtoImplementanObjectTracker">How to Implement an Object Tracker</h2><p local-id="a0639dcb-e541-302c-a5d0-0a5f082c1839">To implement an object tracker, the first step is to give your app permission to access the camera. You can do this by adding the &quot;Privacy - Camera Usage Description&quot; field in the target settings.</p><p local-id="1bb1c161-c408-3fe4-bab1-225798d4cf03">Inside your app, you can check whether the required permission has been granted using the following code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func checkPermission() {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+            // Permission has been granted before
+            case .authorized:
+                permissionGranted = true
+                
+            // Permission has not been requested yet
+            case .notDetermined:
+                requestPermission()
+                    
+            default:
+                permissionGranted = false
+            }
+    }
+    
+    func requestPermission() {
+        sessionQueue.suspend()
+        AVCaptureDevice.requestAccess(for: .video) { [unowned self] granted in
+            self.permissionGranted = granted
+            self.sessionQueue.resume()
+        }
+    }</pre>
+</div></div><p local-id="370af107-d3e0-3c16-af8a-64546675cd7b">You can call this permission check at the start of your app or from the component that will handle tracking:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence"> override func viewDidLoad() {
+        checkPermission() 
+ }</pre>
+</div></div><p local-id="297dc8dc-3c77-340f-bc20-8a086e21b37a">The next step is to create a detector and set up the view to use it.</p><p local-id="6a75f570-d978-3439-b9f5-8afe47aacfd8">In the view controller, we’ll define a variable responsible for capturing the images from the camera and create a session to manage the camera's inputs and outputs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private let session = AVsession()
+private let sessionQueue = DispatchQueue(label: &quot;sessionQueue&quot;)
+private var videoOutput = AVCaptureVideoDataOutput()
+
+func setupSession() { 
+				guard let video = AVCaptureDevice.default(.builtInDualWideCamera,for: .video, position: .back) else { return }
+        guard let videoInput = try? AVCaptureDeviceInput(device: video) else { return }
+           
+        guard session.canAddInput(videoInput) else { return }
+        session.addInput(videoInput)
+        
+        videoOutput.setSampleBufferDelegate(self, queue: DispatchQueue(label: &quot;sampleBufferQueue&quot;))
+        
+        session.addOutput(videoOutput)
+}
+</pre>
+</div></div><p local-id="d86349ca-bb66-3d0e-861d-9b6ea3bcbd2e">We'll use the camera's input and output to recognize and track the objects displayed on screen.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">override func viewDidLoad() {
+				checkPermission() 
+        sessionQueue.async { [unowned self] in
+            guard permissionGranted else { return }
+            self.setupSession()
+        }
+ }</pre>
+</div></div><p local-id="a5003392-5b1c-341f-acc7-fc858f17bb4e">To detect the images being captured, it’s necessary to initialize a model that can detect the objects we want to track. This model can be built and trained from scratch, or we can import a pre-trained one.</p><p local-id="ee4c823f-76a5-33b3-b75c-3d2069836bb6">In our example, we’ll import a pre-trained model and extract its recognitions.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func setupModel() {
+        let modelURL = Bundle.main.url(forResource: &quot;OurModel&quot;, withExtension: &quot;mlmodelc&quot;)
+    
+        do {
+            let visionModel = try VNCoreMLModel(for: MLModel(contentsOf: modelURL!))
+            let recognitions = VNCoreMLRequest(model: visionModel, completionHandler: detectionDidComplete)
+            self.requests = [recognitions]
+        } catch let error {
+            print(error)
+        }
+    }</pre>
+</div></div><p local-id="568e0e16-6cfc-30a4-ad9e-1332b06f88ca">To draw bounding boxes around the detected objects, we need to add a variable to our controller responsible for handling the layer that highlights detected objects:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var detection: CALayer! = nil</pre>
+</div></div><p local-id="667b035a-0893-34e2-b200-3ed942695582">Then we add this layer to the view and update it after each detection:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func setupLayers() {
+        detection = CALayer()
+        detection.frame = CGRect(x: 0, y: 0, width: screenRect.size.width, height: screenRect.size.height)
+        self.view.layer.addSublayer(detection)
+    }
+    
+ func updateLayers() {
+        detection?.frame = CGRect(x: 0, y: 0, width: screenRect.size.width, height: screenRect.size.height)
+    }</pre>
+</div></div><p local-id="cd464c21-c4ac-3e41-98f5-f6c7acc3acfb">Now we can draw the bounding box around the detected object:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func drawBoundingBox(_ bounds: CGRect) -&gt; CALayer {
+        let boxLayer = CALayer()
+        boxLayer.frame = bounds
+        boxLayer.borderWidth = 3.0
+        boxLayer.borderColor = CGColor.init(red: 0.0, green: 0.0, blue: 0.0, alpha: 1.0)
+        boxLayer.cornerRadius = 4
+        return boxLayer
+    }</pre>
+</div></div><p local-id="173fe064-82a0-31a3-9873-53b44b4d3d4f">We extract data from the observations generated by the model in <code>setupModel</code> and update our <code>detection</code> layer to draw the bounding box:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func detections(_ results: [VNObservation]) {
+        detection.sublayers = nil
+        
+        for observation in results where observation is VNRecognizedObjectObservation {
+            guard let objectObservation = observation as? VNRecognizedObjectObservation else { continue }
+            
+            let bounds = VNImageRectForNormalizedRect(objectObservation.boundingBox, Int(screenRect.size.width), Int(screenRect.size.height))
+            let transformedBounds = CGRect(x: bounds.minX, y: screenRect.size.height - bounds.maxY, width: bounds.maxX - bounds.minX, height: bounds.maxY - bounds.minY)
+            
+            let boxLayer = self.drawBoundingBox(transformedBounds)
+
+            detection.addSublayer(boxLayer)
+        }
+    }
+    
+    func detectionDidComplete(request: VNRequest, error: Error?) {
+        DispatchQueue.main.async(execute: {
+            if let results = request.results {
+                self.detections(results)
+            }
+        })
+    }</pre>
+</div></div><p local-id="fe1b4054-4db3-3e4b-b2d5-a353fc336d65">Finally, we add the <code>setupModel</code> and <code>setupLayers</code> calls to <code>viewDidLoad</code> and start the AV session:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">override func viewDidLoad() {
+        checkPermission()
+        
+        sessionQueue.async { [unowned self] in
+            guard permissionGranted else { return }
+            self.setupSession()
+            self.setupModel()
+            self.setupLayers()
+            
+            self.session.startRunning()
+        }
+    }</pre>
+</div></div><p local-id="d483b8f0-6c1c-3587-9d01-e4fa7c29e475">And that’s it: we’re ready to use object tracking data in our app!</p><p local-id="bcc93c22-d646-3316-bf74-a9fbab067cc5">By adding checks inside the <code>detections</code> function, we can easily verify if we’ve achieved our desired result.</p><h2 local-id="4f3a4d23-9573-3646-bf44-648a6b31de51" id="ObjectTracking-Conclusion">Conclusion</h2><p local-id="d04b7bb8-6e30-3324-9858-36f00aa9e808">Object tracking is one of the key technologies behind many of the innovative features found in Apple products, enabling more natural and intelligent interactions with mobile devices.</p><p local-id="c3e690a8-631c-300a-afe4-f783cf8bd4c5">From features like <strong>ARKit</strong> for augmented reality to <strong>Face ID</strong> and the <strong>camera’s portrait mode</strong>, Apple uses object tracking efficiently and accurately to enhance the user experience across a variety of contexts. Through the <strong>Vision framework</strong>, Apple also provides developers with powerful tools to implement their own object tracking solutions on iOS, opening the door to countless creative and practical applications.</p>

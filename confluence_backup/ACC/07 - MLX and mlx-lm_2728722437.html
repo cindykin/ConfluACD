@@ -1,0 +1,289 @@
+<meta charset="utf-8"><h1>07 - MLX and mlx-lm</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="627b289d-dc00-31e4-8580-d4362b379462" class="confluenceTable"><tbody><tr data-local-id="d2e1633d-22e6-3d2f-bc06-ccf2ecafc4b4"><td data-highlight-colour="#f4f5f7" data-local-id="e85025cc-0951-3cac-8d2b-38e466062730" class="confluenceTd"><p local-id="d4364657-aa6c-31f9-ae5a-b2002bbd46dd"><strong>Block</strong></p></td><td data-local-id="2e8d1749-0510-3b7d-8bdd-3dfdbf929703" class="confluenceTd"><p local-id="d3ae50dd-9503-34ba-9dd3-9d12e2ba2d21"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">BUILD</span> Build</p></td></tr><tr data-local-id="99764248-92ca-3bf1-b06e-55a2b7e50c9a"><td data-highlight-colour="#f4f5f7" data-local-id="36719e6e-5d12-391e-ae46-47aa3e369770" class="confluenceTd"><p local-id="3a5bcd30-1e0b-332c-8fa1-6a4ef2729f34"><strong>Builds on</strong></p></td><td data-local-id="06aafa6c-e111-3f8d-9ddc-ef3501028919" class="confluenceTd"><p local-id="6b798877-15f7-33f8-8ab3-adf68d3ba1db"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1 pages 12</a> and 13; lazy sequences, async let</p></td></tr><tr data-local-id="82904576-5bd3-3238-80b0-d39acb5fb7cc"><td data-highlight-colour="#f4f5f7" data-local-id="c0acd80a-ca43-346c-ac20-435ef2af1355" class="confluenceTd"><p local-id="cc8e9939-8f7d-3d89-9ff1-652f9aaab3c0"><strong>Introduces</strong></p></td><td data-local-id="d2a05528-8d0e-3910-85dc-fb57c0a9a90c" class="confluenceTd"><p local-id="3be8ed91-bf7c-3b1e-b48f-663e9402ac91"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> mx.eval, mlx-lm generate and LoRA, fuse, quantization, memory APIs</p></td></tr><tr data-local-id="e95a391e-b68d-33ac-abe1-5c9158b62a67"><td data-highlight-colour="#f4f5f7" data-local-id="ff4f70a7-d9ba-374c-a85f-0ef368d62655" class="confluenceTd"><p local-id="a7801376-4653-3493-b6b8-8c482597b017"><strong>Pipeline stage</strong></p></td><td data-local-id="4ffc1d07-e091-3f45-8987-e493004f2e5a" class="confluenceTd"><p local-id="ef52d39c-fdf2-39e0-8d2f-bfa0f11c4d27">Training, fine-tuning, and compression for the MLX path</p></td></tr><tr data-local-id="75a91c2c-c001-3300-acf1-8abdd2fffdb2"><td data-highlight-colour="#f4f5f7" data-local-id="53a052e8-776c-3d38-9e70-f23e17c1b918" class="confluenceTd"><p local-id="18cbb027-0d67-377d-865d-22201a63127a"><strong>Why it matters for AI</strong></p></td><td data-local-id="29e4bfcc-9429-3461-9972-1b8a69c4ec44" class="confluenceTd"><p local-id="5b00e8e5-496e-3f90-9712-3590e6e80bca">MLX is the shortest path from a Hub language model to an app on Apple silicon.</p></td></tr><tr data-local-id="e2356daa-079c-3bda-abb4-af13498a643e"><td data-highlight-colour="#f4f5f7" data-local-id="c4e07fc9-ef30-3ebb-9e72-8f943ac5ec92" class="confluenceTd"><p local-id="cad4f3d9-31cc-39ab-aa92-0208eb91bccb"><strong>Related pages</strong></p></td><td data-local-id="fe1bbb6e-00e7-33d4-8525-401a0de7adef" class="confluenceTd"><p local-id="b55ad25b-03f2-3391-92a6-03bdc60a361f"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">11 - Run it in Swift</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728132612/08+-+TensorFlow+and+Keras+reading+and+adapting" data-linked-resource-id="2728132612" data-linked-resource-version="2" data-linked-resource-type="page">08 - TensorFlow and Keras, reading and adapting</a></p></td></tr></tbody></table></div><p local-id="fc4d1fac-50a2-3c97-9b26-ab1433851af8"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611561692 {padding: 0px;}
+div.rbtoc1798611561692 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611561692 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611561692'>
+<ul class='toc-indentation'>
+<li><a href='#id-07-MLXandmlx-lm-Arraysliveinunifiedmemory'>Arrays live in unified memory</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Lazyevaluation:whatforcesacomputation'>Lazy evaluation: what forces a computation</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Compilingthetrainingstep'>Compiling the training step</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Memoryonunifiedmemory'>Memory on unified memory</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Thewiredlimit'>The wired limit</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Loadingamodelandgenerating'>Loading a model and generating</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Labelingagainsthumanlabels,honestly'>Labeling against human labels, honestly</a></li>
+<li><a href='#id-07-MLXandmlx-lm-LoRAfine-tuning'>LoRA fine-tuning</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Fusingandquantizing'>Fusing and quantizing</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Traps'>Traps</a></li>
+<li><a href='#id-07-MLXandmlx-lm-Goingfurther'>Going further</a></li>
+<li><a href='#id-07-MLXandmlx-lm-References'>References</a></li>
+</ul>
+</div><p local-id="f374994c-35bc-3a3c-922d-3522ef5c3d96">MLX arrays live in memory the CPU and GPU share, and nothing computes until something forces the graph. Those two facts explain every timing surprise, memory reading, and training-loop idiom on this page. <code>mlx-lm</code> builds on them to run, label with, fine-tune, fuse, and quantize open language models on a Mac, and each of those steps changes the model's behavior enough to need re-measuring.</p><p local-id="45c07d85-d5d0-3183-be1e-092dca11da6d">The running example labels 500 news snippets with a 135M-parameter instruction model, measures agreement against human labels, fine-tunes a LoRA adapter, fuses it, and quantizes the result to 8 and 4 bits, rechecking agreement after every change. All commands run in the pinned <code>mlx</code> environment:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">[project]
+name = &quot;mlx-stage&quot;
+requires-python = &quot;&gt;=3.11&quot;
+dependencies = [
+    &quot;mlx==0.32.4&quot;,
+    &quot;mlx-lm==0.32.2&quot;,
+    &quot;pandas&quot;,
+    &quot;pyarrow&quot;,
+    &quot;scikit-learn==1.9.1&quot;,
+]</pre>
+</div></div><h2 local-id="4d2bd0f4-0061-3f15-b8c9-c5edba18ef48" id="id-07-MLXandmlx-lm-Arraysliveinunifiedmemory">Arrays live in unified memory</h2><p local-id="8e503edc-55f2-348b-bdfd-fb0bcb785f32">An <code>mx.array</code> has no <code>device</code> attribute. MLX puts the choice of processor on the *operation* instead, through an optional <code>stream=</code> keyword (<code>mx.cpu</code> or <code>mx.gpu</code>), defaulting to the GPU:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+
+a = mx.random.normal((4096, 4096))
+b = mx.random.normal((4096, 4096))
+
+x = mx.add(a, b, stream=mx.cpu)        # runs on the CPU
+y = mx.multiply(x, 2.0, stream=mx.gpu)  # runs on the GPU, reads x in place
+mx.eval(y)
+print(mx.default_device())              # Device(gpu, 0)</pre>
+</div></div><p local-id="4dbde18f-bc2d-3340-82df-4e27cccdeb12">No copy happens between the two lines. MLX just orders the two streams so the second depends on the first. The PyTorch habits that exist to move data (<code>.to(device)</code>, <code>.cpu()</code>) have no MLX counterpart. Code ported from PyTorch that still has them was translated line by line, and it needs rethinking for MLX.</p><h2 local-id="19fce029-c21d-3ed7-8fdb-b8389364ed77" id="id-07-MLXandmlx-lm-Lazyevaluation:whatforcesacomputation">Lazy evaluation: what forces a computation</h2><p local-id="fc180e10-c324-3204-ac7b-c439310e1a94">An MLX operation returns an array that *describes* a computation. It runs only when something needs the values: an explicit <code>mx.eval</code>, reading a scalar, printing, converting to NumPy, or using a value in a Python <code>if</code>. Swift's own lazy sequences defer work the same way, but pull one element at a time through closures on the calling thread:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let numbers = Array(1...1_000_000)
+let squares = numbers.lazy.map { $0 * $0 }      // nothing computed yet
+let firstLarge = squares.first { $0 &gt; 1_000_000 } // computes 1,001 elements, here
+print(firstLarge ?? 0)</pre>
+</div></div><p local-id="24cabd29-1f73-3cf1-b723-4675f208c879">MLX's graph, by contrast, evaluates as a whole, scheduling every pending operation the result depends on and submitting it to the GPU:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+
+a = mx.random.normal((4096, 4096))
+c = (a @ a) / 64.0  # a node in a graph, nothing computed yet
+mx.eval(c)          # the whole graph runs here, on the GPU</pre>
+</div></div><p local-id="5afebdd0-16a1-36c3-953f-1f066affa364">That difference is why a timing loop needs <code>mx.eval</code> inside the timed region:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import time
+
+import mlx.core as mx
+
+a = mx.random.normal((4096, 4096))
+b = mx.random.normal((4096, 4096))
+mx.eval(a, b)  # materialize the inputs first, so they are not timed
+
+def chain(x: mx.array, y: mx.array, n: int = 20) -&gt; mx.array:
+    for _ in range(n):
+        x = (x @ y) / 64.0
+    return x
+
+t0 = time.perf_counter()
+c = chain(a, b)
+t1 = time.perf_counter()
+mx.eval(c)
+t2 = time.perf_counter()
+print(f&quot;build graph: {(t1 - t0) * 1e3:.2f} ms&quot;)
+print(f&quot;evaluate:    {(t2 - t1) * 1e3:.2f} ms&quot;)</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">build graph: 0.11 ms
+evaluate:    257.54 ms</pre>
+</div></div><p local-id="14b4b02c-a9ce-350f-b62e-4e7a5d23ca81">The first number is the cost of *describing* the computation. The second is the cost of doing it. Stop the clock before <code>mx.eval</code> and you measure graph construction instead. That's almost free, and it doesn't grow with model size, so the benchmark looks plausible and is wrong by orders of magnitude. Evaluate once per training step, at the end of it:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">mx.eval(model.parameters(), optimizer.state)</pre>
+</div></div><h2 local-id="a0507ef5-3286-3703-bca7-11fd17922da0" id="id-07-MLXandmlx-lm-Compilingthetrainingstep">Compiling the training step</h2><p local-id="48e46500-22d7-3c12-bd8b-7af59eca54c7"><code>mx.compile</code> traces a function once and reuses the fused graph. A training step reads and writes state that isn't in its arguments (model parameters, optimizer state), so <code>inputs</code> and <code>outputs</code> have to name that state explicitly, or the first <code>mx.eval</code> raises:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from functools import partial
+
+import mlx.core as mx
+import mlx.nn as nn
+import mlx.optimizers as optim
+
+class Head(nn.Module):
+    def __init__(self, dim: int = 384, hidden: int = 256, labels: int = 4) -&gt; None:
+        super().__init__()
+        self.hidden = nn.Linear(dim, hidden)
+        self.out = nn.Linear(hidden, labels)
+
+    def __call__(self, x: mx.array) -&gt; mx.array:
+        return self.out(nn.gelu(self.hidden(x)))
+
+def loss_fn(model: Head, x: mx.array, y: mx.array) -&gt; mx.array:
+    return nn.losses.cross_entropy(model(x), y, reduction=&quot;mean&quot;)
+
+model = Head()
+optimizer = optim.AdamW(learning_rate=1e-3)
+loss_and_grad = nn.value_and_grad(model, loss_fn)
+state = [model.state, optimizer.state, mx.random.state]
+
+@partial(mx.compile, inputs=state, outputs=state)
+def step(x: mx.array, y: mx.array) -&gt; mx.array:
+    loss, grads = loss_and_grad(model, x, y)
+    optimizer.update(model, grads)
+    return loss
+
+X = mx.random.normal((8192, 384))
+Y = mx.random.randint(0, 4, (8192,))
+mx.eval(X, Y, model.parameters())
+
+for start in range(0, 8192, 64):
+    loss = step(X[start:start + 64], Y[start:start + 64])
+    mx.eval(state)
+print(loss.item())</pre>
+</div></div><h2 local-id="0daa04d3-3c4a-3a0a-b797-caca4cb8a89b" id="id-07-MLXandmlx-lm-Memoryonunifiedmemory">Memory on unified memory</h2><p local-id="c28475a1-b31f-38d4-8afe-385e5f937da4">The memory functions live at the top level of <code>mlx.core</code> now (older tutorials call them under the deprecated <code>mx.metal</code>):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+
+mx.reset_peak_memory()
+z = mx.zeros((1024, 1024, 64), dtype=mx.float16)  # 128 MiB
+mx.eval(z)
+print(mx.get_active_memory() / 2**20, mx.get_peak_memory() / 2**20)
+del z
+mx.synchronize()  # buffers are released when the GPU work that used them completes
+print(mx.get_active_memory() / 2**20, mx.get_cache_memory() / 2**20)  # active drops, cache grows
+mx.clear_cache()
+
+info = mx.device_info()
+print(info[&quot;memory_size&quot;] / 2**30, info[&quot;max_recommended_working_set_size&quot;] / 2**30)
+mx.metal.get_active_memory()  # prints: mx.metal.get_active_memory is deprecated ... Use mx.get_active_memory instead.</pre>
+</div></div><p local-id="814943af-5330-3157-a69d-4e254d6eb060">Read memory numbers after a sync point. Freeing an array only releases its buffer once the GPU work using it finishes.</p><h2 local-id="f8f65e34-afed-3507-b759-f58cc3fa99ec" id="id-07-MLXandmlx-lm-Thewiredlimit">The wired limit</h2><p local-id="08f3edfb-33bc-30b5-b7c6-d5d8cee88217">Wired memory stays resident and is never paged out. When a model needs more memory than the system allows for this, raise the limit (it does not survive a reboot):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">sudo sysctl iogpu.wired_limit_mb=20000   # larger than the model in MB, smaller than total memory</pre>
+</div></div><p local-id="9fa701da-aeec-3219-9587-be323fd6a1c7">A Mac's memory is not the budget that matters, though. Apple's own guidance keeps iOS models under 2 GB. Size against the weakest device in the fleet, and measure there (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a>).</p><h2 local-id="5bc74a2e-7ad0-30dd-9ad9-435417aac3c4" id="id-07-MLXandmlx-lm-Loadingamodelandgenerating">Loading a model and generating</h2><p local-id="e12ef7d1-924e-3404-aff6-9b9389bdebae"><code>load</code> takes a pinned revision, same as the PyTorch path:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from mlx_lm import generate, load, stream_generate
+from mlx_lm.sample_utils import make_sampler
+
+MODEL = &quot;mlx-community/SmolLM2-135M-Instruct&quot;
+REVISION = &quot;422de227b90002f443a21a58b1087f6ee7632731&quot;
+
+model, tokenizer = load(MODEL, revision=REVISION)
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Name one planet.&quot;}]
+prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True)  # list of token ids
+
+text = generate(model, tokenizer, prompt=prompt, max_tokens=16, sampler=make_sampler(temp=0.0))
+
+for response in stream_generate(model, tokenizer, prompt, max_tokens=16):
+    pass
+print(response.prompt_tokens, response.prompt_tps, response.generation_tps, response.peak_memory)</pre>
+</div></div><p local-id="693f29b6-3951-33de-a06d-52e6d0bd0d82">Generation has two phases: prefill (the whole prompt, reported as <code>prompt_tps</code>) and decode (one token per pass, <code>generation_tps</code>). Each layer keeps previous keys and values in a KV cache that grows with context, but <code>--max-kv-size</code> only bounds it for models that don't define their own <code>make_cache</code>, so check which cache class you actually got:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from mlx_lm.models.cache import make_prompt_cache
+
+cache = make_prompt_cache(model, max_kv_size=512)
+print(type(cache[0]).__name__)  # KVCache for SmolLM2: the llama model defines make_cache</pre>
+</div></div><p local-id="c7326cd4-e8d1-3c57-85e9-a1a087b722d4">A long, repeated system prompt can be cached once and trimmed back after each use instead of reprocessed every time:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from mlx_lm import generate
+from mlx_lm.models.cache import make_prompt_cache, trim_prompt_cache
+
+def label_with_prefix_cache(model, tokenizer, prompts: list[list[int]], prefix_len: int, sampler) -&gt; list[str]:
+    cache = make_prompt_cache(model)
+    generate(model, tokenizer, prompt=prompts[0][:prefix_len], max_tokens=1, sampler=sampler, prompt_cache=cache)
+    trim_prompt_cache(cache, cache[0].offset - prefix_len)
+    outputs = []
+    for prompt in prompts:
+        outputs.append(generate(model, tokenizer, prompt=prompt[prefix_len:], max_tokens=1,
+                                sampler=sampler, prompt_cache=cache))
+        trim_prompt_cache(cache, cache[0].offset - prefix_len)
+    return outputs</pre>
+</div></div><h2 local-id="c538ac17-9c68-30fa-af18-5271c98deb05" id="id-07-MLXandmlx-lm-Labelingagainsthumanlabels,honestly">Labeling against human labels, honestly</h2><p local-id="40ce95c1-8539-3a43-ac7f-aa17c4f32a45">A constrained prompt tells the model which words are allowed. A constrained *decoder* makes any other word impossible by masking every token except the first token of each label:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+import pandas as pd
+from mlx_lm import generate, load
+from mlx_lm.sample_utils import make_sampler
+from sklearn.metrics import cohen_kappa_score, confusion_matrix
+
+MODEL = &quot;mlx-community/SmolLM2-135M-Instruct&quot;
+REVISION = &quot;422de227b90002f443a21a58b1087f6ee7632731&quot;
+LABELS = [&quot;world&quot;, &quot;sports&quot;, &quot;business&quot;, &quot;science&quot;]
+AG_NEWS_NAMES = {0: &quot;world&quot;, 1: &quot;sports&quot;, 2: &quot;business&quot;, 3: &quot;science&quot;}
+SYSTEM = (
+    &quot;You classify news articles by topic. &quot;
+    &quot;Reply with exactly one word from this list: world, sports, business, science. &quot;
+    &quot;Do not explain.&quot;
+)
+
+def build_prompt(tokenizer, text: str) -&gt; list[int]:
+    messages = [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Article: {text}\nTopic:&quot;},
+    ]
+    return tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+
+def parse_label(output: str) -&gt; str:
+    words = output.strip().lower().split()
+    first = words[0].strip(&quot;.,:;!\&quot;&#39;&quot;) if words else &quot;&quot;
+    return first if first in LABELS else &quot;invalid&quot;
+
+def allow_only(token_ids: list[int]):
+    allowed = mx.array(token_ids)
+    def processor(tokens: mx.array, logits: mx.array) -&gt; mx.array:
+        mask = mx.full(logits.shape, -mx.inf, dtype=logits.dtype)
+        mask[..., allowed] = 0
+        return logits + mask
+    return processor
+
+def label_texts(texts: list[str], constrained: bool, adapter_path: str | None = None) -&gt; list[str]:
+    model, tokenizer = load(MODEL, revision=REVISION, adapter_path=adapter_path)
+    sampler = make_sampler(temp=0.0)
+    first_tokens = [tokenizer.encode(label, add_special_tokens=False)[0] for label in LABELS]
+    by_text = {tokenizer.decode([t]): label for t, label in zip(first_tokens, LABELS)}
+    labels = []
+    for text in texts:
+        prompt = build_prompt(tokenizer, text)
+        if constrained:
+            out = generate(model, tokenizer, prompt=prompt, max_tokens=1, sampler=sampler,
+                           logits_processors=[allow_only(first_tokens)])
+            labels.append(by_text.get(out, &quot;invalid&quot;))
+        else:
+            out = generate(model, tokenizer, prompt=prompt, max_tokens=4, sampler=sampler)
+            labels.append(parse_label(out))
+    return labels
+
+test = pd.read_parquet(&quot;data/ag_news_test.parquet&quot;)  # pinned download, see page 02
+sample = test.sample(n=500, random_state=0).reset_index(drop=True)
+human = sample[&quot;label&quot;].map(AG_NEWS_NAMES)
+sample[&quot;llm_label&quot;] = label_texts(sample[&quot;text&quot;].tolist(), constrained=True)
+
+agreement = (sample[&quot;llm_label&quot;] == human).mean()
+kappa = cohen_kappa_score(human, sample[&quot;llm_label&quot;])
+print(f&quot;invalid {(sample[&#39;llm_label&#39;] == &#39;invalid&#39;).mean():.3f}  agreement {agreement:.3f}  kappa {kappa:.3f}&quot;)
+print(confusion_matrix(human, sample[&quot;llm_label&quot;], labels=LABELS + [&quot;invalid&quot;]))
+sample.to_parquet(&quot;labels/ag_news_llm_labels.parquet&quot;)</pre>
+</div></div><p local-id="6c7f0ebb-4ae9-3aed-b8b4-01eb8a59751f">Constraining the output guarantees valid labels. It says nothing about correct ones. A run that answers one class most of the time still produces a clean, fully-parsing file. Always check agreement and Cohen's kappa against a hand-labeled sample, and read the confusion matrix, before any LLM-produced labels feed anything downstream.</p><h2 local-id="0a7aa232-bc85-3c51-bbd3-4d3ecbabe503" id="id-07-MLXandmlx-lm-LoRAfine-tuning">LoRA fine-tuning</h2><p local-id="c55c2adb-e696-3b3e-a928-19d2237b6a82">LoRA freezes the base weights and trains two small matrices per adapted layer. The data format for a labeling task keeps training and inference identical, using the same system prompt, the same user turn, and the label as the assistant turn:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+from pathlib import Path
+
+import pandas as pd
+
+def to_chat(text: str, label: int) -&gt; dict:
+    return {&quot;messages&quot;: [
+        {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Article: {text}\nTopic:&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: AG_NEWS_NAMES[label]},
+    ]}
+
+train = pd.read_parquet(&quot;data/ag_news_train.parquet&quot;).sample(n=2200, random_state=1)
+out = Path(&quot;data/ag_news_lora&quot;)
+out.mkdir(parents=True, exist_ok=True)
+for name, part in [(&quot;train&quot;, train.iloc[:2000]), (&quot;valid&quot;, train.iloc[2000:])]:
+    with open(out / f&quot;{name}.jsonl&quot;, &quot;w&quot;) as f:
+        for text, label in zip(part[&quot;text&quot;], part[&quot;label&quot;]):
+            f.write(json.dumps(to_chat(text, int(label))) + &quot;\n&quot;)</pre>
+</div></div><p local-id="ba79a411-935f-30e7-812a-8972e5c5f5eb"><code>mlx_lm.lora</code> has no <code>--revision</code> flag, so download the pinned snapshot first, then train against the local path:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">MODEL_DIR=$(hf download mlx-community/SmolLM2-135M-Instruct \
+    --revision 422de227b90002f443a21a58b1087f6ee7632731 --quiet)
+
+uv run mlx_lm.lora --model &quot;$MODEL_DIR&quot; --train \
+    --data data/ag_news_lora \
+    --fine-tune-type lora --num-layers 16 \
+    --batch-size 8 --iters 300 --learning-rate 1e-4 \
+    --mask-prompt \
+    --steps-per-report 50 --steps-per-eval 100 \
+    --adapter-path adapters/ag_news --seed 0</pre>
+</div></div><p local-id="6b7a0903-6aa8-3950-a096-296acf3c3344">Re-running the agreement check with the trained adapter is the only way to know it helped:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">labels = label_texts(sample[&quot;text&quot;].tolist(), constrained=True, adapter_path=&quot;adapters/ag_news&quot;)</pre>
+</div></div><p local-id="e8566bef-fa4e-3911-b6fb-c55520c896f1">In this run, agreement went from 30.6% (unconstrained decoding, barely above the 25% chance baseline on four classes) to 88.6% with the adapter, with kappa rising from 0.075 to 0.847.</p><h2 local-id="55c2a09f-ea6a-3768-b05f-d561b78f4804" id="id-07-MLXandmlx-lm-Fusingandquantizing">Fusing and quantizing</h2><p local-id="e5f366ab-739c-3869-8333-da2e8e9af473"><code>mlx_lm.fuse</code> merges the adapter into the base weights, producing a standalone model that quantization and MLX Swift both expect:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">uv run mlx_lm.fuse --model &quot;$MODEL_DIR&quot; \
+    --adapter-path adapters/ag_news \
+    --save-path models/ag-news-bf16</pre>
+</div></div><p local-id="cd5ed82d-a11a-38d9-ac0b-2527553af525"><code>mlx_lm.convert -q</code> then quantizes it:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">uv run mlx_lm.convert --model models/ag-news-bf16 -q --q-bits 8 --mlx-path models/ag-news-8bit
+uv run mlx_lm.convert --model models/ag-news-bf16 -q --q-bits 4 --q-group-size 64 --mlx-path models/ag-news-4bit</pre>
+</div></div><p local-id="9228c1ba-cab6-3aa7-90c2-8f3c880e94c3">Quantizing is not free. In this run, 8-bit was indistinguishable from bfloat16 on the agreement check, but 4-bit lost more than six points of agreement, and nothing in the conversion output hinted at it. Benchmark throughput the same way, over several warmed-up runs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">uv run mlx_lm.benchmark --model models/ag-news-4bit -p 512 -g 128 -n 5</pre>
+</div></div><p local-id="4358ab0a-4a6d-39cc-b71c-0a1abce9c786">The only way to know what a quantized model costs you is to rerun the same agreement and throughput checks on the exact file that ships.</p><h2 local-id="227bc6a2-369d-3fb8-a420-c7b1be6bfd97" id="id-07-MLXandmlx-lm-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="6ba24945-c302-3a24-b76d-bb6511c062be" class="confluenceTable"><tbody><tr data-local-id="8bcc553c-5b65-35ea-badf-6e252004d647"><th data-highlight-colour="#ffebe6" data-local-id="01432157-654a-30cf-96fb-fb4fb2c1eaf4" class="confluenceTh"><p local-id="bd5fc53e-db87-3168-84b6-c9737aec3d60">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="aee89c30-7e6b-376f-9f64-5d60c14f82e4" class="confluenceTh"><p local-id="e2bda2b2-37a7-35c6-adfd-2a033765b3c7">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="df0511d1-f12e-33c1-8d21-c7ad33e04863" class="confluenceTh"><p local-id="628bcb47-aecd-3978-9e82-e084d0027a57">How to spot it in code</p></th></tr><tr data-local-id="af3ff1c0-311d-3d63-a940-fddd9a1ce251"><td data-highlight-colour="#f4f5f7" data-local-id="753338d6-050f-35c7-bc7d-fa7fbc2ebf82" class="confluenceTd"><p local-id="10fac705-8219-360b-90e9-770875a81326">A timer around a model call measures the model</p></td><td data-local-id="daa01d6b-bc09-3f36-9139-3bc2eb1ce489" class="confluenceTd"><p local-id="ac4fa478-727f-38ff-bf7c-9ec2ef9e3d71">It measures graph construction; the work runs at the next evaluation point</p></td><td data-local-id="a1ef19aa-5a78-3224-970e-7cc6b6eb36d6" class="confluenceTd"><p local-id="90c48a8e-57ae-3f65-9073-3237c4957db6"><code>time.perf_counter()</code> pairs with no <code>mx.eval</code> between them</p></td></tr><tr data-local-id="a24f8ef0-3f71-3e91-ba2a-f8afde56c41e"><td data-highlight-colour="#f4f5f7" data-local-id="6d56e306-9249-3b50-adb0-c31875e4b12f" class="confluenceTd"><p local-id="6867324b-2c5f-3664-ba40-344891a7999f">A KV cache appended with <code>concatenate</code> is fine</p></td><td data-local-id="8579f6c7-f404-342c-8651-759d47d91697" class="confluenceTd"><p local-id="99b7dd3f-63b2-33bf-8ca1-f3d06822bdeb">Every token copies the whole cache, so each step is slower than the last</p></td><td data-local-id="a8b42969-aec4-3ca0-bfa8-4dce6f6234dc" class="confluenceTd"><p local-id="9e9d29d2-c8e2-3677-bf88-cdfea3551791"><code>mx.concatenate([self.keys, keys], ...)</code> in a hand written cache</p></td></tr><tr data-local-id="30e8be9a-f73e-3e93-a971-1427a5f9c41d"><td data-highlight-colour="#f4f5f7" data-local-id="917df607-6825-36bc-9df4-6f8dfd75240f" class="confluenceTd"><p local-id="102e2eb0-b206-3d8e-8941-f89fd8f31cf6">More <code>mx.eval</code> calls make a loop safer</p></td><td data-local-id="cd8670ca-ab37-31a3-a10d-8600c87347e9" class="confluenceTd"><p local-id="31a3d15d-0171-39cc-95f4-c5d5757dcbf8">Evaluating per operation removes fusion and adds a sync per call; never evaluating grows the graph and memory</p></td><td data-local-id="7e03e8c8-5180-30ca-b735-704f2f78e615" class="confluenceTd"><p local-id="6ac6e71e-cc7b-3ed6-baa5-bc82a3a3d280"><code>mx.eval</code> inside an inner loop, or a training loop with none</p></td></tr><tr data-local-id="eddd6cf8-d7cd-3659-9fd1-0c7eb0dac9fa"><td data-highlight-colour="#f4f5f7" data-local-id="eef3f71a-94fb-3f61-a829-d1553c58c7c8" class="confluenceTd"><p local-id="ed183053-4e62-3c0b-aa80-b8e9c9569a4e">Labels that all parse are good labels</p></td><td data-local-id="098c95eb-75f6-34e8-be75-5d7d7c280889" class="confluenceTd"><p local-id="b72cb75f-7a10-3dd1-87be-dcebb99f776d">Constrained output can be valid and wrong for most items; one class can dominate</p></td><td data-local-id="740faa66-8431-3b4c-b78d-57055d35da0e" class="confluenceTd"><p local-id="c2a8ec5e-1e04-3637-a5d2-43555cb4f092">a labeling script that reports no agreement or kappa against human labels</p></td></tr><tr data-local-id="fd0b6a2c-e476-3dac-b30a-95a1e164422d"><td data-highlight-colour="#f4f5f7" data-local-id="9fd79931-42ce-351b-9fd2-dd41b6f67933" class="confluenceTd"><p local-id="a461d90a-fa78-33a4-856a-7ed4c0a1ea70">A model that fits the Mac fits the iPhone</p></td><td data-local-id="dab5bf31-975c-3ae4-88b1-fd82f818af11" class="confluenceTd"><p local-id="0c1aeab0-ecc1-3976-a9ac-7c8ee3cd2933">Apple's guidance for iOS is under 2 GB; a Mac has many times that</p></td><td data-local-id="1e21ae61-c45a-3999-bbcd-68e3f3dbb285" class="confluenceTd"><p local-id="3e083e1c-a858-3c94-89f3-78368351c9de">model choice made from Mac <code>peak_memory</code> alone</p></td></tr><tr data-local-id="fd663dad-8a04-3899-8074-3a63c9c92c5d"><td data-highlight-colour="#f4f5f7" data-local-id="6312895b-87b5-339f-8509-b808e26c6ac6" class="confluenceTd"><p local-id="152ba8b3-60b0-3678-af0d-aa7f28e414ef"><code>mx.metal.get_peak_memory()</code> from a tutorial is current</p></td><td data-local-id="619cd475-788e-327a-8a03-8676049bcf3e" class="confluenceTd"><p local-id="07f33954-a67b-33b5-beee-18ea76c7b2fa">It is deprecated in 0.32 and prints a warning; the top level <code>mx.get_peak_memory()</code> replaces it</p></td><td data-local-id="bc0870d3-3051-3d07-a094-eb80540e1238" class="confluenceTd"><p local-id="39a33e37-fb56-3626-a57a-6132742ddc24"><code>mx.metal.</code> followed by a memory or <code>device_info</code> name</p></td></tr><tr data-local-id="027ec60b-acb0-3663-b15f-a59cef8e3bb2"><td data-highlight-colour="#f4f5f7" data-local-id="00b0a33c-1419-3098-a792-a4a59e382ddd" class="confluenceTd"><p local-id="77460a45-9a9b-369b-93c9-455463863e73"><code>--max-kv-size</code> bounds the cache</p></td><td data-local-id="d69f6868-ece3-3072-806b-462eebac9013" class="confluenceTd"><p local-id="07c2995b-cf14-356b-9b45-7c264ff4ae3b">It is ignored for models that define <code>make_cache</code>, including llama</p></td><td data-local-id="a468336c-5cbc-3088-bd59-ab55c6defc65" class="confluenceTd"><p local-id="ac9c02f9-91c1-319e-9e8d-e37484f94550"><code>type(cache[0]).__name__</code> is <code>KVCache</code> after asking for a maximum size</p></td></tr><tr data-local-id="d8d48932-ff5f-3ad2-8b08-9cec4e182d90"><td data-highlight-colour="#f4f5f7" data-local-id="128ccd1e-0bfd-3829-9133-39feb8e32eb9" class="confluenceTd"><p local-id="01954641-5aee-321e-a786-820a8810d280">An adapter works with any copy of the base model</p></td><td data-local-id="0a69612d-650b-30f2-987b-5b692dc8052e" class="confluenceTd"><p local-id="ac707303-e1a7-37b5-97a0-bb5e3ac3bd0e">It is tied to the exact base weights; another revision or quantization changes results silently</p></td><td data-local-id="3ea38eea-5609-374e-8f03-76742499b845" class="confluenceTd"><p local-id="bcc3775c-c685-3d8b-aa4b-f4551a473345"><code>adapter_config.json</code> whose <code>model</code> differs from the model being loaded</p></td></tr><tr data-local-id="963ba42b-4c95-3773-811f-f51f980f93e5"><td data-highlight-colour="#f4f5f7" data-local-id="b145cee3-1a3f-353e-8759-c7a4ed95f42a" class="confluenceTd"><p local-id="b6176895-cf6b-329c-b80b-4b095921a6f8">4 bit is the same model, smaller</p></td><td data-local-id="7b036085-771a-390e-99a6-c1c43a5756ec" class="confluenceTd"><p local-id="ee968b3d-8c10-341f-914c-af0dcd769273">Agreement dropped from 88.4% to 82.0% in the example</p></td><td data-local-id="f16be5ec-e51b-3f4b-a53e-fb331efd4ef9" class="confluenceTd"><p local-id="96e9d81f-0052-36ca-93fb-051db2d13615">quantized weights shipped without rerunning the evaluation</p></td></tr><tr data-local-id="55e11f09-7c88-3f07-a371-8bd631ebd7a3"><td data-highlight-colour="#f4f5f7" data-local-id="458c151f-e043-30f8-a387-9371dbe23ecf" class="confluenceTd"><p local-id="8b62acd0-47e1-3cfc-9f5f-740c795882f5"><code>mlx_lm.fuse --hf-path</code> as in LORA.md</p></td><td data-local-id="2d1021e4-d3a2-34e2-b2b5-08e907ef7461" class="confluenceTd"><p local-id="cae680ed-0690-3de7-8192-f5b1b236a3be">0.32.2 has no such flag</p></td><td data-local-id="a4c2e936-265d-3bdf-9c35-1a5aeac4db76" class="confluenceTd"><p local-id="6e8ff322-b959-3143-8759-38c20f664290">an argument error from <code>fuse.py</code></p></td></tr></tbody></table></div><h2 local-id="842de9d1-cd1b-3f1a-b7b5-4d5ca59e1390" id="id-07-MLXandmlx-lm-Goingfurther">Going further</h2><ul local-id="3bf25729-0c70-32a1-8f63-c743e037065d"><li local-id="9ab3e353-7555-37c3-9218-f3cc44877ab3"><p local-id="bc306b03-a5c9-3952-8952-1e86095128db"><code>mx.distributed</code> runs MLX across several Macs, for training and for models larger than one machine's memory.</p></li><li local-id="48b39cf4-450a-3c91-aacf-11fb79bf9a4f"><p local-id="bab971da-d780-391e-a281-98e24afe60be"><code>mlx_lm.dwq</code>, <code>mlx_lm.awq</code>, <code>mlx_lm.gptq</code>, and <code>mlx_lm.dynamic_quant</code> are learned and calibrated quantizers that recover some of the 4 bit loss; the mlx-lm repository's <code>LEARNED_QUANTS.md</code> describes them.</p></li><li local-id="4bad29c7-9084-3ac0-8f4a-eacffef7fb1c"><p local-id="ce91e7d6-7669-38f6-9983-6b20a106cf5b"><code>mlx_lm.server</code> exposes an HTTP API for a model, which is a quick way to put an MLX model behind an existing client while prototyping.</p></li><li local-id="65b1640f-48c9-3100-a9ef-826025af0bcf"><p local-id="02870982-e3e2-32f7-b5fd-4474a052445e"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">Page 10</a> uses <code>mlx_lm.convert -q</code> as the MLX branch of conversion, and <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a> loads the result through <code>mlx-swift-lm</code>.</p></li><li local-id="a7b66f4c-2158-3858-8878-78ba6dd4dfb0"><p local-id="d902fc04-61d8-3241-881c-522478940bac"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">Page 09</a> turns the agreement check on this page into a frozen test set and a parity suite that runs after every later step.</p></li></ul><h2 local-id="5b46a3b0-5d4b-37e3-a02a-485fb10ab936" id="id-07-MLXandmlx-lm-References">References</h2><ol start="1" local-id="408b9656-8cb8-3ac1-8c11-aa8848eb46fd"><li local-id="b2501273-9585-31c1-a75d-dfd918a95690"><p local-id="f9c91519-dd45-3d75-9ac7-f3a044880ef6">Apple (ml-explore). &quot;Lazy evaluation&quot; (MLX 0.32.4 docs). Graph construction, <code>mx.eval</code>, implicit evaluation points, evaluating once per step. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/lazy_evaluation.rst" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/lazy_evaluation.rst</a></p></li><li local-id="bd858347-f2ee-3f3b-b38c-3f07cc8a0e04"><p local-id="8fe97524-ad53-3d8f-92eb-55d9a7fc83f5">Apple (ml-explore). &quot;Unified memory&quot; and &quot;Using streams&quot; (MLX 0.32.4 docs). <code>stream=mx.cpu</code> and <code>stream=mx.gpu</code> on shared arrays, default streams. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/unified_memory.rst" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/unified_memory.rst</a></p></li><li local-id="5e3a18d9-bb3b-3dc3-b967-e0ddeb489254"><p local-id="7367bc0e-5dd3-3dde-84a0-b4f69e94cbe4">Apple (ml-explore). &quot;Compilation&quot; (MLX 0.32.4 docs). <code>mx.compile</code> with <code>inputs</code> and <code>outputs</code> for state, <code>shapeless</code>, disabling compilation. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/compile.rst" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/compile.rst</a></p></li><li local-id="81a1dd89-3aa9-3b8f-a20c-125aa7fc4c18"><p local-id="684625b7-dc4e-3345-a2a4-5cda6f4e6bc4">Apple (ml-explore). &quot;memory.cpp&quot; at v0.32.4. The top level memory functions, the wired limit notes, the memory limit default. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/python/src/memory.cpp" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/python/src/memory.cpp</a></p></li><li local-id="85fac5ad-9568-336b-b320-aa66e36b25a6"><p local-id="93a8d332-622e-3b6f-8cda-372f805a608a">Apple (ml-explore). &quot;metal.cpp&quot; at v0.32.4. The deprecation messages of the <code>mx.metal</code> memory functions. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/python/src/metal.cpp" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/python/src/metal.cpp</a></p></li><li local-id="052f40f6-cd63-3755-ba04-d7132771dc72"><p local-id="3442713f-8d44-3c83-92bd-12771133ceb7">Apple (ml-explore). &quot;ops.cpp&quot; at v0.32.4. <code>mx.quantize</code> signature, modes, group sizes, and bit widths. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/python/src/ops.cpp" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/python/src/ops.cpp</a></p></li><li local-id="af54d032-cd97-374f-a0c5-00a48b745f36"><p local-id="6082c9ba-e139-33a3-9c2c-5811b8539de1">Apple (ml-explore). &quot;mlx-lm README&quot; at v0.32.2. Python API, command line tools, prompt caching, the large model wired memory warning. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/README.md" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/README.md</a></p></li><li local-id="1360b4c0-bdb0-3d1c-95be-19846d288892"><p local-id="318ac392-b203-3cf8-b529-8fdcb375e963">Apple (ml-explore). &quot;generate.py&quot; at v0.32.2. <code>GenerationResponse</code> fields, <code>generate_step</code> options, <code>kv_bits</code>, <code>quantized_kv_start</code>, the wired limit context manager. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/generate.py</a></p></li><li local-id="edd3def5-46b4-391e-8a78-0357da9889be"><p local-id="91b6b580-dc89-3164-8a79-e8e6f50ed800">Apple (ml-explore). &quot;cache.py&quot; at v0.32.2. <code>make_prompt_cache</code>, <code>trim_prompt_cache</code>, <code>KVCache</code>, <code>RotatingKVCache</code>, <code>QuantizedKVCache</code>, <code>ConcatenateKVCache</code>. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/models/cache.py" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/models/cache.py</a></p></li><li local-id="82841e46-2f44-395a-a474-8e21e47be407"><p local-id="e50bfd3c-474b-34e4-96b3-115194e8b251">Apple (ml-explore). &quot;llama.py&quot; at v0.32.2. The model's own <code>make_cache</code>, which takes precedence over <code>max_kv_size</code>. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/models/llama.py" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/models/llama.py</a></p></li><li local-id="e196bfb0-d36e-3472-b594-c70519894b1c"><p local-id="82007838-83b4-3991-b03f-a4c5b1e6e04f">Apple (ml-explore). &quot;LORA.md&quot; at v0.32.2. LoRA, DoRA, full fine-tuning, QLoRA, data formats, fuse, memory tips. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/LORA.md" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/LORA.md</a></p></li><li local-id="b214cd0c-ca02-3a28-8e41-d2c4563c05f8"><p local-id="72337909-ef3b-3a33-b010-b0f1fc9d7ae8">Apple (ml-explore). &quot;lora.py&quot; and &quot;fuse.py&quot; at v0.32.2. Flag defaults and the flags <code>fuse</code> accepts. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/lora.py" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/lora.py</a></p></li><li local-id="083e6855-c2a6-3ea4-b386-22c56effc61d"><p local-id="a1b1118a-83d5-3b20-8947-8a525aa90dff">Apple (ml-explore). &quot;convert.py&quot; at v0.32.2. <code>-q</code>, <code>--q-bits</code>, <code>--q-group-size</code>, <code>--q-mode</code>, <code>--quant-predicate</code>, <code>--dequantize</code>. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/convert.py" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/convert.py</a></p></li><li local-id="74d5bace-a1e7-360c-a62d-9496a61bb2b3"><p local-id="03936251-be2f-3a75-a7f9-1ffc59b21c71">Apple (ml-explore). &quot;sample_utils.py&quot; at v0.32.2. <code>make_sampler</code> arguments and greedy decoding at <code>temp=0</code>. <a class="external-link" href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/sample_utils.py" rel="nofollow">https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/sample_utils.py</a></p></li><li local-id="56cbe575-dd0d-36e2-bcc7-3c3bf1001276"><p local-id="40a32800-829a-3167-a189-3de110459562">Hugging Face. &quot;mlx-community/SmolLM2-135M-Instruct&quot;. The pinned model, its license, and its base model. <a class="external-link" href="https://huggingface.co/mlx-community/SmolLM2-135M-Instruct" rel="nofollow">https://huggingface.co/mlx-community/SmolLM2-135M-Instruct</a></p></li><li local-id="dff64b85-0d5d-33d6-978c-9e4cbdaddc0d"><p local-id="7cbd1ca9-75b9-33da-bd44-f486ffecacd7">Hugging Face. &quot;fancyzhx/ag_news&quot;. The labeled dataset, its splits, and its <code>unknown</code> license. <a class="external-link" href="https://huggingface.co/datasets/fancyzhx/ag_news" rel="nofollow">https://huggingface.co/datasets/fancyzhx/ag_news</a></p></li><li local-id="9b1f4b52-2830-3f71-a8fa-7d9a0f9397d9"><p local-id="9eadaaec-b86c-3648-aeca-20c7af5001aa">Apple. &quot;guidance.md&quot; in coreai-models. &quot;iOS: Keep models under 2 GB.&quot; <a class="external-link" href="https://github.com/apple/coreai-models/blob/main/skills/skills/working-with-coreai/references/guidance.md" rel="nofollow">https://github.com/apple/coreai-models/blob/main/skills/skills/working-with-coreai/references/guidance.md</a></p></li><li local-id="d7669b63-9e9a-37aa-9c69-de69244ba43d"><p local-id="3fbbd6ba-b8ca-3211-9272-bb83299dd51e">Apple. &quot;Running a Core AI model in a Foundation Models session&quot;. About 0.6 billion parameters as a first on device language model. <a class="external-link" href="https://developer.apple.com/documentation/foundationmodels/running-a-core-ai-model-in-a-foundation-models-session" rel="nofollow">https://developer.apple.com/documentation/foundationmodels/running-a-core-ai-model-in-a-foundation-models-session</a></p></li><li local-id="4d345b53-0ca5-38ac-b77b-de97fb1828ce"><p local-id="6cf9635c-9bb2-372c-a0e3-77eaf1c98b92">Apple (ml-explore). &quot;Troubleshooting&quot; (MLX Swift). No iOS simulator support. <a class="external-link" href="https://github.com/ml-explore/mlx-swift/blob/main/Source/MLX/Documentation.docc/troubleshooting.md" rel="nofollow">https://github.com/ml-explore/mlx-swift/blob/main/Source/MLX/Documentation.docc/troubleshooting.md</a></p></li><li local-id="74879787-91a8-3bc5-9999-8813614181bd"><p local-id="e5fd87d0-f236-3c64-a397-42315883c370">Hu and others. &quot;LoRA: Low-Rank Adaptation of Large Language Models&quot;. The method behind <code>mlx_lm.lora</code>. <a class="external-link" href="https://arxiv.org/abs/2106.09685" rel="nofollow">https://arxiv.org/abs/2106.09685</a></p></li><li local-id="77004257-9b4b-3a0d-b018-30bf391f76a4"><p local-id="a66a1821-ed5b-3cff-b4cf-352811437e7b">Dettmers and others. &quot;QLoRA: Efficient Finetuning of Quantized LLMs&quot;. Training an adapter on a quantized base. <a class="external-link" href="https://arxiv.org/abs/2305.14314" rel="nofollow">https://arxiv.org/abs/2305.14314</a></p></li><li local-id="0bf06bfb-9419-331d-91fe-20620df66dc6"><p local-id="bcbb4d33-0279-3cde-938b-1839853a166e">scikit-learn. &quot;cohen_kappa_score&quot;. Agreement corrected for chance. <a class="external-link" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html" rel="nofollow">https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="807dbbe6-04c1-3d2b-840b-d732a883c23e"/><div class="table-wrap"><table data-layout="default" data-local-id="bec40286-2039-3f70-8da5-2283d0e0ef26" class="confluenceTable"><tbody><tr data-local-id="45527c3c-e945-3fb6-ab12-04eed29f2991"><td data-local-id="797fabc8-3cca-3146-98cb-bc3658a24630" class="confluenceTd"><p local-id="b33c7acd-d445-386c-a9ef-3b3c40169d44">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">06</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728525827/06+-+Reading+real+AI+repositories" data-linked-resource-id="2728525827" data-linked-resource-version="2" data-linked-resource-type="page">06 - Reading real AI repositories</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="85f2ed8f-a44e-3c33-9df3-0b932a293d81" class="confluenceTd"><p local-id="8733adbe-1cab-3a41-bf69-d9f9c5a3c874">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="741652ea-1196-3841-b1cf-62468b6efc10" class="confluenceTd"><p local-id="821cfe0a-41f5-37e0-ab60-94d8ea5d0392">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">08</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728132612/08+-+TensorFlow+and+Keras+reading+and+adapting" data-linked-resource-id="2728132612" data-linked-resource-version="2" data-linked-resource-type="page">08 - TensorFlow and Keras, reading and adapting</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2727968798_07-mlx-1-d96f8964.png">07-mlx-1-d96f8964.png</a></li></ul>

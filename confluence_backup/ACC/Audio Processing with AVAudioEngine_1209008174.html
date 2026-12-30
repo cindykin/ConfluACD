@@ -1,0 +1,139 @@
+<meta charset="utf-8"><h1>Audio Processing with AVAudioEngine</h1>
+<p local-id="957336dd-3245-326b-b890-fa91e5b5d142">The Speech Framework, within the Apple ecosystem, provides optimized APIs for converting speech to text, triggering voice commands, and extracting useful data from audio streams.</p><p local-id="e8666732-48d5-38ab-a2a3-fbb4fb0a63ea">To ensure performance and flexibility, it’s essential to understand the architecture of AVAudioEngine, which is responsible for fine-grained control over audio capture, routing, and processing before delivering it to the recognition engine.</p><p local-id="dcda1575-918b-33a4-9b39-8e72fb2fc408">We’ll cover three essential steps:</p><ul local-id="9f790a71-446a-35da-bdc8-0bda7a320b10"><li local-id="1b337159-8223-3b65-8f4e-d3e6b6b90bd0"><p local-id="eaaccfc3-b252-32f2-9f38-fb819c9518ad">Real-time audio capture</p></li><li local-id="907ed3b8-6534-3403-860f-13d60e1964ce"><p local-id="38288a4d-db2c-3d08-9a39-2ee72e516832">Reading and processing audio files</p></li><li local-id="560bd889-3749-3f4a-aa88-1deafda5ae22"><p local-id="6247f29e-595b-3f7a-a1ae-2848ad7594b3">Audio playback</p></li></ul><p local-id="04f1c2b7-04f4-3493-93f3-b73605309eac">All within a complete pipeline using AVAudioEngine integrated with the Speech Framework.</p><h2 local-id="132f5afa-49bb-3614-8e7c-f8afe7799df1" id="AudioProcessingwithAVAudioEngine-AVAudioEngineArchitectureandFunctionalNodes">AVAudioEngine Architecture and Functional Nodes</h2><p local-id="68245eab-fb65-3c6c-9d51-9ca603fc162c">AVAudioEngine works by creating a graph of nodes that enables you to capture, process, and play audio. Each node represents a stage in the pipeline, allowing you to connect input, processing, and output nodes to build the audio processing flow.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="a1.jpg" width="760" src="attachments/att1209008186_a1.jpg"></span><p local-id="a8b13405-f9af-3fdf-bf27-9c0e94964d59">For example, in an audio processing context, we can connect various functional nodes in our <code>AVAudioEngine</code> to perform processing and extract information from the audio.</p><p local-id="de1e3ceb-2199-363f-a43c-317029a1cb72">Among the main nodes that can make up a graph in our <code>AVAudioEngine</code>, we have:</p><ul local-id="d709a76c-10af-3031-9dba-ee62093434d8"><li local-id="2f0e1e73-53e9-3741-a46d-13bfdb17417d"><p local-id="72cea754-68d3-35bb-94c5-547b42b3a5ed"><code>AVAudioInputNode</code></p><p local-id="0b65f2c8-2020-3b6e-89f3-e5c5c738b635">Captures audio directly from the microphone, the starting point for real-time streams.</p></li><li local-id="82ae05ac-12db-3519-a41a-7e83288f20d5"><p local-id="67ed40dc-167f-3a80-a152-14c2d077545d"><code>AVAudioPlayerNode</code></p><p local-id="f2232a87-c0c9-3aca-8841-03c43b355754">Plays audio files or buffers, ideal for pre-processing tests or simulating input.</p></li><li local-id="a8065dbd-76fd-3b3f-a92d-8be49a2385f0"><p local-id="44e2cf5c-f2ea-317d-b6dc-030b721894d1"><code>AVAudioMixerNode</code></p><p local-id="18bdf58e-b190-3334-840d-94eedb002fc1">Mixes signals from multiple nodes, allows adjusting individual volumes, and creates processing groups.</p></li><li local-id="cb63bece-eeb2-3475-bdca-a6a0a37f6990"><p local-id="747ed529-dba3-3b4a-9390-399ad0b97255"><code>AVAudioOutputNode</code></p><p local-id="8286ed29-8342-33b9-9237-e042cbe7eafa">Sends the final audio to the output hardware (speakers, headphones).</p></li><li local-id="5cd17160-0613-3c5d-88fa-3062d0d738b8"><p local-id="98e4948d-d845-3294-8c1d-bdb719cc6fea"><code>AVAudioUnitEffect</code></p><p local-id="64ccf723-f65d-3422-95e7-3042a9d16ad3">Applies native or third-party effects (reverb, EQ, delay), extending the pipeline with specialized processing.</p></li><li local-id="f13be75f-2cbd-3797-81bf-944b6929fee8"><p local-id="341552ea-9d44-34c3-ae93-c2edc8f0a3b5"><code>AVAudioPCMBuffer</code></p><p local-id="9930c987-2236-3ef5-906a-8563ed2c95eb">Stores PCM samples for reading, writing, and modifying audio data in memory.</p></li></ul><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="7744a038-676e-3f24-8339-f4a1baba436a">Pulse-Code Modulation (PCM) is the method of encoding analog signals into digital values. Each &quot;sample&quot; is a number (Int16, Int32, or Float32) representing the sound pressure at that instant.</p>
+</div></div><ul local-id="0b03f2ee-a86b-3992-8595-7cc70451b1d9"><li local-id="190d8e08-6fce-3346-92f4-bcb9f3b00808"><p local-id="f366aca0-5680-3403-a63e-d149bbebc6a4"><code>AVAudioFormat</code> Defines format settings (sample rate, number of channels, interleaving), ensuring compatibility between nodes.</p></li></ul><p local-id="c5ed31e1-d002-356f-818e-e410eb18d1e4">With this node structure, you can build flexible pipelines: microphone capture, filter or effect application, file reading, signal mixing, and sending the final buffer to the Speech Framework for recognition.</p><h2 local-id="1d240633-ce5e-33d9-91ad-beee2ace410b" id="AudioProcessingwithAVAudioEngine-Real-TimeAudioCaptureandProcessingwithAVAudioEngine">Real-Time Audio Capture and Processing with AVAudioEngine</h2><p local-id="f048c4f9-fe78-30ba-8140-e5801db4b178">To process audio in real-time on iOS using AVAudioEngine, you must configure the <code>AVAudioSession</code> for recording, create and configure an <code>AVAudioEngine</code> , instance, attach the input node (<code>AVAudioInputNode</code>), install a tap to capture real-time audio buffers, and then process those buffers as needed (e.g., send them for speech recognition, apply effects, or analyze the audio). After that, you simply start the audio engine to begin capturing and processing audio.</p><h3 local-id="31492e18-e009-38f0-afb3-adfac03db65e" id="AudioProcessingwithAVAudioEngine-Howitworks:">How it works:</h3><h3 local-id="296fe448-a02f-3d50-8479-1471e7112e9e" id="AudioProcessingwithAVAudioEngine-1.ConfiguringAVAudioSession">1. Configuring <code>AVAudioSession</code></h3><p local-id="cde33b41-2f28-32f0-87af-fe7cf48ec282">The first step is to set up the device’s audio environment by configuring the <code>AVAudioSession</code> for recording mode and activating it. This enables microphone access and sets the app’s audio context.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let audioSession = AVAudioSession.sharedInstance()
+try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
+try audioSession.setActive(true, options: .notifyOthersOnDeactivation)</pre>
+</div></div><ul local-id="ead1fc02-8940-3d0b-84a3-a7e5300f1913"><li local-id="83ee3ce9-7566-3955-bb47-a26976248958"><p local-id="fec26cd7-da54-371c-b7c2-5b01e17175ff"><code>.record</code> specifies that the app will capture audio.</p></li><li local-id="32460de6-070e-3946-8aaf-21806b3a261d"><p local-id="4852c9dc-0110-3806-ac3b-c87f415317f0"><code>.measurement</code> reduces system audio processing for cleaner capture (ideal for recognition).</p></li><li local-id="abd03122-d430-30a9-be61-f222237d0349"><p local-id="e9f4afd3-b22c-3961-ab9c-940e7d5f1a66"><code>.duckOthers</code> temporarily lowers the volume of other audio sources.</p></li></ul><h3 local-id="bbfcd16e-d3b2-301d-a139-ad5e582d9c7f" id="AudioProcessingwithAVAudioEngine-2.CreateandconfiguretheAVAudioEngine">2. <strong>Create and configure the AVAudioEngine</strong></h3><p local-id="9c706f95-ad8e-381f-b0f3-a23d80b73b9d">We create an instance of <code>AVAudioEngine</code> and obtain the input node, which represents the microphone:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let audioEngine = AVAudioEngine()
+let inputNode = audioEngine.inputNode</pre>
+</div></div><h3 local-id="aa21b40a-aa4a-3e81-89c8-102d7639e93b" id="AudioProcessingwithAVAudioEngine-3.Installatapontheinputnode">3. Install a tap on the input node</h3><p local-id="62a1e48f-fdf1-3739-b568-e1fadf8a210c">A tap is a mechanism that allows you to intercept the audio passing through the node in defined-sized buffers for custom processing.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let recordingFormat = inputNode.outputFormat(forBus: 0)
+inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { (buffer, when) in
+    // Here you process the captured audio buffer in real time
+    // Example: send buffer for speech recognition, apply effects, etc.
+}</pre>
+</div></div><ul local-id="0454c60a-eeb6-304d-b7e6-d6a8fdb60ac7"><li local-id="edfca570-a0c0-30f4-8965-8962d3d9732c"><p local-id="a68d6667-9652-38df-8c2c-a076f6fe6480"><code>bufferSize</code> defines how many samples are delivered per callback; common values are 512, 1024, or 2048.</p></li><li local-id="ae68d320-480e-3338-81fd-ab9a3cb5b753"><p local-id="3d88f9a2-424a-3e9f-b286-5a96b47c4737"><code>recordingFormat</code> ensures that the captured audio format matches the hardware configuration.</p></li></ul><h3 local-id="00bb8776-c3ed-362d-b003-0e05a9dc35ef" id="AudioProcessingwithAVAudioEngine-4.Prepareandstarttheaudioengine">4. <strong>Prepare and start the audio engine</strong></h3><p local-id="a2d34a17-9e48-3321-9434-ded93b65ebbb">Before starting <code>AVAudioEngine</code>, we should prepare it to optimize resource usage:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">audioEngine.prepare()
+try audioEngine.start()</pre>
+</div></div><p local-id="e6c38b95-2039-312c-9e71-832ef5622b8e">From this point, <code>AVAudioEngine</code> is active, the tap is capturing buffers in real time, and the processing block is called as audio is captured.</p><h3 local-id="cf75f8de-ce5e-3ff9-b99d-4afbee6af9bf" id="AudioProcessingwithAVAudioEngine-5.Processthecapturedbuffers">5. Process the captured buffers</h3><p local-id="aaf86f67-00a4-3e1c-9537-7e86e6e29ff6">Inside the tap block, you can:</p><ul local-id="77eb93d5-2deb-3063-ae2d-b6a2093805d1"><li local-id="6d0ab5d1-c939-3b2f-b37c-8700f416e296"><p local-id="e17d8ad8-29e4-3171-845d-a0d5f48e3d05">Send buffers to <code>SFSpeechAudioBufferRecognitionRequest</code> for speech recognition.</p></li><li local-id="733e51b8-361d-3b83-9357-b4c7259ba676"><p local-id="0ab0e4a2-6144-3c0b-b6d6-0cec1f0ce330">Apply custom filters or effects.</p></li><li local-id="9f250509-f9d3-3d7c-8926-9342d0177cc7"><p local-id="f6d0ddb0-9df0-35ac-9d5c-082eae9c0718">Analyze the audio for event detection or feature extraction.</p></li></ul><p local-id="378d7a8e-086b-33dc-ba49-6800fe3f4286">For example, to send to the Speech Framework:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">self.recognitionRequest?.append(buffer)</pre>
+</div></div><h3 local-id="8804d5db-1145-310c-a9f2-66fbc496187e" id="AudioProcessingwithAVAudioEngine-6.Stopcaptureandreleaseresources">6. Stop capture and release resources</h3><p local-id="7fd0bd2a-9a43-3fd8-b27e-4322ee4e1833">To finish, simply remove the tap and stop the <code>AVAudioEngine</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">inputNode.removeTap(onBus: 0)
+audioEngine.stop()</pre>
+</div></div><p local-id="e7083f6f-55e7-3531-9822-1bea0d1b7cb1"><code>AVAudioEngine</code> is an API that abstracts low-latency real-time audio processing, allowing the creation of flexible pipelines for audio capture, processing, and output. Using a tap on the input node is the official and efficient way to intercept microphone audio for custom processing.</p><p local-id="46f1b0fe-2b80-3c3d-9e08-08b4fc3281ac">This approach is essential for scenarios like:</p><ul local-id="5c7c1dcc-ad00-3ce4-8ba6-3ee7a67025c8"><li local-id="c03a4df8-6b3a-35ee-9510-42301d56200d"><p local-id="c4b70d03-7d31-3c3b-8549-715fe15b2c4b">Real-time speech recognition (Speech Framework).</p></li><li local-id="0bfdd723-75d1-30c7-81ce-16bd86bb3098"><p local-id="8c5616f5-35ca-39f3-86d3-409cc3086267">Applying effects to captured audio.</p></li><li local-id="c1fc6c26-25b1-32b0-b691-841715b53c37"><p local-id="e7624247-3f3e-3b86-bb44-875e0c752c88">Acoustic analysis or sound event detection.</p></li><li local-id="135403a9-1457-3dd8-8a90-b5fc88610439"><p local-id="93759dd9-e0ae-3ea8-87c4-333191c6ec7f">VoIP communication with audio processing.</p></li></ul><p local-id="204b9920-0fcb-3303-bb94-4b136ca928fe">Additionally, <code>AVAudioSession</code> ensures the app has control over microphone usage and overall audio behavior in the system, preventing conflicts and enhancing user experience.</p><h3 local-id="13f59445-4130-31ee-89ee-d3321ff22f87" id="AudioProcessingwithAVAudioEngine-UsageExample">Usage Example</h3><p local-id="35ec98b0-5eca-358f-aa97-5e28a45eb295">In the case of an iOS application, we can use it as follows:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import Foundation
+import AVFAudio
+
+struct ContentView: View {
+    var engine: AVAudioEngine = AVAudioEngine()
+    
+    var body: some View {
+        VStack {
+            Image(systemName: &quot;waveform&quot;)
+                .imageScale(.large)
+                .foregroundStyle(.tint)
+            Text(&quot;Processing audio...&quot;)
+        }
+        .padding()
+        .onAppear {
+            startCaptureAudioAndProcessing(engine: engine)
+        }
+    }
+}</pre>
+</div></div><p local-id="9ef69a1d-850a-3c24-97f6-3614fda1371d">Set up the <code>startCaptureAudioAndProcessing</code> function:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">    func startCaptureAudioAndProcessing(engine: AVAudioEngine) {
+        do {
+            // Set up Audio Session
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.record, mode: .measurement, options: [.duckOthers])
+            try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+            
+            // Set up Audio Engine
+            let inputNode = engine.inputNode
+            let recordingFormat = inputNode.outputFormat(forBus: 0)
+            
+            // Install Tap
+            inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, time in
+                // Real-time processing
+                print(&quot;Buffer received with \\(buffer) frames&quot;)
+            }
+            
+            // Prepare Engine
+            engine.prepare()
+            try engine.start()
+            print(&quot;Recording started&quot;)
+            
+        } catch {
+            print(&quot;Error configuring audio: \\(error)&quot;)
+        }
+    }</pre>
+</div></div><div class="panel" style="background-color: #FFEBE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFEBE6;">
+<p local-id="fc0429fd-d4dc-3d4b-8d0e-9f5508bc1b08">Add microphone permission to your <code>Info.plist</code> file with the key:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: xml; gutter: false; theme: Confluence" data-theme="Confluence">&lt;key&gt;NSMicrophoneUsageDescription&lt;/key&gt;
+&lt;string&gt;We need access to the microphone to process audio.&lt;/string&gt;</pre>
+</div></div>
+</div></div><h3 local-id="abdaece7-9cb9-3f41-9ed7-ff48c4179c1f" id="AudioProcessingwithAVAudioEngine-ReadingandProcessingAudioFiles">Reading and Processing Audio Files</h3><p local-id="5bd03e23-8a8c-352b-859c-6bddfa73e5c4">Besides real-time processing, another essential feature when working with audio in the Apple ecosystem is reading and manipulating previously recorded audio files. This operation is often needed for offline analysis, playback with custom processing, or even to feed neural networks and machine learning models with persistent audio data.</p><p local-id="e4eae6e6-bf4d-3e2c-87aa-0d82202c8c17"><code>AVAudioEngine</code>, together with other components from AVFoundation, provides robust tools to load, decode, and manipulate audio files in several formats such as WAV, MP3, AAC, and others. Let’s explore how to read and process these files using <code>AVAudioFile</code> and <code>AVAudioPlayerNode</code>.</p><h3 local-id="07677d96-e9d8-335b-bb43-1ae1329951f1" id="AudioProcessingwithAVAudioEngine-OpeninganAudioFilewithAVAudioFile">Opening an Audio File with AVAudioFile</h3><p local-id="c339bad4-151b-329c-b14a-d1f2c6546390">The <code>AVAudioFile</code> class is responsible for reading audio files stored on disk, allowing efficient access to their information and PCM samples.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import AVFAudio
+
+guard let audioURL = Bundle.main.url(forResource: &quot;audioSample&quot;, withExtension: &quot;wav&quot;) else {
+    fatalError(&quot;Audio file not found in the bundle.&quot;)
+}
+
+do {
+    let audioFile = try AVAudioFile(forReading: audioURL)
+    print(&quot;File loaded: \\\\(audioFile.fileFormat)&quot;)
+} catch {
+    print(&quot;Error loading audio file: \\\\(error)&quot;)
+}</pre>
+</div></div><p local-id="c2598acb-cbb0-3c41-a411-1dcfb64c0f0d">In this example, we load the &quot;audioSample.wav&quot; file included in the app bundle and retrieve its format information, such as sample rate and number of channels.</p><h3 local-id="54f673c5-ce10-3ac2-b236-7780525b5bce" id="AudioProcessingwithAVAudioEngine-PlayingAudiowithAVAudioPlayerNode">Playing Audio with AVAudioPlayerNode</h3><p local-id="b161eff2-4b76-3abd-934b-e41c24e69668">To play the loaded audio, we connect an <code>AVAudioPlayerNode</code> to the <code>AVAudioEngine</code> graph. This node can play PCM buffers from an <code>AVAudioFile</code>, allowing real-time effects and manipulation.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let audioEngine = AVAudioEngine()
+let playerNode = AVAudioPlayerNode()
+audioEngine.attach(playerNode)
+
+let mainMixer = audioEngine.mainMixerNode
+audioEngine.connect(playerNode, to: mainMixer, format: nil)
+
+do {
+    try audioEngine.start()
+    playerNode.scheduleFile(audioFile, at: nil) {
+        print(&quot;Playback finished&quot;)
+    }
+    playerNode.play()
+} catch {
+    print(&quot;Error starting audio engine: \\\\(error)&quot;)
+}</pre>
+</div></div><p local-id="4c32a9ab-19f6-3b81-a9c5-25656cec88fa">Here, the <code>playerNode</code> is connected to the main mixer node of the engine, the audio is scheduled from the file, and playback is started.</p><h3 local-id="069f5456-caa9-3e15-982e-4c3a3ab8f3fa" id="AudioProcessingwithAVAudioEngine-ApplyingEffectstoAudioDuringPlayback">Applying Effects to Audio During Playback</h3><p local-id="fa9dddf2-1a2f-3963-992e-4954cbc03b92">One of the advantages of using AVAudioEngine is the ability to insert effects and processing between nodes. For example, we can connect an <code>AVAudioUnitEffect</code> like a reverb or equalizer between the player and the mixer to alter the sound.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let reverb = AVAudioUnitReverb()
+reverb.loadFactoryPreset(.mediumHall)
+reverb.wetDryMix = 50
+
+audioEngine.attach(reverb)
+
+audioEngine.disconnectNodeOutput(playerNode)
+audioEngine.connect(playerNode, to: reverb, format: audioFile.processingFormat)
+audioEngine.connect(reverb, to: mainMixer, format: audioFile.processingFormat)</pre>
+</div></div><p local-id="e54e30b9-fb5c-3136-b48e-76dd3bb60d60">This way, the audio played by the player passes through the reverb first before reaching the mixer and audio output.</p><h3 local-id="fdbead3e-8adf-3525-aa55-491127b3b204" id="AudioProcessingwithAVAudioEngine-AccessingAudioDatainMemorywithAVAudioPCMBuffer">Accessing Audio Data in Memory with AVAudioPCMBuffer</h3><p local-id="1d08ad9e-1750-3b95-8b79-20bc1a11eab9">For more advanced analysis, it’s common to load the file’s content into PCM buffers to directly process audio samples. This enables the use of detection algorithms, pattern recognition, or preparing data for machine learning frameworks.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">guard let audioBuffer = AVAudioPCMBuffer(pcmFormat: audioFile.processingFormat, frameCapacity: AVAudioFrameCount(audioFile.length)) else {
+    fatalError(&quot;Failed to create PCM buffer.&quot;)
+}
+
+do {
+    try audioFile.read(into: audioBuffer)
+    print(&quot;Buffer loaded with \\\\(audioBuffer.frameLength) frames.&quot;)
+    // You can now process the buffer data as needed.
+} catch {
+    print(&quot;Error reading audio into buffer: \\\\(error)&quot;)
+}</pre>
+</div></div><p local-id="6f0c6e1c-00c1-3842-962d-51a88ae44477">The <code>audioBuffer</code> contains the raw audio data, accessible for direct manipulation in Swift.</p><h3 local-id="fd65fc10-f68b-3bb9-a688-fc64ae86ebcf" id="AudioProcessingwithAVAudioEngine-PracticalUseinaVoiceRecognitionPipeline">Practical Use in a Voice Recognition Pipeline</h3><p local-id="cae1a80d-c014-3482-af64-30834b6c8257">In applications requiring post-processing, such as keyword spotting or voice command detection, reading audio files and sending them to the Speech Framework can be done by creating an instance of <code>SFSpeechAudioBufferRecognitionRequest</code> and feeding it with buffers from files.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Speech
+
+let recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
+// Feed recognitionRequest with buffers extracted from the audio file...
+// For example:
+// recognitionRequest.append(audioBuffer)</pre>
+</div></div><p local-id="cb0a7abe-335e-3dc6-b151-1b5206a92505">This approach enables offline training, testing, and analysis of pre-recorded audio.</p><hr local-id="d4094388-0821-3209-8369-4ffc383a5455"/><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="9a271acd-d61f-3445-87ef-3baf845290b2">Keep in mind that working with large files can impact memory usage and your app’s performance. Adjusting buffer sizes and managing the reading cycle are good practices to ensure smooth and responsive behavior.</p>
+</div></div><h2 local-id="bd1a919e-dc28-313c-88fb-8fdb6ae3bf4d" id="AudioProcessingwithAVAudioEngine-Conclusion">Conclusion</h2><p local-id="20f148af-45c7-37b1-b027-f120f47e5092">We explored how <code>AVAudioEngine</code> structures real-time audio pipelines using nodes (input, output), how to configure <code>AVAudioSession</code>, and how to capture PCM buffers for processing or sending to the Speech Framework. These features demonstrate the power and flexibility of Apple’s APIs, enabling you to create smart apps that capture, process, and transcribe audio in real time, paving the way for voice-driven solutions, custom effects, and advanced acoustic analysis.</p><h2>Attachments</h2><ul><li><a href="attachments/att1209008186_a1.jpg">a1.jpg</a></li></ul>

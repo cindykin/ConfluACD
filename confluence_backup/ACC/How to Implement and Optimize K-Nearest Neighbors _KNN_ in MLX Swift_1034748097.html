@@ -1,0 +1,189 @@
+<meta charset="utf-8"><h1>How to Implement and Optimize K-Nearest Neighbors (KNN) in MLX Swift</h1>
+<h2 local-id="924bd2d6-ae54-4d8a-b2ac-49a959f23d4d" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-Introduction">Introduction</h2><p local-id="f2e0054f-2ed6-4d3e-b69e-c1e3cb0fdba3"><strong>K-Nearest Neighbors (KNN)</strong> is one of the most intuitive and widely used machine learning algorithms for classification and regression problems. It’s based on the premise that similar instances tend to be close to each other in the feature space, so KNN classifies a new data point according to the majority of its nearest neighbors.</p><p local-id="59ac74aa-e263-49e4-b948-c3ae987082e1">Even though it’s a simple algorithm, KNN can be super effective when applied correctly. It’s a great choice for tasks like pattern recognition, recommendation systems, and anomaly detection.</p><p local-id="e1829714-9f5e-470e-9e71-2230eaa59016">In this article, we’ll walk through how to implement KNN in <strong>Swift</strong>, using the well-known <strong>Iris</strong> dataset to demonstrate it in action. We’ll also use the <strong>mlx-swift</strong> library to incorporate advanced linear algebra features, making the implementation more efficient and closer to the approaches used in popular machine learning languages, like Python.</p><p local-id="e1465d2e-c7ee-4285-8e3c-d433f478195e">To ensure a robust and reliable model, we’ll also cover some essential techniques, such as <strong>data preprocessing, cross-validation with grid search</strong> for hyperparameter tuning, and <strong>performance evaluation</strong> through the calculation of the accuracy metric. This way, this guide will give you everything you need to implement and optimize KNN in Swift, allowing you to apply it to real-world projects.</p><h2 local-id="753ac66d-5030-46e7-875c-072d30a02387" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-SettinguptheProject">Setting up the Project</h2><p local-id="1839458d-fbfd-42d5-a9da-3680ede518f6">First things first, open Xcode and create a new executable Package. Inside the project, create a folder named &quot;Resources&quot; inside the &quot;Sources&quot; folder. Make sure your Package.swift file includes the following dependencies and specifications:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// swift-tools-version: 6.0
+// The swift-tools-version declares the minimum version of Swift required to build this package.
+
+import PackageDescription
+
+let package = Package(
+    name: &quot;knn-swift&quot;,
+    platforms: [.macOS(.v14)],
+    dependencies: [
+        .package(url: &quot;&lt;https://github.com/ml-explore/mlx-swift&gt;&quot;, from: &quot;0.21.2&quot;)
+    ],
+    targets: [
+        .executableTarget(
+            name: &quot;knn-swift&quot;,
+            dependencies: [
+                .product(name: &quot;MLX&quot;, package: &quot;mlx-swift&quot;),
+                .product(name: &quot;MLXLinalg&quot;, package: &quot;mlx-swift&quot;),
+            ],
+            resources: [
+                .process(&quot;Resources&quot;)
+            ]
+        )
+    ]
+)</pre>
+</div></div><h2 local-id="124d2e12-cd2e-46e6-951f-623f5eef419a" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-TheIrisDataset">The Iris Dataset</h2><p local-id="85acfac9-f316-4a15-924c-fc0807f7c8ce">The Iris dataset is one of the most commonly used datasets in machine learning for classification tasks. It contains 150 instances of Iris flowers, equally distributed among three species: <strong>Iris setosa</strong>, <strong>Iris versicolor</strong> and <strong>Iris virginica</strong>. Each sample has four attributes:</p><ul local-id="1e612c5c-cf49-4588-be2a-4a39c1a4ccfc"><li local-id="547363d6-49ec-4718-a6ae-0b5f275e9b91"><p local-id="91de048d-f184-42ab-b155-75664b7bf395"><strong>Sepal length</strong> (in cm)</p></li><li local-id="3ee5006a-d83c-4d26-9fc2-b854b36262d2"><p local-id="aac3850e-b073-45fa-b3bf-94f30b8ed26e"><strong>Sepal width</strong> (in cm)</p></li><li local-id="c6d10a3b-083f-4014-bdc8-12bb2c57af0e"><p local-id="bfbaa4ec-bfbc-4a8b-ac60-fc904264db33"><strong>Petal length</strong> (in cm)</p></li><li local-id="3c557b8f-4c29-49c7-92dd-5f38b9357fed"><p local-id="81cb4da4-c11b-4069-b0f7-fd49787d6349"><strong>Petal width</strong> (in cm)</p></li></ul><p local-id="9d782c3c-5e2b-4bff-97f2-441062faf065">The goal is to predict the species of the flower based on these attributes. Because it’s well-structured and simple, the dataset is widely used to test classification algorithms.</p><p local-id="6aa812b0-8237-4695-bfa4-a36ae9e048d4">You can easily find a CSV version of the Iris dataset online on platforms like <a class="external-link" href="http://kaggle.com/" rel="nofollow">Kaggle.com</a>, download it, and include it in your project. Make sure to place it inside the &quot;Resources&quot; folder. The full path from the package should be something like &quot;/Sources/Resources/Iris.csv&quot;.</p><p local-id="cbc8e164-9021-46b4-9c8b-5edf777bf479">Now, in the main.swift file, add the following code to read the Iris dataset and view its content:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import TabularData
+
+let irisURL = Bundle.module.url(forResource: &quot;Iris&quot;, withExtension: &quot;csv&quot;)!
+var dataset = try DataFrame(contentsOfCSVFile: irisURL)
+print(&quot;📚 Loading Dataset...&quot;)
+print(dataset)</pre>
+</div></div><h2 local-id="89fc503b-31a0-4fdd-946e-b2e449114702" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-Preprocessing">Preprocessing</h2><p local-id="4bfc1368-a3b9-4bdf-a3c0-cad552a98400">Once you run the code, you should see a table printed in the console with some rows from the dataset. Each row should have the following columns: Id, SepalLengthCm, SepalWidthCm, PetalLengthCm, PetalWidthCm, and Species.</p><p local-id="46ab68d9-944c-44e2-8cf1-01cfc59c1479">Take a look at the columns. Based on what you’ve learned so far, what should we do at this point? Which columns seem useful for prediction? Should we discard any? Which one should be our target for classification?</p><p local-id="590e6740-64ef-4119-9642-9392dc864d19">After analysis, we can see that our target column is &quot;Species&quot;. It’s a categorical data column where the classes we want to predict are Iris setosa, Iris virginica, and Iris versicolor. To illustrate the transformation of categorical data into numerical data, we will encode these classes using the label encoding technique, where each categorical value is replaced by a unique integer, in alphabetical order.</p><p local-id="d166d472-99c9-4b4c-babb-05d46245481a">Additionally, we can also notice that the &quot;Id&quot; column only serves as a unique identifier for each row and doesn’t influence the value of &quot;Species&quot; in any way. Therefore, it’s considered noise in the prediction process and should be removed.</p><p local-id="7b8c0844-dae6-489b-946b-2b203495272b">To handle both of these preprocessing steps, update the code in the main.swift file with the following snippet:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">///Preprocess dataset
+print(&quot;⏳ Preprocessing dataset to encode label (Species) to numbers and remove Id column...&quot;)
+let labels = [&quot;Iris-setosa&quot;, &quot;Iris-versicolor&quot;, &quot;Iris-virginica&quot;]
+let encodedSpeciesColumn = dataset.rows.compactMap { row in
+    return labels.firstIndex(of: row[&quot;Species&quot;] as! String)
+}
+dataset.removeColumn(&quot;Id&quot;)
+dataset.removeColumn(&quot;Species&quot;)
+dataset.append(column: Column(name: &quot;Species&quot;, contents: encodedSpeciesColumn))
+print(dataset)</pre>
+</div></div><h2 local-id="9cef9c1a-55dd-4e42-8e6c-8080dbb74510" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-Holdout:TrainingandTesting">Holdout: Training and Testing</h2><p local-id="13146b2a-78b7-4a6b-848c-8c527d7fcec3">With our loaded and preprocessed dataset in memory, we’re almost ready to train our model.</p><h3 local-id="101a6eae-104c-448a-bc4e-0464a3e05efa" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-DataSelection">Data Selection</h3><p local-id="e724678d-f5c4-498a-9be6-fbcfee290d8e">As a final step, we need to split the data into training/validation and test sets. To do this, we’ll use the Holdout technique, randomly selecting 70% of the dataset for training/validation and the remaining 30% for testing. Update the code in the main.swift file with the following snippet:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">///Split dataset
+print(&quot;⏳ Splitting dataset into train/test (test will be unused until final evaluation)...&quot;)
+let (train, test) = dataset.randomSplit(by: 0.7)
+print(&quot;Train\\n\\(train)&quot;)
+print(&quot;Test\\n\\(test)&quot;)</pre>
+</div></div><p local-id="5efb6037-ce9d-4e1c-89b2-c71d0c0692bc">In our methodological choice, the training data will be used for training and validation with grid search, while the test data will remain untouched until the final testing and evaluation phase.</p><h2 local-id="6926026d-7690-4ef1-a4e2-0cfc8cc50072" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-Howthemodelworks">How the model works</h2><p local-id="bc8beb22-69b0-475b-a36b-15894c2bf989">Let's now create our first ML model using Swift: the K-Nearest Neighbors. It’s one of the simplest yet most effective classification and regression methods.</p><p local-id="30b883c2-9c83-451a-8f55-cd6d57f27238">During training, KNN simply stores the dataset examples without creating a complex mathematical model. It belongs to the category of instance-based algorithms since it doesn’t build an explicit model during training but rather stores all training data for future predictions.</p><p local-id="28def671-7e61-4f1f-99c6-726da1f1d6b5">During prediction, to classify a new example, KNN calculates the distance between the new point and all points in the training set. The most common distance metric is Euclidean distance, but others like Manhattan or Minkowski can also be used. After computing the distances, the algorithm selects the <strong>k-nearest neighbors</strong> of the new point. The <strong>k</strong> value must be predefined and directly influences the model’s performance. In classification problems, KNN assigns the most common class among the <strong>k neighbors</strong> to the new point. In regression problems, the prediction is made by calculating the average of the values of the neighbors. In our example, we’ll implement classification.</p><p local-id="e4780325-c724-4b2e-9079-e69fc6bc2b0d">To begin, create a new file called KNN.swift and add these imports:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import TabularData 
+import MLX 
+import MLXLinalg</pre>
+</div></div><p local-id="38dbd134-d25e-444a-89fc-6a8b898ff1d3">Specifically for this implementation, we will use the MLX-Swift library to perform matrix calculations of the Euclidean distance between two vectors and simplify the model's workflow. This makes our KNN code in Swift pretty similar to implementations of the same algorithm in other languages that also have libraries with built-in support for mathematical vectors and linear algebra functions.</p><p local-id="b3169763-9483-4221-8a7f-63c40444e612">Now, let's create the KNN class like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class KNN {
+    
+    private let k: Int
+    private var trainedData: MLXArray = MLXArray()
+    
+    init(k: Int) {
+        self.k = k
+    }
+    
+    func fit(train df: DataFrame) {
+        let train = MLXArray.make(from: df)
+        trainedData.update(train)
+    }
+    
+    func predict(test df: DataFrame) -&gt; Double {
+        
+        let columnsCount = trainedData.shape[1]
+        
+        let xTrain = trainedData[.ellipsis, 0..&lt;columnsCount-1]
+        let yTrain = trainedData[.ellipsis, -1].asType(Int.self)
+
+        let test = MLXArray.make(from: df)
+        let xTest = test[.ellipsis, 0..&lt;columnsCount-1]
+        let yTest = test[.ellipsis, -1].asType(Int.self)
+        var predictedLabels = [Int]()
+        
+        for testInstance in xTest {
+            let distances = norm(xTrain - testInstance, axes: [1])
+            let kIndices = argSort(distances)[..&lt;k]
+            let kNearestLabels = yTrain[kIndices]
+            let prediction = {
+                let count = MLXArray.zeros([3])
+                for label in kNearestLabels {
+                    count[label] = count[label] + 1
+                }
+                return count.argMax().item(Int.self)
+            }()
+            predictedLabels.append(prediction)
+        }
+        
+        let predictions = Array(zip(predictedLabels, yTest.asArray(Int.self)))
+        let accuracy = Accuracy.compute(from: predictions)
+        return accuracy
+    }
+    
+}</pre>
+</div></div><p local-id="ed336d43-4aeb-45c0-962c-db66b46ad7d8"><strong>Attributes and Constructor</strong></p><p local-id="1622244f-c005-4b54-8dcb-328700aa47f9"><code>k</code>: Number of nearest neighbors to consider.</p><p local-id="1a364f10-a95d-456d-a1c3-ca72d2957149"><code>trainedData</code>: Training data stored as an MLXArray.</p><p local-id="b5ceedf9-4f02-4413-83be-7a9b00cdac44"><strong>The fit method</strong></p><p local-id="26aad72d-ad04-49af-8121-bf124a00fc81">This method trains the model by converting the training DataFrame into an <code>MLXArray</code> and updating <code>trainedData</code>.</p><p local-id="1be11fb6-b960-42df-a935-b469da2fca88">The <code>MLXArray.make(from:)</code> function is an extension of MLXArray implemented as follows:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import MLX
+import TabularData
+
+extension MLXArray {
+    static func make(from df: DataFrame) -&gt; MLXArray {
+        let flatData = df.rows.map { $0.compactMap { Float(&quot;\\($0!)&quot;) }}.joined()
+        return MLXArray(flatData).reshaped(df.rows.count, df.columns.count)
+    }
+}</pre>
+</div></div><p local-id="d824456a-8660-4441-a07b-2ce19bc51ed5"><strong>The predict method</strong></p><p local-id="d7a30218-18d4-4294-805f-6d6bd21e5c83">This method makes predictions on the test data and calculates accuracy:</p><ul local-id="a0c63e8c-d66c-4e13-b27c-8af7a726114e"><li local-id="0a767ce1-861f-4cfd-932d-2200c39d4e36"><p local-id="e74c144e-2799-4181-b3f9-e522545d9d3d">It separates <code>xTrain</code> (features) and <code>yTrain</code> (labels) from the training data.</p></li><li local-id="87d6a93c-742e-4ea9-baae-aa3c75dee92d"><p local-id="ee8ad2ca-e544-41b4-aa89-0b69f2feae07">It converts the test data into an <code>MLXArray</code> and separates <code>xTest</code> and <code>yTest</code>.</p></li><li local-id="025e36c4-fe01-4eb9-b27f-0443cde20ef7"><p local-id="15f4d989-04c2-4cfc-a409-7aa4b412f7d6">For each test instance, it calculates the Euclidean distance to all training instances.</p></li><li local-id="33d980dc-4bc4-40f0-b8bb-25e6c333dbd0"><p local-id="f45880bc-8de0-4e35-b302-bcc3ad0e9c2f">It finds the <code>k</code>-nearest neighbors and determines the most common label among them.</p></li><li local-id="d114c46c-81af-4d0f-9651-f255dcb7e31c"><p local-id="4378de41-36f2-4e12-be7f-7da4a00b417c">It calculates accuracy by comparing the predictions with the actual labels in <code>yTest</code>. If it’s correct, it counts as a hit. If not, it’s a miss. Accuracy is simply the number of correct predictions divided by the total number of attempts (hits + misses). Its calculation was implemented as a static utility function in a separate file, like this:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+class Accuracy {
+
+    static func compute(from predictions: [(Int, Int)]) -&gt; Double {
+        var hit = 0.0
+        var miss = 0.0
+        predictions.forEach { (predValue, trueValue) in
+            if predValue == trueValue {
+                hit += 1.0
+            } else {
+                miss += 1.0
+            }
+        }
+        let total = hit + miss
+        let accuracy = hit / total
+        return accuracy
+    }
+}</pre>
+</div></div><p local-id="683bcf9f-b92c-4286-af5d-407ff5be6997">Now that we've implemented the training and prediction functions for KNN, we can use them in the main.swift file according to the Holdout method. After splitting the data, insert this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">print(&quot;⏳ Starting Model train/test...&quot;)
+let knn = KNN(k: 3)
+knn.fit(train: DataFrame(train))
+print(&quot;\\t⏳ Testing Model with all test data untouched from initial split...&quot;)
+let accuracy = knn.predict(test: DataFrame(test))
+print(&quot;\\t✅ End of model train and test&quot;)
+print(&quot;\\t🎯 Test accuracy is \\(accuracy*100)%&quot;)</pre>
+</div></div><h2 local-id="27e387bb-ac51-42ee-8414-5f134b9fedc5" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-ThingstoKeepinMindAboutKNN"><strong>Things to Keep in Mind About KNN</strong></h2><ul local-id="50ebd851-2836-42d2-a04c-47cc4ad295dd"><li local-id="ed261801-0982-4a58-a8a1-e0c1cc9f7820"><p local-id="d2dfa1e9-592f-4b17-93f6-2ebb4a37a529"><strong>Pick the right value for k</strong>: Too small, and the model might be too sensitive to noise. Too large, and it might make imprecise classifications.</p></li><li local-id="8e758aaf-0bc4-489f-ac61-856fc24849a3"><p local-id="a48b3002-5e30-4f68-b35a-a60e8a2730bc"><strong>Normalize the data if needed</strong>: Since KNN relies on distance measurements, it's important to normalize or standardize the data properly so that features with different scales don’t distort the results.</p></li><li local-id="daef50e0-bfc3-42d4-a982-1621528580b0"><p local-id="c2b8ad7e-7132-4cc0-b30c-a7b94233a4a7"><strong>Computational performance</strong>: KNN can be slow for large datasets, since it calculates the distance between each test example and every training point.</p></li></ul><h2 local-id="3a3bb125-22bf-4673-a1a2-f63342711cd9" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-Cross-ValidationwithGridSearch"><strong>Cross-Validation with Grid Search</strong></h2><p local-id="148418b9-285e-49e3-9610-b808a77256f5">After using KNN learning how it works, a common question arises: How do we choose the best possible value for k? How many neighbors of my test data should I check to get the best results? The number of neighbors (k) is seemingly arbitrary, and the best choice appears to depend the dataset that is being processed by the model. In machine learning models, this type of &quot;configurable attribute&quot; is called a hyperparameter. To pick the best hyperparameters for each case, we can use the cross-validation with grid search technique.</p><p local-id="08472f2e-f574-4d37-8271-0b367a72079e">Create a new file and define a class called KFold, a common technique in machine learning for evaluating model performance:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import TabularData
+
+class KFold {
+    let k: Int
+    init(k: Int) {
+        self.k = k
+    }
+    
+    func crossValidate(dataframe: DataFrame, closure: (DataFrame, DataFrame) -&gt; Void) {
+        let n = dataframe.rows.count
+        let foldSize = n / k
+        for i in 0..&lt;k {
+            let start = i * foldSize
+            let end = (i + 1) * foldSize
+            let test = DataFrame(dataframe[start..&lt;end])
+            var train = DataFrame(dataframe[0..&lt;start])
+            train.append(DataFrame(dataframe[end..&lt;n]))
+            closure(train, test)            
+        }
+    }
+}</pre>
+</div></div><p local-id="aa74d94f-22a1-4bc7-b3fa-c553e3d37960">The class is initialized with an integer k, which represents the number of folds to split the data into. <strong>Don't confuse this k (fold) with the k (hyperparameter) that represents the number of neighbors analyzed in the KNN model.</strong></p><p local-id="39c3f339-449f-4852-9acd-b6b3f7c51559">Our KFold class will have a method called crossValidate, which takes two parameters: a DataFrame object called dataframe and a closure. The closure is a function that receives two DataFrame objects (representing the training subsets, split into training and testing folds) and performs some operations on them. Here, we’ll run cross-validation, which consists of training the model with the training fold and a specific hyperparameter, then evaluating its performance using the test fold. After many iterations, we’ll be able to determine the best hyperparameter to use in our final model.</p><p local-id="36f9889d-aba4-4966-830e-4824b8441451">Inside the crossValidate method, the total number of rows in the dataframe is determined and stored in the variable n. The size of each fold is calculated by dividing n by k. The method then iterates k times, creating training and test datasets for each fold and executing the closure iteratively.</p><p local-id="be2a670c-7024-4a07-9c7f-80e1ff4d3e89">This approach ensures that every data point is used for testing exactly once and k-1 times for training, providing a solid assessment of the model’s performance.</p><p local-id="1b353b84-c7f8-4f34-b106-d1b4c52c3fad">Now, in the main.swift file, before the Holdout code, we’re going to call the cross-validation with grid search code from our KFold class, iterating multiple times to train, test, and evaluate the KNN model with different configured k neighbors. That way, we can select the best k (hyperparameter) to use next in the Holdout phase.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">///Cross Validation with Grid Search to find best hyperparameter k
+let nSplits = 45
+let kFold = KFold(k: nSplits)
+var bestK = -1
+var bestValidationAccuracy = -1.0
+var validationAccuracy: Double!
+print(&quot;⏳ Starting KFold Cross Validation...&quot;)
+kFold.crossValidate(dataframe: DataFrame(train)) { (cvtrain, cvtest) in
+    // Grid search to find the best K for KNN
+    print(&quot;\\t⏳ Starting Grid Search in new fold...&quot;)
+    for k in 3...10 {
+        let knn = KNN(k: k)
+        knn.fit(train: cvtrain)
+        let accuracy = knn.predict(test: cvtest)
+        print(&quot;\\t\\tK \\(k) resulted in accuracy \\(accuracy*100)%&quot;)
+        validationAccuracy = validationAccuracy == nil ? accuracy : (validationAccuracy + accuracy)/2
+        if accuracy &gt; bestValidationAccuracy {
+            bestValidationAccuracy = accuracy
+            bestK = k
+        }
+    }
+}
+print(&quot;\\t✅ End of Cross Validation with Grid Search!&quot;)
+print(&quot;\\t⭐️ Best K is \\(bestK)!&quot;)
+print(&quot;\\t🎯 Validation accuracy is \\(validationAccuracy!*100)% (average of \\(nSplits) folds)&quot;)</pre>
+</div></div><p local-id="5f1c1372-f4ce-4d13-807c-3aeaefa7bd45">Notice that the number of splits KFold uses directly affects the size of the training and test folds, as well as the number of iterations. Feel free to adjust this number and debug the behavior to understand its impact.</p><p local-id="dad25608-cefa-4201-b9f8-364a75b9a92a">Also, note that the grid search happens inside the cross-validation, with a loop evaluating multiple possible values for the k neighbors hyperparameter. Modify the range of possible values, debug, and analyze the impact of having a larger or smaller k in our case.</p><h2 local-id="77992c57-8d66-4db0-9826-7028117cb8d0" id="HowtoImplementandOptimizeK-NearestNeighbors(KNN)inMLXSwift-Conclusion">Conclusion</h2><p local-id="95d4a9d1-483c-4335-a9b9-9207ed81e176"><strong>K-Nearest Neighbors</strong> is a powerful model because of its simplicity and versatility. Its application in the Iris dataset shows how effective this algorithm can be for classification. However, despite its solid performance in many scenarios, KNN has challenges, such as the need for good data preprocessing and choosing the right K value, which can directly affect results.</p><p local-id="530cfdc5-4a63-47c4-8490-964d3fab2f7a">Implementing KNN in <strong>Swift</strong> using <strong>mlx-swift</strong> shows that the language can be a viable option for developing machine learning models, especially for iOS and macOS applications that require local model processing. With this knowledge, developers can explore other optimization techniques, apply KNN to different datasets, and integrate machine learning models directly into their apps.</p><p local-id="cb1b1d23-e0f3-4526-bb77-66a1095b3746" />

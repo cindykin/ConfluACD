@@ -1,0 +1,242 @@
+<meta charset="utf-8"><h1>08 - TensorFlow and Keras, reading and adapting</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="75325825-177a-33ec-918b-385e6738167e" class="confluenceTable"><tbody><tr data-local-id="a302c913-86e8-3131-b321-9cac49675cbe"><td data-highlight-colour="#f4f5f7" data-local-id="381ae91e-7956-318a-97ad-0787775e9b27" class="confluenceTd"><p local-id="a1ebb69f-0175-309f-a0f3-22ed3f27e659"><strong>Block</strong></p></td><td data-local-id="134b923b-6303-3e92-b1e2-71b5c286b70d" class="confluenceTd"><p local-id="07c8b43f-2479-3d59-b081-831b4df79209"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">BUILD</span> Build</p></td></tr><tr data-local-id="5b2e5836-580a-3b99-b8a3-ce95d57056f5"><td data-highlight-colour="#f4f5f7" data-local-id="f88b8c4e-52eb-30c2-9dd8-a02e0ec8490f" class="confluenceTd"><p local-id="8d686625-07d8-3491-b102-2e90d76103cf"><strong>Builds on</strong></p></td><td data-local-id="896dc8ae-1fe3-39b4-9905-e15f12a7d23f" class="confluenceTd"><p local-id="0e35c945-9004-3527-8b0e-6a5af0f4b698"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745/12+-+Python+for+AI+ML+the+ecosystem+map" data-linked-resource-id="2574450745" data-linked-resource-version="2" data-linked-resource-type="page">Part 1 page 12</a>; pages 05 and 07; code for another platform's API</p></td></tr><tr data-local-id="24eeded5-814d-382b-887c-6a6db980b9a8"><td data-highlight-colour="#f4f5f7" data-local-id="2421163f-e207-35c3-9f9d-80421fc14894" class="confluenceTd"><p local-id="b733abc3-7f3f-310c-afcb-d6203743ee21"><strong>Introduces</strong></p></td><td data-local-id="a2bf6bd5-752a-3b5b-b140-5b9babbfbfbd" class="confluenceTd"><p local-id="627af9c7-27bc-365e-b065-5f42a530314c"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> Keras 3 backends, KERAS_BACKEND, tensorflow-metal status, LiteRT</p></td></tr><tr data-local-id="8152dd36-c85d-315d-994b-8aecceeea0c9"><td data-highlight-colour="#f4f5f7" data-local-id="2940a618-728d-3f64-9dab-744d668c9aae" class="confluenceTd"><p local-id="5941ecfb-5db6-3e17-952c-7c65394d7ec1"><strong>Pipeline stage</strong></p></td><td data-local-id="964a4650-2bab-3110-b5bd-2515aabc7b13" class="confluenceTd"><p local-id="59519b5c-5bbc-3aba-a62d-f3477874a8ad">Training, from code written for TensorFlow</p></td></tr><tr data-local-id="f4c5322e-343c-3dca-a03c-c62d2077d2d3"><td data-highlight-colour="#f4f5f7" data-local-id="d2b0e1c2-b73c-3f49-a838-36d9d3cb26e1" class="confluenceTd"><p local-id="b1ccf46b-8429-3f9e-ae3d-6ef31dfa41a5"><strong>Why it matters for AI</strong></p></td><td data-local-id="35090c58-c5d3-3b9c-b3dc-623ff8925957" class="confluenceTd"><p local-id="9b6b4d37-c2ea-3b1a-90e2-71c1cea8bff9">Many tutorials and Kaggle notebooks use Keras, and TensorFlow has no path to Core AI.</p></td></tr><tr data-local-id="f8ca55ef-8112-3e40-a255-d3f31a270cf2"><td data-highlight-colour="#f4f5f7" data-local-id="5be5b2bb-7ff6-3766-aee1-d48a00fc53c8" class="confluenceTd"><p local-id="fa80793e-e031-3b5d-a50d-43db3815dc08"><strong>Related pages</strong></p></td><td data-local-id="302ecffd-763b-301a-a5f9-b65e241552b9" class="confluenceTd"><p local-id="6c20b74d-0e0a-3f05-adf1-ad804525df1b"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728034315/05+-+PyTorch+on+Apple+silicon" data-linked-resource-id="2728034315" data-linked-resource-version="2" data-linked-resource-type="page">05 - PyTorch on Apple silicon</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728722437/07+-+MLX+and+mlx-lm" data-linked-resource-id="2728722437" data-linked-resource-version="2" data-linked-resource-type="page">07 - MLX and mlx-lm</a></p></td></tr></tbody></table></div><p local-id="056479f3-a655-3c6b-8036-5cca9638b33e"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611555259 {padding: 0px;}
+div.rbtoc1798611555259 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611555259 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611555259'>
+<ul class='toc-indentation'>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-WhereTensorFlowstillappears'>Where TensorFlow still appears</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-TensorFlowandtensorflow-metalonaMac'>TensorFlow and tensorflow-metal on a Mac</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-Keras3isamulti-backendAPI'>Keras 3 is a multi-backend API</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-ReadingaKaggle-stylenotebook'>Reading a Kaggle-style notebook</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-RunningitonthePyTorchbackend'>Running it on the PyTorch backend</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-PortingtoPyTorch'>Porting to PyTorch</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-Thesameclassifierinthreeframeworks'>The same classifier in three frameworks</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-Traps'>Traps</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-Goingfurther'>Going further</a></li>
+<li><a href='#id-08-TensorFlowandKeras,readingandadapting-References'>References</a></li>
+</ul>
+</div><p local-id="30d6570e-56c1-32e7-9215-c39945548365">TensorFlow code is everywhere a student looks for examples, and none of it reaches an Apple runtime directly. Core AI converts only from PyTorch, and <code>coremltools</code> stopped testing TensorFlow past 2.12. Keras 3 is the way across. The same Keras model runs on a PyTorch backend, where it's a <code>torch.nn.Module</code> with PyTorch tensors. This page reads TensorFlow and Keras code, runs it on the PyTorch backend, and ports its weights into a plain PyTorch or MLX module.</p><h2 local-id="8fc5a061-b0bd-3b38-ba77-e7069ae1f0fd" id="id-08-TensorFlowandKeras,readingandadapting-WhereTensorFlowstillappears">Where TensorFlow still appears</h2><div class="table-wrap"><table data-layout="default" data-local-id="60d0b3bd-549e-3c8e-aee2-1810615e10d7" class="confluenceTable"><tbody><tr data-local-id="3a69914e-79c1-3854-8fc1-6dbadd1122e8"><th data-local-id="3a1048e7-dc47-3601-a0de-5cab9b225c7e" class="confluenceTh"><p local-id="cb4acbf2-d50a-3f28-9842-a4a1cac6615a">Where you meet it</p></th><th data-local-id="30362500-7853-3785-848a-b2f858ad357f" class="confluenceTh"><p local-id="d3e1e433-d993-36c5-b8f5-692c9eff718f">What to do with it on this path</p></th></tr><tr data-local-id="f5ef70c6-9021-32df-a5bc-8a185ff611fa"><td data-local-id="728d129e-4be5-391b-aa01-b719bdf100d4" class="confluenceTd"><p local-id="ee99b302-b53b-3ed3-8e43-90a297db7129">Older tutorials/books (2017–2023)</p></td><td data-local-id="90f197e2-11c6-39f2-b77e-1114dbb28d3e" class="confluenceTd"><p local-id="8aa0efc6-d80b-31a0-a971-4c00962ab180">read for the model and data handling, rewrite in Keras 3 or PyTorch</p></td></tr><tr data-local-id="d6976403-0818-3b00-8d74-08963fa218da"><td data-local-id="26c635ef-fee1-3007-be39-6031716947d3" class="confluenceTd"><p local-id="16d556e2-d9c9-3fd7-baee-f45f93f79619">Kaggle notebooks</p></td><td data-local-id="99b55184-19a5-3e7c-9336-4b4be19a48dd" class="confluenceTd"><p local-id="388d4ba1-66ac-3a94-a5c5-c48757de2cd9">run on the Keras PyTorch backend after small edits</p></td></tr><tr data-local-id="b20ca7a2-8947-3721-a243-2f44904e8ffe"><td data-local-id="97e9b6bd-19ae-3517-8b80-9247f4d7e795" class="confluenceTd"><p local-id="e6923b3d-15c5-3276-b25e-7d853fd7be52">Production systems (<code>SavedModel</code>, TF Serving)</p></td><td data-local-id="4a88364f-fcf6-39d8-a5dc-a817bd783470" class="confluenceTd"><p local-id="77028152-44c3-3cee-9148-97270f832f86">port the architecture to PyTorch, move weights as arrays</p></td></tr><tr data-local-id="dd6b6560-1e4a-31f2-9aab-7bc0eb5b7dab"><td data-local-id="3e9c4bb9-6716-3153-b348-1c0465608c39" class="confluenceTd"><p local-id="c2a6cbb9-9696-3faa-8afb-d5127bbf9ce1">Mobile/embedded (<code>.tflite</code>)</p></td><td data-local-id="5616efee-56e5-35bf-9e0b-fee9bdcaa220" class="confluenceTd"><p local-id="89f6a0fa-30d4-3491-87b1-188a297f9be2">that's now LiteRT (<code>ai-edge-litert</code>), not an Apple runtime</p></td></tr><tr data-local-id="2ae4a2a7-ba47-313c-88bf-5c82ec67ce9c"><td data-local-id="60d4233a-1ae9-3f25-8070-8cd6b28a7cdb" class="confluenceTd"><p local-id="4e7da3d0-a480-3aba-b389-615a8617cd7d">Pretrained Kaggle models</p></td><td data-local-id="f075a6e1-b306-3226-9367-8969821040ce" class="confluenceTd"><p local-id="251b68d9-4ec6-3c6d-9717-693357bdfe96">prefer the PyTorch/safetensors variant when one exists</p></td></tr></tbody></table></div><p local-id="ed1cfa56-a167-3a2d-97af-9f8273f19bd8">Two names moved: <code>tf.lite</code> is now Google's LiteRT, and <code>tf.keras</code> is no longer its own library. Since TensorFlow 2.16, <code>tf.keras</code> *is* Keras 3. Code that still needs <code>tf-keras</code> and <code>TF_USE_LEGACY_KERAS=1</code> predates 2024.</p><h2 local-id="9b8339c7-5c61-3b7d-9e64-dbb9b1fbfef9" id="id-08-TensorFlowandKeras,readingandadapting-TensorFlowandtensorflow-metalonaMac">TensorFlow and tensorflow-metal on a Mac</h2><p local-id="e5674fc4-3049-3a4b-8022-716486f1a06b">TensorFlow's macOS wheels are CPU-only. Apple silicon has no official GPU support. GPU acceleration used to come from Apple's <code>tensorflow-metal</code> plug-in, whose last release (1.2.0) shipped January 2025. It has no Python 3.13 wheel, and its own compatibility table stops at TensorFlow 2.18. A current TensorFlow next to that plug-in is an untested combination. On this path, skip it entirely. Run Keras on the PyTorch backend instead, which reaches the GPU through <code>mps</code> via PyTorch. Conversion closes the remaining door anyway. <code>coremltools</code> tests TensorFlow only up to 2.12, and Core AI's own conversion starts from a PyTorch <code>ExportedProgram</code>. Every current path to an Apple runtime goes through PyTorch first.</p><h2 local-id="a006ed8a-968d-3be2-9c61-fce7e259fe21" id="id-08-TensorFlowandKeras,readingandadapting-Keras3isamulti-backendAPI">Keras 3 is a multi-backend API</h2><p local-id="7167096e-85a4-3930-9772-0827954d22e1">Keras 3 runs on one of several backends (TensorFlow, JAX, PyTorch, OpenVINO for inference only), chosen once per process, from <code>KERAS_BACKEND</code> or <code>keras.json</code>. The default is <code>tensorflow</code>. Set the variable before the first <code>import keras</code>, not after:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import os
+
+os.environ[&quot;KERAS_BACKEND&quot;] = &quot;torch&quot;   # must run before the first `import keras`
+
+import keras
+
+print(keras.backend.backend())          # torch</pre>
+</div></div><p local-id="1be74476-4392-3f3b-99e9-cad0b6cef9f6">With TensorFlow not installed and no backend set, the failure is immediate:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">  File &quot;.../keras/src/tree/optree_impl.py&quot;, line 13, in &lt;module&gt;
+    from tensorflow.python.trackable.data_structures import ListWrapper
+ModuleNotFoundError: No module named &#39;tensorflow&#39;</pre>
+</div></div><p local-id="437f4292-7c2d-35b2-bee3-67c07c976a66">A notebook is the dangerous case. A later cell that sets <code>KERAS_BACKEND</code> after an earlier cell already imported Keras changes nothing for the rest of the session. Set it in the shell or the first line of the script, then confirm with <code>keras.backend.backend()</code>. On the torch backend, Keras also picks its device at import (<code>mps</code> when available, otherwise <code>cuda</code>, then <code>cpu</code>), so Keras code runs on the GPU with no code change on Apple silicon.</p><h2 local-id="097e693a-a27f-3484-9a34-73c46c0f4918" id="id-08-TensorFlowandKeras,readingandadapting-ReadingaKaggle-stylenotebook">Reading a Kaggle-style notebook</h2><p local-id="beddedf8-1c07-37fa-8680-4e3291ce2f29">A typical TensorFlow/Keras classifier notebook, shown for reading (not run, since TensorFlow isn't installed on this path):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+print(tf.config.list_physical_devices(&quot;GPU&quot;))
+tf.config.experimental.set_memory_growth(tf.config.list_physical_devices(&quot;GPU&quot;)[0], True)
+
+train_ds = (
+    tf.data.Dataset.from_tensor_slices((x_train, y_train))
+    .shuffle(10_000)
+    .batch(64)
+    .prefetch(tf.data.AUTOTUNE)
+)
+val_ds = tf.data.Dataset.from_tensor_slices((x_val, y_val)).batch(64)
+
+normalizer = layers.Normalization()
+normalizer.adapt(x_train)
+
+model = keras.Sequential([
+    keras.Input(shape=(20,)),
+    normalizer,
+    layers.Dense(64, activation=&quot;relu&quot;),
+    layers.Dropout(0.2),
+    layers.Dense(3, activation=&quot;softmax&quot;),
+])
+model.compile(optimizer=&quot;adam&quot;, loss=&quot;sparse_categorical_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
+model.fit(
+    train_ds, validation_data=val_ds, epochs=30,
+    callbacks=[keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)],
+)
+model.evaluate(x_test, y_test)
+model.save(&quot;model.h5&quot;)</pre>
+</div></div><p local-id="82e7ea40-e530-3b42-ba02-574077c53bf4">Most of it needs no change: <code>keras.Sequential</code>, <code>Dense</code>, <code>Dropout</code>, <code>compile</code>/<code>fit</code>/<code>evaluate</code>, <code>EarlyStopping</code> all run unchanged on any backend. What does need a swap: <code>tf.data.Dataset</code> pipelines become plain NumPy arrays or a <code>torch.utils.data.DataLoader</code>. <code>@tf.function</code> and <code>tf.GradientTape</code> custom loops get rewritten as <code>loss.backward()</code> / <code>optimizer.step()</code>. <code>model.save(&quot;model.h5&quot;)</code> becomes <code>model.save(&quot;model.keras&quot;)</code>. One silent trap: <code>fit(..., validation_split=0.2)</code> takes the *last* fraction of the arrays, before any shuffling. A notebook whose rows are sorted by label validates on one label only. Shuffle with a seed first.</p><h2 local-id="9821e44a-9be5-3010-b207-e6145236cac4" id="id-08-TensorFlowandKeras,readingandadapting-RunningitonthePyTorchbackend">Running it on the PyTorch backend</h2><p local-id="994ad6aa-b498-3d31-ac43-dafc717f750e">The adapted notebook, with a synthetic stand-in for the Kaggle data:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import os
+
+os.environ[&quot;KERAS_BACKEND&quot;] = &quot;torch&quot;
+
+import keras
+import numpy as np
+
+rng = np.random.default_rng(0)
+centers = rng.normal(0, 1.0, size=(3, 20))
+y = rng.integers(0, 3, size=3000)
+x = (centers[y] + rng.normal(0, 1.5, size=(3000, 20))).astype(&quot;float32&quot;)
+x_train, y_train, x_test, y_test = x[:2400], y[:2400], x[2400:], y[2400:]
+
+keras.utils.set_random_seed(0)
+model = keras.Sequential([
+    keras.Input(shape=(20,)),
+    keras.layers.Normalization(name=&quot;norm&quot;),
+    keras.layers.Dense(64, activation=&quot;relu&quot;, name=&quot;hidden&quot;),
+    keras.layers.Dropout(0.2),
+    keras.layers.Dense(3, name=&quot;logits&quot;),
+])
+model.get_layer(&quot;norm&quot;).adapt(x_train)
+model.compile(
+    optimizer=keras.optimizers.Adam(1e-3),
+    loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=[&quot;accuracy&quot;],
+)
+model.fit(
+    x_train, y_train, validation_split=0.2, epochs=30, batch_size=64, verbose=0,
+    callbacks=[keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)],
+)
+loss, accuracy = model.evaluate(x_test, y_test, verbose=0)
+model.save(&quot;classifier.keras&quot;)</pre>
+</div></div><p local-id="c5699727-30a3-3b63-bf1e-a15e19ee55ce">Three checks confirm where it actually ran:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+
+print(keras.backend.backend())                         # torch
+print(model.get_layer(&quot;hidden&quot;).kernel.value.device)   # mps:0
+print(isinstance(model, torch.nn.Module))              # True</pre>
+</div></div><p local-id="881fc77b-87e3-3990-a33c-d427a435c376">On the torch backend every Keras layer is a <code>torch.nn.Module</code> and every variable a <code>torch.nn.Parameter</code>.</p><h2 local-id="49859a3a-8584-34c9-93c2-e9424ca2d792" id="id-08-TensorFlowandKeras,readingandadapting-PortingtoPyTorch">Porting to PyTorch</h2><p local-id="82a92960-73aa-3eda-88b8-d059e656c320">The port has two parts: a PyTorch module with the same computation, and a weight copy that respects each framework's layout. Reading weights from the live Keras model by layer name survives format changes that break the saved HDF5 file's internal paths:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+from safetensors.torch import load_file, save_file
+from torch import nn
+
+
+class Classifier(nn.Module):
+    def __init__(self, n_features: int = 20, hidden: int = 64, n_classes: int = 3):
+        super().__init__()
+        self.register_buffer(&quot;mean&quot;, torch.zeros(n_features))
+        self.register_buffer(&quot;variance&quot;, torch.ones(n_features))
+        self.hidden = nn.Linear(n_features, hidden)
+        self.dropout = nn.Dropout(0.2)
+        self.logits = nn.Linear(hidden, n_classes)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        x = (x - self.mean) / torch.sqrt(torch.clamp(self.variance, min=1e-7))
+        x = self.dropout(torch.relu(self.hidden(x)))
+        return self.logits(x)
+
+
+def to_torch(v) -&gt; torch.Tensor:
+    return torch.from_numpy(keras.ops.convert_to_numpy(v)).reshape(v.shape)
+
+
+norm, hidden, logits = (model.get_layer(n) for n in (&quot;norm&quot;, &quot;hidden&quot;, &quot;logits&quot;))
+state = {
+    &quot;mean&quot;: to_torch(norm.mean).reshape(-1),
+    &quot;variance&quot;: to_torch(norm.variance).reshape(-1),
+    &quot;hidden.weight&quot;: to_torch(hidden.kernel).T.contiguous(),   # Keras (in, out) to PyTorch (out, in)
+    &quot;hidden.bias&quot;: to_torch(hidden.bias),
+    &quot;logits.weight&quot;: to_torch(logits.kernel).T.contiguous(),
+    &quot;logits.bias&quot;: to_torch(logits.bias),
+}
+save_file(state, &quot;classifier.safetensors&quot;)
+
+port = Classifier()
+print(port.load_state_dict(load_file(&quot;classifier.safetensors&quot;)))   # &lt;All keys matched successfully&gt;
+port.eval()</pre>
+</div></div><p local-id="ee6e9c52-f177-39fc-b468-f308e77f440d">Then check that the port actually matches, on fixed inputs, in inference mode:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import numpy as np
+
+with torch.no_grad():
+    expected = keras.ops.convert_to_numpy(model(x_test, training=False))
+    actual = port(torch.from_numpy(x_test)).numpy()
+print(np.abs(expected - actual).max(), (expected.argmax(1) == actual.argmax(1)).mean())</pre>
+</div></div><p local-id="37615a9e-a530-3ee1-b721-3f629c848dd6">In this run, the largest absolute difference was 1.9e-6 with <code>port.eval()</code> called, and the agreement dropped to 0.985 top-label agreement when it wasn't, because dropout stayed active. The comparison runs against the source model's outputs. Checked against the test labels instead, a silent layout bug looks like ordinary accuracy loss.</p><p local-id="4f952897-8293-38b2-b1cb-e74b998dde5a">A dense layer's kernel transpose is the simple case. Convolutions need a permute, recurrent layers need their gates reordered, batch norm needs a different momentum convention. The parity check above is the only thing that catches a shape-compatible but wrong copy.</p><p local-id="a87eca38-00d5-323a-b430-c25378185442">Once the module is plain PyTorch, the rest of the material applies, including <code>torch.export</code> with a dynamic batch dimension for <code>coreai-torch</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">batch = torch.export.Dim(&quot;batch&quot;, min=1, max=1024)
+exported = torch.export.export(port, (torch.from_numpy(x_test[:4]),), dynamic_shapes={&quot;x&quot;: {0: batch}})
+print([spec.arg.name for spec in exported.graph_signature.input_specs])
+# [&#39;p_hidden_weight&#39;, &#39;p_hidden_bias&#39;, &#39;p_logits_weight&#39;, &#39;p_logits_bias&#39;, &#39;b_mean&#39;, &#39;b_variance&#39;, &#39;x&#39;]</pre>
+</div></div><h2 local-id="9f4b63ba-324e-38df-b709-132f16875b86" id="id-08-TensorFlowandKeras,readingandadapting-Thesameclassifierinthreeframeworks">The same classifier in three frameworks</h2><p local-id="0ab00d94-de3d-385a-8bbf-2012cffff9a2">Keras hides the training loop. PyTorch and MLX make it explicit. Same head (dense, ReLU, dropout, dense to logits):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">model = keras.Sequential([
+    keras.Input(shape=(20,)),
+    keras.layers.Dense(64, activation=&quot;relu&quot;),
+    keras.layers.Dropout(0.2),
+    keras.layers.Dense(3),
+])
+model.compile(
+    optimizer=keras.optimizers.Adam(1e-3),
+    loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+)
+model.fit(x_train, y_train, batch_size=64, epochs=5)</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+from torch import nn
+
+device = torch.device(&quot;mps&quot; if torch.backends.mps.is_available() else &quot;cpu&quot;)
+model = nn.Sequential(nn.Linear(20, 64), nn.ReLU(), nn.Dropout(0.2), nn.Linear(64, 3)).to(device)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+loss_fn = nn.CrossEntropyLoss()
+
+
+def train_step(xb: torch.Tensor, yb: torch.Tensor) -&gt; float:
+    model.train()
+    optimizer.zero_grad(set_to_none=True)
+    loss = loss_fn(model(xb), yb)
+    loss.backward()
+    optimizer.step()
+    return loss.item()</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+import mlx.nn as nn
+import mlx.optimizers as optim
+
+model = nn.Sequential(nn.Linear(20, 64), nn.ReLU(), nn.Dropout(0.2), nn.Linear(64, 3))
+optimizer = optim.Adam(learning_rate=1e-3)
+
+
+def loss_of(model, xb, yb):
+    return nn.losses.cross_entropy(model(xb), yb, reduction=&quot;mean&quot;)
+
+
+loss_and_grad = nn.value_and_grad(model, loss_of)
+
+
+def train_step(xb: mx.array, yb: mx.array) -&gt; float:
+    model.train()
+    loss, grads = loss_and_grad(model, xb, yb)
+    optimizer.update(model, grads)
+    mx.eval(model.parameters(), optimizer.state)
+    return loss.item()</pre>
+</div></div><p local-id="6e95b298-ece0-35d1-a611-bcfb1338e2ed">Because MLX's <code>Linear</code> stores weight as <code>(out, in)</code>, same as PyTorch, the safetensors file written for the PyTorch port loads unchanged into an MLX module with matching attribute names:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import mlx.core as mx
+import mlx.nn as nn
+
+
+class MLXClassifier(nn.Module):
+    def __init__(self, n_features: int = 20, hidden: int = 64, n_classes: int = 3):
+        super().__init__()
+        self.mean = mx.zeros((n_features,))
+        self.variance = mx.ones((n_features,))
+        self.hidden = nn.Linear(n_features, hidden)
+        self.dropout = nn.Dropout(0.2)
+        self.logits = nn.Linear(hidden, n_classes)
+
+    def __call__(self, x: mx.array) -&gt; mx.array:
+        x = (x - self.mean) / mx.sqrt(mx.maximum(self.variance, 1e-7))
+        return self.logits(self.dropout(nn.relu(self.hidden(x))))
+
+
+mlx_model = MLXClassifier()
+mlx_model.load_weights(&quot;classifier.safetensors&quot;)   # same keys: mean, variance, hidden.weight, ...
+mlx_model.eval()</pre>
+</div></div><p local-id="5b241fb5-d786-322a-a614-34e4224e8754">In this run the MLX outputs differed from a float64 reference by 1.5e-2 (larger than PyTorch's 2e-6) because <code>MLX_ENABLE_TF32</code> defaults to on, trading precision for speed on matmul-unit hardware. Setting <code>MLX_ENABLE_TF32=0</code> brought the difference down to 2.4e-6, with top-label agreement unchanged at 1.0 either way.</p><h2 local-id="fc8a0c31-5de9-3425-955f-20e8ab57cbdf" id="id-08-TensorFlowandKeras,readingandadapting-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="2a6daeb2-9925-3faf-98e6-f6537620876c" class="confluenceTable"><tbody><tr data-local-id="3142de68-80ef-3604-ad62-69c9878d053a"><th data-highlight-colour="#ffebe6" data-local-id="469f7852-6320-3a80-9d49-15d887aacbcf" class="confluenceTh"><p local-id="b6821e95-cb0a-35af-a36c-65e47e6bf9d9">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="041c5bb3-8b68-34c0-b917-43e3f5e6b638" class="confluenceTh"><p local-id="a902cf18-ce77-3af6-b2cc-818ecc19aa27">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="681b7029-cd2d-341b-bb58-f88874dd48fd" class="confluenceTh"><p local-id="35cd7fb5-b59d-32c2-a6a2-8fcbd242e4c2">How to spot it in code</p></th></tr><tr data-local-id="a25c9a3f-ff12-3c9f-a9b9-fa4b22fda74e"><td data-highlight-colour="#f4f5f7" data-local-id="fcd4f8ea-6a51-3038-8bfc-d1cef16f6de0" class="confluenceTd"><p local-id="d947592f-fac8-348b-90fd-f94379e00645"><code>tensorflow-metal</code> gives TensorFlow a GPU on a current Mac</p></td><td data-local-id="00654bac-4168-3c9f-805b-d4e2a245918f" class="confluenceTd"><p local-id="902fbbfd-cd60-3f7a-bc24-f717cbd942d6">No release since January 2025, no Python 3.13 wheel, no tested TensorFlow after 2.18</p></td><td data-local-id="6f394831-32c8-33cf-b9ca-209d119d32b7" class="confluenceTd"><p local-id="e95efde5-02ea-3067-a3b6-2c5d5619a7bb"><code>pip install tensorflow-metal</code> next to Python 3.13 or <code>tensorflow&gt;=2.19</code></p></td></tr><tr data-local-id="9ba50963-7818-366a-a6c3-8dd21d95604e"><td data-highlight-colour="#f4f5f7" data-local-id="c0441238-62b5-3960-a6c6-45e818e35332" class="confluenceTd"><p local-id="88a52b7d-e963-3d47-83ee-cf71b83c43b0">Setting <code>KERAS_BACKEND</code> anywhere in the script works</p></td><td data-local-id="b7339e25-0370-3358-9cbd-19c16b1620d5" class="confluenceTd"><p local-id="835c2f5d-9432-3e01-bb62-ca9390e3acce">The backend is fixed at <code>import keras</code>; later changes are ignored</p></td><td data-local-id="98f06055-b95e-3bd3-83f8-c5d73b84a4fd" class="confluenceTd"><p local-id="6e692ae2-1213-3033-a99f-6c175ea9f1a3"><code>os.environ[&quot;KERAS_BACKEND&quot;]</code> below an <code>import keras</code>, or in a later notebook cell</p></td></tr><tr data-local-id="cdf5067a-7a4b-3699-938c-c2f88d2e6f5e"><td data-highlight-colour="#f4f5f7" data-local-id="857ab622-f273-399f-8a4a-4177932e87d4" class="confluenceTd"><p local-id="fec02be6-2485-3e2d-9966-8d4949065b1b">Keras without TensorFlow falls back to another backend</p></td><td data-local-id="1c481ee1-9cfb-3da8-9311-7d66df0d6e75" class="confluenceTd"><p local-id="757990b3-777a-3aec-a2cc-bfbb71e3a730">The default backend is <code>tensorflow</code>; the import fails</p></td><td data-local-id="68b17f18-5f71-3fba-9556-48e14b9557a5" class="confluenceTd"><p local-id="d92523be-fb04-3bd3-b91f-2ebb02413d07">No <code>KERAS_BACKEND</code> in the environment and no <code>backend</code> in <code>keras.json</code></p></td></tr><tr data-local-id="9aadc30f-794d-39ce-83f7-6fca058dc61e"><td data-highlight-colour="#f4f5f7" data-local-id="d9c5e7eb-15fa-342b-b7ff-e21e75840810" class="confluenceTd"><p local-id="1efacc5a-7b6e-33d2-b643-056b5efb84f6">A model trained in TensorFlow can ship on Core AI</p></td><td data-local-id="14268457-83c2-349a-b38f-0978a3bcc005" class="confluenceTd"><p local-id="0aba99de-f6c1-3a74-91fd-3b2dba61a865">Core AI converts from PyTorch only; coremltools tests TensorFlow up to 2.12</p></td><td data-local-id="e37ef3c6-18c8-3eca-9271-aaffb23db614" class="confluenceTd"><p local-id="0c79b18a-b656-350f-80fd-6eb5e806382c">A plan with &quot;train in TF, convert later&quot; and an iOS 27 target</p></td></tr><tr data-local-id="a87562f7-5350-379b-a6a3-073b4d789b71"><td data-highlight-colour="#f4f5f7" data-local-id="169dbcd5-4b30-3577-a1ad-bb2141de4c1e" class="confluenceTd"><p local-id="4cbfe28b-ef28-3adf-8640-1f460462436c">Copying Keras weights into PyTorch is a shape match</p></td><td data-local-id="614a87c4-8c81-30a6-8777-5e26a8eb11c8" class="confluenceTd"><p local-id="e75c59cf-42fc-37e0-a4a7-f01f7320b70c">Dense kernels need a transpose, Conv kernels a permute, GRU gates a reorder, BatchNorm a different momentum</p></td><td data-local-id="3cf8562a-9a92-3640-a874-483b712452ce" class="confluenceTd"><p local-id="7db0721e-042b-39f6-92ef-e9ab46b3fd4f"><code>load_state_dict</code> from Keras arrays with no <code>.T</code> or <code>permute</code>, and no parity check</p></td></tr><tr data-local-id="8f9114f9-3d65-3466-974a-55e5a37154c9"><td data-highlight-colour="#f4f5f7" data-local-id="420d7d65-41ad-3915-bc13-7d2277e5c672" class="confluenceTd"><p local-id="3ed10364-b782-32d9-b3f8-52c16b72b093">Weight names in <code>.weights.h5</code> are the layer names</p></td><td data-local-id="db547a52-ceec-3058-aed2-a49ca0d34634" class="confluenceTd"><p local-id="1d5daae5-5406-387a-ab2b-d7fa00593962">Paths are class based (<code>layers/dense_1/vars/0</code>) and include optimizer state</p></td><td data-local-id="f762fd2a-3be5-39e4-b8c5-c1a92189b0dd" class="confluenceTd"><p local-id="8939541b-2f1c-3a6f-912c-b91b1ccc9e31">Code that indexes the HDF5 file with <code>name=</code> strings from the model definition</p></td></tr><tr data-local-id="fa525a8d-7d8c-3502-bf0d-a75b2af058fc"><td data-highlight-colour="#f4f5f7" data-local-id="43ddb51d-39fc-36b8-b855-b9899ba0234a" class="confluenceTd"><p local-id="eb5770de-5e54-33f5-b1f5-03722d060ccf">The port gives the same outputs</p></td><td data-local-id="c2a736eb-e8f0-347b-93b0-0a24e2fcc6d3" class="confluenceTd"><p local-id="d357e339-0f02-343d-9fc7-e47f344d7c5c">Without <code>eval()</code>, dropout stays active and predictions drift slightly</p></td><td data-local-id="6aae3902-cc85-303d-88b6-a217117b208d" class="confluenceTd"><p local-id="321e8a67-7187-3b8f-9440-0aca46d8165e">No <code>model.eval()</code> before comparing or exporting</p></td></tr><tr data-local-id="82b26d02-aec1-343d-9f0f-b7ded522b3f6"><td data-highlight-colour="#f4f5f7" data-local-id="b09540a9-7139-3779-8b1b-4f120606f431" class="confluenceTd"><p local-id="cb067344-33fe-3416-b192-4756b90ff4dc"><code>validation_split</code> holds out a random sample</p></td><td data-local-id="0bdd2a90-5fc1-3a4e-8957-0628b1de88f3" class="confluenceTd"><p local-id="92a4ed01-40c7-3d45-981b-e451de4d3edc">It takes the last rows of the arrays, before shuffling</p></td><td data-local-id="d01776d2-d7fc-332b-af4e-b640fc65069b" class="confluenceTd"><p local-id="74fd2897-4c0c-3a4e-820c-2acd63dd87a3"><code>fit(..., validation_split=0.2)</code> on arrays sorted by label or time</p></td></tr><tr data-local-id="f01eb861-d2a0-36f5-9ef8-c8fa21658b52"><td data-highlight-colour="#f4f5f7" data-local-id="16ad1aa7-5f91-334b-93fa-8e56fca4c187" class="confluenceTd"><p local-id="7bde198f-d72f-319c-a4eb-f837d1c5b986">float32 parity is about 1e-6 everywhere</p></td><td data-local-id="2482a9c8-6bb8-334a-a511-6791709260f8" class="confluenceTd"><p local-id="57b11c89-b330-39c9-a4b2-671188a1f965">MLX on recent GPUs uses reduced precision matmul by default; differences near 1e-2</p></td><td data-local-id="e76b0d7c-1298-3f36-bc4b-7134bf6d68c5" class="confluenceTd"><p local-id="03ff439a-7381-39bd-a22a-e3038b30c6b5">Parity failures that appear on one Mac and not another</p></td></tr></tbody></table></div><h2 local-id="2df737cd-efcf-3974-91c1-fe60c82b6a4a" id="id-08-TensorFlowandKeras,readingandadapting-Goingfurther">Going further</h2><ul local-id="5d0ba977-2ff9-3cc5-abba-7d26703bb29f"><li local-id="6110116f-a521-354f-8388-58f6ae11a38e"><p local-id="c450f367-abbd-3ad9-a9a1-6911ffb265ea">The Keras guide &quot;Writing a training loop from scratch in PyTorch&quot; shows a Keras model trained by a PyTorch loop, the middle step between <code>fit</code> and a full port.</p></li><li local-id="5ae51d6b-3891-312d-85d2-d8a892f5e434"><p local-id="69e93a4a-e4f4-3fe7-b61b-d5faa9c091dc"><code>keras.layers.TorchModuleWrapper</code> goes the other way: it wraps an existing <code>torch.nn.Module</code> as a Keras layer on the torch backend.</p></li><li local-id="62cfa4c8-03d6-345b-8cc6-e3793e73b557"><p local-id="c3b8d598-b59f-33c4-9a53-757d8ccb51c7">Keras Hub (<code>keras-hub</code>) publishes pretrained models whose weights are backend independent; for a model that exists both there and on the Hugging Face Hub, compare the licenses and prefer the safetensors release.</p></li><li local-id="bb9205c0-b859-3169-badb-ee704adeb0d3"><p local-id="6e225e98-5a9d-3dfd-bdcc-70fb853d2a62">LiteRT's documentation covers converting PyTorch models to <code>.tflite</code> with <code>ai-edge-torch</code> for Android; it is the counterpart of this material's Apple path, not part of it.</p></li><li local-id="71597ee3-b621-3b67-b581-522f5b12d21c"><p local-id="f3ab01e9-e868-3ffc-aa08-2d3427c0730a">MLX's &quot;Numerical Precision&quot; page lists every setting that trades float32 accuracy for speed, including Winograd convolutions.</p></li></ul><h2 local-id="5b1bae69-63d6-3daf-a81a-62d4b0d8b15a" id="id-08-TensorFlowandKeras,readingandadapting-References">References</h2><ol start="1" local-id="d436ce8a-e6bb-35b5-b102-9e5cab5a6c48"><li local-id="0b385a08-9ee9-3634-b8fc-67c5a0849581"><p local-id="ea7a7684-d57c-34ee-a584-eec7842a4bd4">PyPI. tensorflow release history. 2.21.0 as latest stable, 2.22.0rc0, macOS arm64 wheels for cp310 to cp313. <a class="external-link" href="https://pypi.org/project/tensorflow/#history" rel="nofollow">https://pypi.org/project/tensorflow/#history</a></p></li><li local-id="d536e38d-5d99-33f0-a16e-c4ad51e8a538"><p local-id="5033978e-a80f-3fff-903f-3b9799e1b271">TensorFlow. &quot;Install TensorFlow with pip&quot;. macOS arm64 CPU only, no official GPU support for macOS. <a class="external-link" href="https://www.tensorflow.org/install/pip" rel="nofollow">https://www.tensorflow.org/install/pip</a></p></li><li local-id="12b687aa-beae-35e7-a9dc-51d7d0e735b4"><p local-id="d7fcb61c-bc89-3b9a-b345-be177f2de9c0">TensorFlow. Release notes, section 2.16.1. Keras 3 as the default <code>tf.keras</code>; <code>tf-keras</code> and <code>TF_USE_LEGACY_KERAS</code> for Keras 2. <a class="external-link" href="https://github.com/tensorflow/tensorflow/blob/master/RELEASE.md" rel="nofollow">https://github.com/tensorflow/tensorflow/blob/master/RELEASE.md</a></p></li><li local-id="673b09bd-6ba4-39c1-802e-bebde0981296"><p local-id="cc95dcc3-781e-32cd-a6c5-6b60d834443c">PyPI. tensorflow-metal. Version 1.2.0, its upload date, wheel tags, and the compatibility table. <a class="external-link" href="https://pypi.org/project/tensorflow-metal/" rel="nofollow">https://pypi.org/project/tensorflow-metal/</a></p></li><li local-id="3f26cc10-530c-3560-a69e-7d6db0026b4e"><p local-id="b4871cf8-b880-3a1b-bf85-c23cdf1241fb">Apple. &quot;Get started with tensorflow-metal&quot;. Requirements and install steps; no maintenance statement. <a class="external-link" href="https://developer.apple.com/metal/tensorflow-plugin/" rel="nofollow">https://developer.apple.com/metal/tensorflow-plugin/</a></p></li><li local-id="f0e6077b-14ec-3294-bb49-5d3bc9d3d646"><p local-id="29de14d8-5437-37f8-b5ab-baccc42110d7">Apple (coremltools). <code>_deps/__init__.py</code> at 9.0. <code>_TF_2_MAX_VERSION = &quot;2.12.0&quot;</code>. <a class="external-link" href="https://github.com/apple/coremltools/blob/9.0/coremltools/_deps/__init__.py" rel="nofollow">https://github.com/apple/coremltools/blob/9.0/coremltools/_deps/__init__.py</a></p></li><li local-id="721f148c-8499-350f-a545-1b2130e815b5"><p local-id="3a07d10a-fb8c-3c8b-8728-bbe58477d0ea">Apple (coremltools). &quot;Converting from TensorFlow 2&quot;. The guide marked tested with TensorFlow 2.6.2. <a class="external-link" href="https://apple.github.io/coremltools/docs-guides/source/tensorflow-2.html" rel="nofollow">https://apple.github.io/coremltools/docs-guides/source/tensorflow-2.html</a></p></li><li local-id="1d6a7b38-df67-3867-bc76-3d5979038861"><p local-id="4843164f-278b-32fe-be53-511e5c893350">Apple. WWDC26 session 325. Core AI conversion from a PyTorch exported program through <code>coreai-torch</code>. <a class="external-link" href="https://developer.apple.com/videos/play/wwdc2026/325" rel="nofollow">https://developer.apple.com/videos/play/wwdc2026/325</a></p></li><li local-id="e3af8a8b-d30a-3986-b27a-6900d22bb0fa"><p local-id="1e37f310-b8ec-3315-9609-374d2ee7352e">Keras. README at v3.15.1. Backends, <code>KERAS_BACKEND</code>, <code>keras.json</code>, the default backend, minimum backend versions. <a class="external-link" href="https://github.com/keras-team/keras/blob/v3.15.1/README.md" rel="nofollow">https://github.com/keras-team/keras/blob/v3.15.1/README.md</a></p></li><li local-id="96c0a692-7601-3f18-86f8-a438aafad6ef"><p local-id="b57743cb-7ced-365e-8301-8d0a46f3717a">Keras. <code>keras/src/backend/config.py</code> at v3.15.1. Backend selection at import, <code>KERAS_HOME</code>, writing <code>keras.json</code>. <a class="external-link" href="https://github.com/keras-team/keras/blob/v3.15.1/keras/src/backend/config.py" rel="nofollow">https://github.com/keras-team/keras/blob/v3.15.1/keras/src/backend/config.py</a></p></li><li local-id="64c4f675-fefc-3976-bc14-7ae954e4ad59"><p local-id="be972a49-824a-38e6-8e5d-ffc00f0833fd">Keras. <code>keras/src/backend/torch/core.py</code> at v3.15.1. Device selection with <code>KERAS_TORCH_DEVICE</code> and <code>mps</code>. <a class="external-link" href="https://github.com/keras-team/keras/blob/v3.15.1/keras/src/backend/torch/core.py" rel="nofollow">https://github.com/keras-team/keras/blob/v3.15.1/keras/src/backend/torch/core.py</a></p></li><li local-id="592b8450-2e74-321f-ab13-fcc5f0b84154"><p local-id="98d734fa-cac6-34c9-b191-165f32f3d9b8">Keras. <code>keras/src/saving/saving_api.py</code> and <code>keras/src/trainers/data_adapters/__init__.py</code> at v3.15.1. <code>.keras</code> and legacy <code>.h5</code> loading, <code>TFSMLayer</code> for SavedModel, accepted <code>fit</code> inputs. <a class="external-link" href="https://github.com/keras-team/keras/tree/v3.15.1/keras/src" rel="nofollow">https://github.com/keras-team/keras/tree/v3.15.1/keras/src</a></p></li><li local-id="8e72335e-3863-3d3e-9874-75cc034bc95b"><p local-id="5d4b4a05-98e3-3ab0-82a2-a74751555a39">PyPI. keras 3.15.1 and tf-keras 2.21.0. Versions and Python requirements. <a class="external-link" href="https://pypi.org/project/keras/" rel="nofollow">https://pypi.org/project/keras/</a> and <a class="external-link" href="https://pypi.org/project/tf-keras/" rel="nofollow">https://pypi.org/project/tf-keras/</a></p></li><li local-id="c3c0fec3-aed0-3e64-a553-e4175beb43b9"><p local-id="bfb2ef16-0122-39d0-8539-27cac09e1662">Google. LiteRT. The successor of TensorFlow Lite and the <code>ai-edge-litert</code> runtime. <a class="external-link" href="https://developers.google.com/edge/litert" rel="nofollow">https://developers.google.com/edge/litert</a></p></li><li local-id="cf45658c-a975-365f-8698-ce50a89656d0"><p local-id="b82febfd-b885-3b3f-8a8d-2525c286525d">PyPI. ai-edge-litert 2.3.0. <a class="external-link" href="https://pypi.org/project/ai-edge-litert/" rel="nofollow">https://pypi.org/project/ai-edge-litert/</a></p></li><li local-id="4b563948-0278-3884-88de-fe90ace30a37"><p local-id="f683747b-feab-31f7-8bf6-180c12b46a73">PyTorch. <code>torch.export</code> (2.14). <code>export</code>, <code>Dim</code>, <code>dynamic_shapes</code>, graph signatures. <a class="external-link" href="https://docs.pytorch.org/docs/2.14/export.html" rel="nofollow">https://docs.pytorch.org/docs/2.14/export.html</a></p></li><li local-id="5ff3f036-34e7-3b15-83e2-bef9a49be9cf"><p local-id="adb539b8-77e4-3fc9-ba3d-9cf955abdea4">MLX. &quot;Numerical Precision&quot; at v0.32.4. <code>MLX_ENABLE_TF32</code> and reduced precision float32 matrix multiplication. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/precision.rst" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/precision.rst</a></p></li><li local-id="51fc6fef-fb83-3c7e-aac4-385d11993846"><p local-id="4eca0f75-b70d-36e2-ac2b-a3ea5e392433">MLX. &quot;Environment Variables&quot; at v0.32.4. The default of <code>MLX_ENABLE_TF32</code>. <a class="external-link" href="https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/environment_variables.rst" rel="nofollow">https://github.com/ml-explore/mlx/blob/v0.32.4/docs/src/usage/environment_variables.rst</a></p></li><li local-id="7ed16f4e-50d3-3fdd-a02f-9d3f4585cd3c"><p local-id="48bf23e6-b36f-3302-89da-819b91d59a75"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728558603/12+-+The+full+path+from+a+hub+to+the+device" data-linked-resource-id="2728558603" data-linked-resource-version="3" data-linked-resource-type="page">page 12</a>, AI ecosystem map. Modules, the training loop, and checkpoints in PyTorch and MLX. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745/12+-+Python+for+AI+ML+the+ecosystem+map" data-linked-resource-id="2574450745" data-linked-resource-version="2" data-linked-resource-type="page">https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="c8033221-aa93-31bc-8803-eb486c670a2c"/><div class="table-wrap"><table data-layout="default" data-local-id="8f77f903-1b45-359c-bad2-d375d3fb8cfb" class="confluenceTable"><tbody><tr data-local-id="e5881ba1-d328-38e0-8c55-effd21acb567"><td data-local-id="93a24c8e-e277-31cb-b490-51d717e2474b" class="confluenceTd"><p local-id="6bffe650-838a-30c3-8155-0a9d8f6cc4fb">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">07</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728722437/07+-+MLX+and+mlx-lm" data-linked-resource-id="2728722437" data-linked-resource-version="2" data-linked-resource-type="page">07 - MLX and mlx-lm</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="c855f7c3-96cf-350a-af70-b1b7fdc5ef8c" class="confluenceTd"><p local-id="ec99f709-6fe2-371d-b242-4d3c1f662557">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="2657e189-e14c-3e81-bc03-5ae4bbef6078" class="confluenceTd"><p local-id="888e809c-1456-324f-b504-24f4a9eb4b85">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">09</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">09 - Evaluation, parity, and responsible use</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2728558623_08-tensorflow-keras-1-83e8518f.png">08-tensorflow-keras-1-83e8518f.png</a></li></ul>

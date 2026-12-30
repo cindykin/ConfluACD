@@ -1,0 +1,391 @@
+<meta charset="utf-8"><h1>05 - PyTorch on Apple silicon</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="8364381fc3b4" class="confluenceTable"><tbody><tr data-local-id="94c12318afc7"><td data-highlight-colour="#f4f5f7" data-local-id="0a92355fc6cf" class="confluenceTd"><p local-id="0fd515906933"><strong>Block</strong></p></td><td data-local-id="b8edba76c348" class="confluenceTd"><p local-id="0acf4f56e7f0"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">BUILD</span> Build</p></td></tr><tr data-local-id="cdfeb47e9607"><td data-highlight-colour="#f4f5f7" data-local-id="d33092c38bb5" class="confluenceTd"><p local-id="0f70e647dac7"><strong>Builds on</strong></p></td><td data-local-id="1da408b61e49" class="confluenceTd"><p local-id="ac719d867077"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1 pages 10</a> and 12; Metal devices, command buffers</p></td></tr><tr data-local-id="7e85ef99dece"><td data-highlight-colour="#f4f5f7" data-local-id="9e7bb491258e" class="confluenceTd"><p local-id="dca96973cc4e"><strong>Introduces</strong></p></td><td data-local-id="369a889c9b65" class="confluenceTd"><p local-id="94ad36d60e1a"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> mps device rules, autocast, gradient accumulation, resumable checkpoints, torch.export</p></td></tr><tr data-local-id="830f4f1479ae"><td data-highlight-colour="#f4f5f7" data-local-id="6b9f311c7023" class="confluenceTd"><p local-id="ebf2a2ff1cef"><strong>Pipeline stage</strong></p></td><td data-local-id="c7f1e0cf42f9" class="confluenceTd"><p local-id="623b9a0cfda4">Training and fine-tuning</p></td></tr><tr data-local-id="b7b0ac8a8bec"><td data-highlight-colour="#f4f5f7" data-local-id="767bf7e543cf" class="confluenceTd"><p local-id="72fcc0533c3a"><strong>Why it matters for AI</strong></p></td><td data-local-id="c34dcb655cfb" class="confluenceTd"><p local-id="00005a884d60">Core AI and Core ML conversion start from an exported PyTorch program.</p></td></tr><tr data-local-id="3019db281453"><td data-highlight-colour="#f4f5f7" data-local-id="4e6c2e930b7c" class="confluenceTd"><p local-id="8edd69508772"><strong>Related pages</strong></p></td><td data-local-id="dc44005b6c2e" class="confluenceTd"><p local-id="f54cc9ab9f53"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728525827/06+-+Reading+real+AI+repositories" data-linked-resource-id="2728525827" data-linked-resource-version="2" data-linked-resource-type="page">06 - Reading real AI repositories</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">10 - Compress and convert</a></p></td></tr></tbody></table></div><p local-id="7f38fd26da28"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611553221 {padding: 0px;}
+div.rbtoc1798611553221 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611553221 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611553221'>
+<ul class='toc-indentation'>
+<li><a href='#id-05-PyTorchonApplesilicon-Nofloat64onMPS'>No float64 on MPS</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Adevicecheckthatrefusestofallback'>A device check that refuses to fall back</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-TimingMPSwork'>Timing MPS work</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Gradientaccumulationandfreezing'>Gradient accumulation and freezing</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-DataLoaderworkersneedthe__main__guard'>DataLoader workers need the __main__ guard</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Theproductiontrainingloop'>The production training loop</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Checkpointsthatactuallyresume'>Checkpoints that actually resume</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Exportingwithadynamicsequencelength'>Exporting with a dynamic sequence length</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Traps'>Traps</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-Goingfurther'>Going further</a></li>
+<li><a href='#id-05-PyTorchonApplesilicon-References'>References</a></li>
+</ul>
+</div><p local-id="99d9f7cd767c">PyTorch on a Mac is the same library you'd run on a Linux GPU box, with one device string changed, and a short list of rules the device string alone does not tell you. This page builds the loop that fine-tunes a pinned Hub encoder on <code>mps</code>, makes it resumable, and ends with an <code>ExportedProgram</code> with a dynamic sequence length, which <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> picks up for conversion.</p><h2 local-id="2b03def207f3" id="id-05-PyTorchonApplesilicon-Nofloat64onMPS">No float64 on MPS</h2><p local-id="ea2e418ad477">A <code>float64</code> tensor fails the moment it touches <code>mps</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">TypeError: Cannot convert a MPS Tensor to float64 dtype as the MPS framework doesn&#39;t support float64. Please use float32 instead.</pre>
+</div></div><p local-id="29ab7cf3841c">The usual source is <code>torch.from_numpy</code> on a default NumPy array, which is float64. Call <code>.float()</code> first, or build the array as <code>np.float32</code> to begin with.</p><h2 local-id="cd1be00cb1df" id="id-05-PyTorchonApplesilicon-Adevicecheckthatrefusestofallback">A device check that refuses to fall back</h2><p local-id="f780ef8f49e8"><code>mps if is_available() else cpu</code> is fine for a demo. For training it hides a failure as a slowdown. A run that should take minutes silently runs for hours on the CPU. A Metal command buffer check in Swift fails the same way, loudly, if you let it:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Metal
+
+guard let device = MTLCreateSystemDefaultDevice() else {
+    fatalError(&quot;This build needs a Metal device&quot;)
+}
+print(device.name)</pre>
+</div></div><p local-id="3330d36b8bbf">The Python equivalent states what it needs and raises when <code>mps</code> is unavailable. It never substitutes the CPU:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import os
+
+import torch
+
+
+def select_device() -&gt; torch.device:
+    if not torch.backends.mps.is_built():
+        raise RuntimeError(&quot;This PyTorch build has no MPS support.&quot;)
+    if not torch.backends.mps.is_available():
+        raise RuntimeError(&quot;MPS is built but unavailable: macOS 14 or later on Apple silicon is required.&quot;)
+    if os.environ.get(&quot;PYTORCH_ENABLE_MPS_FALLBACK&quot;) == &quot;1&quot;:
+        raise RuntimeError(&quot;Unset PYTORCH_ENABLE_MPS_FALLBACK so unsupported ops fail loudly.&quot;)
+    return torch.device(&quot;mps&quot;)</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def report_memory(tag: str) -&gt; None:
+    mib = 2**20
+    print(
+        f&quot;{tag}: tensors {torch.mps.current_allocated_memory() / mib:.0f} MiB, &quot;
+        f&quot;driver {torch.mps.driver_allocated_memory() / mib:.0f} MiB, &quot;
+        f&quot;recommended {torch.mps.recommended_max_memory() / 2**30:.1f} GiB&quot;
+    )</pre>
+</div></div><p local-id="d62ea14d7c41">A command-buffer timing check, on the Swift side, looks like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Metal
+
+let device = MTLCreateSystemDefaultDevice()!
+let queue = device.makeCommandQueue()!
+let commands = queue.makeCommandBuffer()!
+// encode compute passes here
+let start = ContinuousClock.now
+commands.commit()
+commands.waitUntilCompleted()
+let elapsed = ContinuousClock.now - start
+print(elapsed)</pre>
+</div></div><p local-id="cdedb3263197">Code ported from a Linux tutorial picks <code>cuda if torch.cuda.is_available() else cpu</code>. On a Mac that condition is always false: the run lands on the CPU, every <code>torch.cuda.*</code> call becomes a silent no-op, and nothing in the log says so. Grep for <code>torch.cuda</code> before the first run.</p><h2 local-id="0a5e38bdc04a" id="id-05-PyTorchonApplesilicon-TimingMPSwork">Timing MPS work</h2><p local-id="e582a87aa097">MPS work is asynchronous. A call on <code>mps</code> encodes kernels into a command buffer and returns immediately. The GPU runs them later. A timer around the call without a sync point measures only how long *encoding* took:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import time
+
+import torch
+
+device = select_device()
+model = torch.nn.Sequential(
+    torch.nn.Linear(1024, 4096), torch.nn.GELU(), torch.nn.Linear(4096, 1024)
+).to(device)
+x = torch.randn(256, 1024, device=device)
+
+with torch.no_grad():
+    for _ in range(5):          # warm up: the first calls build MPS graphs
+        model(x)
+    torch.mps.synchronize()
+
+    start = time.perf_counter()
+    for _ in range(50):
+        y = model(x)
+    no_sync = time.perf_counter() - start
+    torch.mps.synchronize()
+
+    start = time.perf_counter()
+    for _ in range(50):
+        y = model(x)
+    torch.mps.synchronize()     # wait for every queued kernel before reading the clock
+    with_sync = time.perf_counter() - start
+
+print(f&quot;without synchronize: {no_sync * 1000 / 50:.3f} ms per call&quot;)
+print(f&quot;with synchronize:    {with_sync * 1000 / 50:.3f} ms per call&quot;)</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">without synchronize: 0.056 ms per call
+with synchronize:    0.874 ms per call</pre>
+</div></div><p local-id="809223748da3">The first number is the cost of queuing. The second is the cost of doing the work. <code>.item()</code>, <code>.cpu()</code>, and printing a tensor all force a sync, so a loop that calls <code>loss.item()</code> every micro-batch waits for the GPU every micro-batch. Log once per optimizer step.</p><h2 local-id="55014bed5f76" id="id-05-PyTorchonApplesilicon-Gradientaccumulationandfreezing">Gradient accumulation and freezing</h2><p local-id="14519e23c57e"><code>loss.backward()</code> adds into <code>.grad</code>, it does not overwrite, so several micro-batches can accumulate before one optimizer step:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">loss = model(**batch).loss / config.accumulation   # average, not sum, over the effective batch
+loss.backward()
+if (micro_step + 1) % config.accumulation == 0:
+    optimizer.step()
+    scheduler.step()
+    optimizer.zero_grad(set_to_none=True)</pre>
+</div></div><p local-id="853a5f9d29a0">Divide the loss by the accumulation count, or the effective learning rate is multiplied by it. Freezing a backbone removes its parameters from backward, so the optimizer should only receive the ones still trainable:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">model.bert.requires_grad_(False)
+trainable = [p for p in model.parameters() if p.requires_grad]
+optimizer = torch.optim.AdamW(trainable, lr=1e-3)
+print(sum(p.numel() for p in trainable), &quot;of&quot;, sum(p.numel() for p in model.parameters()))
+# 29645 of 22742861</pre>
+</div></div><h2 local-id="e72e51245420" id="id-05-PyTorchonApplesilicon-DataLoaderworkersneedthe__main__guard">DataLoader workers need the <code>__main__</code> guard</h2><p local-id="a0930db6c136">macOS starts worker processes with <code>spawn</code>. Each worker re-imports your script as a module. Without an <code>if __name__ == &quot;__main__&quot;:</code> guard, every worker runs the whole script again, training included:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">module body runs in process 53890
+module body runs in process 53895
+module body runs in process 53896
+RuntimeError:
+        An attempt has been made to start a new process before the
+        current process has finished its bootstrapping phase.
+...
+RuntimeError: DataLoader worker (pid 53895) exited unexpectedly with exit code 1.</pre>
+</div></div><p local-id="8a3590cda682">Padding to a fixed multiple matters here too. MPS caches a Metal graph per input shape and never evicts it, so padding each batch to its own longest row creates a new cached graph for every distinct length.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import math
+
+import torch
+
+
+class PadCollate:
+    &quot;&quot;&quot;Top level, so spawn workers can unpickle it by reference.&quot;&quot;&quot;
+
+    def __init__(self, pad_id: int, multiple: int) -&gt; None:
+        self.pad_id = pad_id
+        self.multiple = multiple
+
+    def __call__(self, rows: list[dict]) -&gt; dict[str, torch.Tensor]:
+        longest = max(len(r[&quot;input_ids&quot;]) for r in rows)
+        length = math.ceil(longest / self.multiple) * self.multiple
+        ids = torch.full((len(rows), length), self.pad_id, dtype=torch.long)
+        mask = torch.zeros((len(rows), length), dtype=torch.long)
+        for i, r in enumerate(rows):
+            n = len(r[&quot;input_ids&quot;])
+            ids[i, :n] = torch.tensor(r[&quot;input_ids&quot;])
+            mask[i, :n] = 1
+        labels = torch.tensor([r[&quot;label&quot;] for r in rows])
+        return {&quot;input_ids&quot;: ids, &quot;attention_mask&quot;: mask, &quot;labels&quot;: labels}</pre>
+</div></div><h2 local-id="0edf1349531a" id="id-05-PyTorchonApplesilicon-Theproductiontrainingloop">The production training loop</h2><p local-id="1e25cf7ef4ab">The configuration is a frozen dataclass, same pattern as <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1</a>'s <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188640/14+-+Reading+real-world+AI+Python+code" data-linked-resource-id="2574188640" data-linked-resource-version="3" data-linked-resource-type="page">page 14</a>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class TrainConfig:
+    micro_batch: int = 16
+    accumulation: int = 4          # effective batch 64
+    learning_rate: float = 2e-4
+    warmup_steps: int = 20
+    max_steps: int = 300           # optimizer steps, a little over two epochs
+    eval_every: int = 100
+    max_length: int = 64
+    pad_multiple: int = 16
+    seed: int = 1234
+    autocast_dtype: str = &quot;bfloat16&quot;   # &quot;bfloat16&quot;, &quot;float16&quot;, or &quot;none&quot;
+    num_workers: int = 2
+    out_dir: str = &quot;runs/banking77&quot;</pre>
+</div></div><p local-id="ae19aa207c9f">Data and model setup, every download pinned by commit hash:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from datasets import load_dataset
+from torch.utils.data import DataLoader
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+MODEL_ID = &quot;sentence-transformers/all-MiniLM-L6-v2&quot;
+MODEL_REVISION = &quot;1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;
+DATA_ID = &quot;legacy-datasets/banking77&quot;
+DATA_REVISION = &quot;f54121560de48f2852f90be299010d1d6dc612ec&quot;
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
+raw = load_dataset(DATA_ID, revision=DATA_REVISION)
+split = raw[&quot;train&quot;].train_test_split(test_size=0.1, seed=config.seed, stratify_by_column=&quot;label&quot;)
+label_names = raw[&quot;train&quot;].features[&quot;label&quot;].names
+
+
+def tokenize(batch):
+    return tokenizer(batch[&quot;text&quot;], truncation=True, max_length=config.max_length)
+
+
+train_ds = split[&quot;train&quot;].map(tokenize, batched=True, remove_columns=[&quot;text&quot;])
+val_ds = split[&quot;test&quot;].map(tokenize, batched=True, remove_columns=[&quot;text&quot;])
+
+collate = PadCollate(tokenizer.pad_token_id, config.pad_multiple)
+sampler = ResumableSampler(len(train_ds), config.seed)
+train_loader = DataLoader(
+    train_ds, batch_size=config.micro_batch, sampler=sampler, collate_fn=collate,
+    num_workers=config.num_workers, persistent_workers=config.num_workers &gt; 0, drop_last=True,
+)
+val_loader = DataLoader(val_ds, batch_size=64, collate_fn=collate, num_workers=0)
+
+model = AutoModelForSequenceClassification.from_pretrained(
+    MODEL_ID, revision=MODEL_REVISION, num_labels=len(label_names),
+    id2label=dict(enumerate(label_names)), label2id={n: i for i, n in enumerate(label_names)},
+).to(device)
+optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate, weight_decay=0.01)
+scheduler = torch.optim.lr_scheduler.LambdaLR(
+    optimizer, lambda s: min(1.0, (s + 1) / config.warmup_steps) * max(0.0, 1 - s / config.max_steps)
+)
+amp_dtype = {&quot;bfloat16&quot;: torch.bfloat16, &quot;float16&quot;: torch.float16, &quot;none&quot;: None}[config.autocast_dtype]
+scaler = torch.amp.GradScaler(&quot;mps&quot;, enabled=amp_dtype is torch.float16)</pre>
+</div></div><p local-id="df08ac3b2f88">The loop itself covers accumulation, autocast, gradient clipping, a warmup/decay schedule, periodic evaluation, and resumable checkpoints:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">model.train()
+optimizer.zero_grad(set_to_none=True)
+while step &lt; config.max_steps:
+    sampler.set_position(epoch, batch_in_epoch * config.micro_batch)
+    for batch in train_loader:
+        batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
+        with torch.autocast(device_type=&quot;mps&quot;, dtype=amp_dtype, enabled=amp_dtype is not None):
+            loss = model(**batch).loss / config.accumulation
+        scaler.scale(loss).backward()
+        batch_in_epoch += 1
+        if batch_in_epoch % config.accumulation != 0:
+            continue
+        scaler.unscale_(optimizer)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        scaler.step(optimizer)
+        scaler.update()
+        scheduler.step()
+        optimizer.zero_grad(set_to_none=True)
+        step += 1
+        log.append((step, round(loss.item() * config.accumulation, 6)))
+        if step % config.eval_every == 0:
+            metrics = evaluate(model, val_loader, device, amp_dtype)
+            print(f&quot;step {step} val {metrics}&quot;)
+            save_checkpoint(out / f&quot;step-{step:06d}&quot;, model, optimizer, scheduler,
+                            step, epoch, batch_in_epoch, config)
+        if step &gt;= config.max_steps:
+            break
+    else:
+        epoch += 1
+        batch_in_epoch = 0</pre>
+</div></div><p local-id="47dbd67633a3">Evaluation turns dropout off and autograd recording off, then restores training mode before returning:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def evaluate(model, loader, device, amp_dtype) -&gt; dict[str, float]:
+    model.eval()
+    correct, total, loss_sum = 0, 0, 0.0
+    with torch.inference_mode():
+        for batch in loader:
+            batch = {k: v.to(device) for k, v in batch.items()}
+            with torch.autocast(device_type=&quot;mps&quot;, dtype=amp_dtype, enabled=amp_dtype is not None):
+                out = model(**batch)
+            loss_sum += out.loss.float().item() * len(batch[&quot;labels&quot;])
+            correct += (out.logits.argmax(dim=-1) == batch[&quot;labels&quot;]).sum().item()
+            total += len(batch[&quot;labels&quot;])
+    model.train()
+    return {&quot;loss&quot;: loss_sum / total, &quot;accuracy&quot;: correct / total}</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">step 100 val {&#39;loss&#39;: 2.3873860509721907, &#39;accuracy&#39;: 0.5684315684315684}
+step 200 val {&#39;loss&#39;: 1.5089597905670609, &#39;accuracy&#39;: 0.7672327672327672}
+step 300 val {&#39;loss&#39;: 1.2603626818090052, &#39;accuracy&#39;: 0.8161838161838162}</pre>
+</div></div><h2 local-id="c55cf4c25b2b" id="id-05-PyTorchonApplesilicon-Checkpointsthatactuallyresume">Checkpoints that actually resume</h2><p local-id="20030e717edf">A checkpoint with only the weights restarts training from the beginning. Resuming needs the optimizer state, the scheduler state, the data position, and the RNG state alongside the weights:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+import random
+from dataclasses import asdict
+from pathlib import Path
+
+from safetensors.torch import load_file, save_file
+
+
+def rng_state() -&gt; dict:
+    return {
+        &quot;python&quot;: random.getstate(),
+        &quot;torch&quot;: torch.get_rng_state(),
+        &quot;mps&quot;: torch.mps.get_rng_state(),
+    }
+
+
+def set_rng_state(state: dict) -&gt; None:
+    random.setstate(state[&quot;python&quot;])
+    torch.set_rng_state(state[&quot;torch&quot;])
+    torch.mps.set_rng_state(state[&quot;mps&quot;])
+
+
+def save_checkpoint(path: Path, model, optimizer, scheduler, step: int, epoch: int,
+                    batch_in_epoch: int, config) -&gt; None:
+    path.mkdir(parents=True, exist_ok=True)
+    save_file(model.state_dict(), str(path / &quot;model.safetensors&quot;))
+    torch.save(
+        {
+            &quot;optimizer&quot;: optimizer.state_dict(),
+            &quot;scheduler&quot;: scheduler.state_dict(),
+            &quot;step&quot;: step,
+            &quot;epoch&quot;: epoch,
+            &quot;batch_in_epoch&quot;: batch_in_epoch,
+            &quot;rng&quot;: rng_state(),
+        },
+        path / &quot;trainer_state.pt&quot;,
+    )
+    (path / &quot;config.json&quot;).write_text(json.dumps(asdict(config), indent=2))</pre>
+</div></div><p local-id="5567723079e7">Loading mirrors the order things were created in. Model first, then the optimizer built over its parameters, then the saved state applied on top:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">if args.resume:
+    model.load_state_dict(load_file(str(args.resume / &quot;model.safetensors&quot;), device=&quot;mps&quot;))
+    state = torch.load(args.resume / &quot;trainer_state.pt&quot;, weights_only=True)
+    optimizer.load_state_dict(state[&quot;optimizer&quot;])
+    scheduler.load_state_dict(state[&quot;scheduler&quot;])
+    step, epoch, batch_in_epoch = state[&quot;step&quot;], state[&quot;epoch&quot;], state[&quot;batch_in_epoch&quot;]
+    set_rng_state(state[&quot;rng&quot;])</pre>
+</div></div><p local-id="04c91e4bb830">A plain shuffling <code>DataLoader</code> has no way to ask &quot;give me the rest of this epoch.&quot; A sampler that derives its order from the seed and the epoch number, and accepts a starting offset, does:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from torch.utils.data import Sampler
+
+
+class ResumableSampler(Sampler[int]):
+    &quot;&quot;&quot;A shuffle that depends only on (seed, epoch), and can start mid epoch.&quot;&quot;&quot;
+
+    def __init__(self, size: int, seed: int) -&gt; None:
+        self.size = size
+        self.seed = seed
+        self.epoch = 0
+        self.start = 0
+
+    def set_position(self, epoch: int, start: int) -&gt; None:
+        self.epoch = epoch
+        self.start = start
+
+    def __iter__(self):
+        g = torch.Generator().manual_seed(self.seed + self.epoch)
+        order = torch.randperm(self.size, generator=g).tolist()
+        return iter(order[self.start:])
+
+    def __len__(self) -&gt; int:
+        return self.size - self.start</pre>
+</div></div><p local-id="aabed47a5afc">Restore all five saved pieces. A resume that skips the optimizer and scheduler state looks fine at first, then the learning rate restarts its warmup and the loss curve bends upward for a few hundred steps before anyone notices.</p><h2 local-id="6e66b8b70f12" id="id-05-PyTorchonApplesilicon-Exportingwithadynamicsequencelength">Exporting with a dynamic sequence length</h2><p local-id="5938892497f3"><code>torch.export.export</code> traces a module into a flat graph of operators with weights attached. A converter reads this flat graph, never the original Python. A thin wrapper gives it exactly two tensors in, logits out, with the sequence length declared dynamic:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import sys
+from pathlib import Path
+
+import torch
+from safetensors.torch import load_file
+from torch.export import Dim, export
+from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
+
+MODEL_ID = &quot;sentence-transformers/all-MiniLM-L6-v2&quot;
+MODEL_REVISION = &quot;1110a243fdf4706b3f48f1d95db1a4f5529b4d41&quot;
+
+
+class Classifier(torch.nn.Module):
+    &quot;&quot;&quot;Plain tensors in, logits out: the signature a converter wants.&quot;&quot;&quot;
+
+    def __init__(self, model: torch.nn.Module) -&gt; None:
+        super().__init__()
+        self.model = model
+
+    def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -&gt; torch.Tensor:
+        return self.model(input_ids=input_ids, attention_mask=attention_mask).logits
+
+
+def main(checkpoint: Path) -&gt; None:
+    config = AutoConfig.from_pretrained(MODEL_ID, revision=MODEL_REVISION, num_labels=77)
+    model = AutoModelForSequenceClassification.from_config(config)
+    model.load_state_dict(load_file(str(checkpoint / &quot;model.safetensors&quot;)))
+    wrapper = Classifier(model).eval()
+
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
+    example = tokenizer([&quot;My card has not arrived yet&quot;], return_tensors=&quot;pt&quot;,
+                        padding=&quot;max_length&quot;, max_length=16)
+    args = (example[&quot;input_ids&quot;], example[&quot;attention_mask&quot;])
+
+    seq = Dim(&quot;seq&quot;, min=1, max=256)
+    ep = export(wrapper, args, dynamic_shapes={&quot;input_ids&quot;: {1: seq}, &quot;attention_mask&quot;: {1: seq}})
+    print(ep.graph_signature.user_inputs, ep.graph_signature.user_outputs)
+    print(ep.range_constraints)
+    torch.export.save(ep, str(checkpoint / &quot;classifier.pt2&quot;))
+
+
+if __name__ == &quot;__main__&quot;:
+    main(Path(sys.argv[1]))</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">(&#39;input_ids&#39;, &#39;attention_mask&#39;) (&#39;linear_37&#39;,)
+{s53: VR[1, 256]}</pre>
+</div></div><p local-id="7cf52eab3f03">The exported module checks its declared range on every call. Feed it something outside that range and it fails right at the call site, before the graph runs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">AssertionError: Guard failed: input_ids.size()[1] &lt;= 256
+AssertionError: Guard failed: input_ids.size()[0] == 1</pre>
+</div></div><p local-id="92e62a050524">Skip <code>dynamic_shapes</code> entirely and the export specializes to the example's exact length. The first real sentence of a different length fails the same way:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">AssertionError: Guard failed: input_ids.size()[1] == 16</pre>
+</div></div><p local-id="faf604d1f20f">Exporting in train mode leaves dropout live in the graph. Export in eval mode, then check the decomposed graph for a <code>native_dropout</code> node to catch it before it becomes noisy, non-deterministic predictions in the shipped model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">decomposed = ep.run_decompositions()
+ops = {str(n.target) for n in decomposed.graph.nodes if n.op == &quot;call_function&quot;}
+assert not any(&quot;dropout&quot; in op for op in ops), &quot;exported in train mode: call model.eval() first&quot;</pre>
+</div></div><h2 local-id="f99a6fe74a49" id="id-05-PyTorchonApplesilicon-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="27a01a0c1810" class="confluenceTable"><tbody><tr data-local-id="a9178064d0eb"><th data-highlight-colour="#ffebe6" data-local-id="f5b5d9921f18" class="confluenceTh"><p local-id="c1c71b0b7b18">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="80de2409379e" class="confluenceTh"><p local-id="1135d95902ae">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="27eed2ee50b2" class="confluenceTh"><p local-id="d493f54b60d5">How to spot it in code</p></th></tr><tr data-local-id="b26f85e20711"><td data-highlight-colour="#f4f5f7" data-local-id="8742e4c4ead4" class="confluenceTd"><p local-id="ec513a37e3e7">A Linux tutorial's device line uses the Mac's GPU</p></td><td data-local-id="9a2831e2bf32" class="confluenceTd"><p local-id="f18abe88c2b2"><code>&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;</code> selects the CPU, and CUDA-only settings become silent no-ops</p></td><td data-local-id="a082366b9773" class="confluenceTd"><p local-id="cf55fc4c7c23"><code>torch.cuda</code> anywhere in the script; <code>device</code> printed as <code>cpu</code></p></td></tr><tr data-local-id="d96cf1a73f7b"><td data-highlight-colour="#f4f5f7" data-local-id="c574205d1367" class="confluenceTd"><p local-id="de99f47e4770">An op missing on MPS raises an error</p></td><td data-local-id="a8acd749d869" class="confluenceTd"><p local-id="d5793ea6a69f">With <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code> in the environment it runs on the CPU, with copies, every step</p></td><td data-local-id="dd3a96554c93" class="confluenceTd"><p local-id="322f87bfca08">The variable in a shell profile or in <code>os.environ</code>; a <code>select_device</code> that does not check it</p></td></tr><tr data-local-id="68432cbcd7fe"><td data-highlight-colour="#f4f5f7" data-local-id="f453a02d81f9" class="confluenceTd"><p local-id="691dac48710d">A NumPy array moves to <code>mps</code></p></td><td data-local-id="de3d17aa561e" class="confluenceTd"><p local-id="c81d016f2906">float64 arrays fail with &quot;MPS framework doesn't support float64&quot;</p></td><td data-local-id="b070070a5d97" class="confluenceTd"><p local-id="651a6c8c8502"><code>torch.from_numpy</code> without <code>.float()</code></p></td></tr><tr data-local-id="092e1b33c49a"><td data-highlight-colour="#f4f5f7" data-local-id="e5b1a1ef010e" class="confluenceTd"><p local-id="ccfd54e2210f">A timer around a forward pass measures it</p></td><td data-local-id="6099d071078e" class="confluenceTd"><p local-id="d8700a9aa0eb">It measures queuing; the GPU runs later</p></td><td data-local-id="eb12d1fd0c92" class="confluenceTd"><p local-id="0483fe9461fb"><code>time.perf_counter()</code> with no <code>torch.mps.synchronize()</code> before reading it</p></td></tr><tr data-local-id="6c84df3882c2"><td data-highlight-colour="#f4f5f7" data-local-id="417e3db246b1" class="confluenceTd"><p local-id="ab986f26466c"><code>loss.item()</code> every micro batch is free</p></td><td data-local-id="e880da16907f" class="confluenceTd"><p local-id="3587709958e3">Each call waits for the GPU</p></td><td data-local-id="18dbf328af1e" class="confluenceTd"><p local-id="67cb025b8fdb"><code>.item()</code>, <code>.cpu()</code>, or <code>print(tensor)</code> inside the inner loop</p></td></tr><tr data-local-id="988c0827ec5b"><td data-highlight-colour="#f4f5f7" data-local-id="93f62ed393e4" class="confluenceTd"><p local-id="134cb96ed12c">A loader with workers starts workers</p></td><td data-local-id="d03726debe23" class="confluenceTd"><p local-id="d13908969867">Without the <code>__main__</code> guard every worker re-runs the script and the loader dies</p></td><td data-local-id="51274e9bba4a" class="confluenceTd"><p local-id="1de39c03864e"><code>DataLoader(..., num_workers=N)</code> at module level</p></td></tr><tr data-local-id="cba8dafefadc"><td data-highlight-colour="#f4f5f7" data-local-id="0d354b6b00a1" class="confluenceTd"><p local-id="195102cb2f53">A lambda works as <code>collate_fn</code></p></td><td data-local-id="53e0e75faf47" class="confluenceTd"><p local-id="e7d044d9af08">Spawned workers cannot unpickle a lambda or a nested function</p></td><td data-local-id="4c2c30449d52" class="confluenceTd"><p local-id="0c007952f9ff"><code>collate_fn=lambda ...</code> with <code>num_workers &gt; 0</code></p></td></tr><tr data-local-id="78ca0262c95e"><td data-highlight-colour="#f4f5f7" data-local-id="0e195bd0454c" class="confluenceTd"><p local-id="f4211505ca85">Dynamic padding is efficient on MPS</p></td><td data-local-id="fbb01e5236d3" class="confluenceTd"><p local-id="029519718222">Each new length builds and caches another MPS graph, and the cache is never evicted</p></td><td data-local-id="a7d18c0a864b" class="confluenceTd"><p local-id="690b3dd3eb75">Padding to the longest row with no <code>pad_to_multiple_of</code></p></td></tr><tr data-local-id="a2e6ce7dc77c"><td data-highlight-colour="#f4f5f7" data-local-id="5b01a4578d39" class="confluenceTd"><p local-id="bf7a8272c1e8">Accumulating N micro batches equals one big batch</p></td><td data-local-id="425252f69140" class="confluenceTd"><p local-id="a15a4267d38b">Only if the loss is divided by N and the scheduler steps per optimizer step</p></td><td data-local-id="1b3b107315c3" class="confluenceTd"><p local-id="8802b9a1e927"><code>loss.backward()</code> without <code>/ accumulation</code>; <code>scheduler.step()</code> in the inner loop</p></td></tr><tr data-local-id="3a64f2829c8a"><td data-highlight-colour="#f4f5f7" data-local-id="43e09f2d4b9a" class="confluenceTd"><p local-id="60410189d081">Autocast on <code>mps</code> is documented like CUDA's</p></td><td data-local-id="b3ec64b977af" class="confluenceTd"><p local-id="8ce472cf1858">It is in the code, float16 by default, and absent from the AMP page</p></td><td data-local-id="5e45bbfe042e" class="confluenceTd"><p local-id="f557312aea5b"><code>torch.autocast(device_type=&quot;mps&quot;)</code> with no pinned PyTorch version</p></td></tr><tr data-local-id="8c649863366e"><td data-highlight-colour="#f4f5f7" data-local-id="23066463b9d5" class="confluenceTd"><p local-id="977afd12423e">Restoring weights resumes training</p></td><td data-local-id="406784571013" class="confluenceTd"><p local-id="7ef5d09f3f34">Warmup restarts and AdamW moments reset; the curve bends</p></td><td data-local-id="e7c4bf81e03b" class="confluenceTd"><p local-id="3de060c3f3cb">A resume path that loads only <code>model.safetensors</code></p></td></tr><tr data-local-id="e77926e45edc"><td data-highlight-colour="#f4f5f7" data-local-id="7e37550fc9c7" class="confluenceTd"><p local-id="ee977239856a">A seeded MPS run repeats bit for bit</p></td><td data-local-id="b4127c54c1e9" class="confluenceTd"><p local-id="43782e5251af">Results differ around the sixth decimal between identical runs</p></td><td data-local-id="997232aaf9a7" class="confluenceTd"><p local-id="646b2d72b57f">Resume tests that compare with <code>==</code> instead of a tolerance</p></td></tr><tr data-local-id="d7154caf415d"><td data-highlight-colour="#f4f5f7" data-local-id="d85c3c4baa8f" class="confluenceTd"><p local-id="5a240f1c8228"><code>export</code> follows the input's shape</p></td><td data-local-id="92d3410ea32d" class="confluenceTd"><p local-id="38792afb2558">Without <code>dynamic_shapes</code> the graph is specialized to the example length</p></td><td data-local-id="56411e564429" class="confluenceTd"><p local-id="23915dacdcb4"><code>Guard failed: ... == 16</code> on the first real input</p></td></tr><tr data-local-id="533e27284ff6"><td data-highlight-colour="#f4f5f7" data-local-id="bcb073126efd" class="confluenceTd"><p local-id="51c166f15737">A dynamic dimension accepts any example size</p></td><td data-local-id="77fc22a952b4" class="confluenceTd"><p local-id="cfb97d4b37b8">An example size of 1 specializes the dimension and export fails</p></td><td data-local-id="31bf7890c310" class="confluenceTd"><p local-id="f1b75bbbfbe7">An example batch of 1 with a <code>Dim</code> on dimension 0</p></td></tr><tr data-local-id="916f09f2d974"><td data-highlight-colour="#f4f5f7" data-local-id="d6bbf58e1712" class="confluenceTd"><p local-id="f05c3f3be227">A program exported in train mode is caught by conversion</p></td><td data-local-id="4d2c49fe94f9" class="confluenceTd"><p local-id="ba80c59bf6e8">It converts and predicts with dropout</p></td><td data-local-id="de0d7cd245e8" class="confluenceTd"><p local-id="02d71afb7154"><code>aten.native_dropout</code> in <code>run_decompositions()</code> output</p></td></tr></tbody></table></div><h2 local-id="981151420baa" id="id-05-PyTorchonApplesilicon-Goingfurther">Going further</h2><ul local-id="09e2d69f3df9"><li local-id="c5ca7b3667db"><p local-id="7015448653a9">The MPS backend notes and the <code>torch.mps</code> reference list the profiler hooks (<code>torch.mps.profiler.profile</code>, <code>metal_capture</code>) for when synchronized timing is not enough; the signposts appear in Instruments.</p></li><li local-id="3683ed339f95"><p local-id="72cf4f81fb84"><code>torch.compile</code> on <code>mps</code> has an Inductor backend that generates Metal shaders and is fixed in every release, but no documentation page gives it a maturity label. Measure it on your model before relying on it, and keep the eager path working.</p></li><li local-id="a3522d4ec3a9"><p local-id="57c3bf3bf24c"><code>torch.export.draft_export</code> reports every guard and specialization in one pass, which helps when a large model refuses a dynamic dimension.</p></li><li local-id="436911d2b01d"><p local-id="c0f016cf8b26"><code>torch.mps.compile_shader</code> runs a custom Metal kernel from Python; Core AI has its own path for custom kernels, covered on <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a>.</p></li><li local-id="d7d765164ed4"><p local-id="bacc8e956be1">For <code>Trainer</code> users, Hugging Face's Apple silicon guide collects the MPS specific behavior of <code>TrainingArguments</code>; <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728525827/06+-+Reading+real+AI+repositories" data-linked-resource-id="2728525827" data-linked-resource-version="2" data-linked-resource-type="page">page 06</a> reads a repository built on it.</p></li></ul><h2 local-id="867aa822ad8f" id="id-05-PyTorchonApplesilicon-References">References</h2><ol start="1" local-id="08f4fbf0c3bf"><li local-id="ec7f9c6b8a44"><p local-id="17e253614dcc">PyTorch. &quot;MPS backend&quot; (2.14 notes). <code>is_available</code> and <code>is_built</code>, the macOS 14 floor, and the device string. <a class="external-link" href="https://docs.pytorch.org/docs/2.14/notes/mps.html" rel="nofollow">https://docs.pytorch.org/docs/2.14/notes/mps.html</a></p></li><li local-id="49c277bfa284"><p local-id="da245deb7ad9">PyTorch. &quot;MPS Environment Variables&quot; (2.14). <code>PYTORCH_ENABLE_MPS_FALLBACK</code>, the high and low watermark ratios and their defaults. <a class="external-link" href="https://docs.pytorch.org/docs/2.14/mps_environment_variables.html" rel="nofollow">https://docs.pytorch.org/docs/2.14/mps_environment_variables.html</a></p></li><li local-id="ee6f4ff7129e"><p local-id="b12fb7289c90">PyTorch. &quot;torch.mps&quot; (2.14). <code>synchronize</code>, the memory functions, <code>Event</code>, <code>get_rng_state</code>, and the profiler. <a class="external-link" href="https://docs.pytorch.org/docs/2.14/mps.html" rel="nofollow">https://docs.pytorch.org/docs/2.14/mps.html</a></p></li><li local-id="0ec5c1c7b6fd"><p local-id="29cbacfd2ba4">PyTorch. <code>aten/src/ATen/autocast_mode.cpp</code> at v2.14.1. The <code>AutocastMPS</code> registrations and the float16 default dtype for MPS. <a class="external-link" href="https://github.com/pytorch/pytorch/blob/v2.14.1/aten/src/ATen/autocast_mode.cpp" rel="nofollow">https://github.com/pytorch/pytorch/blob/v2.14.1/aten/src/ATen/autocast_mode.cpp</a></p></li><li local-id="d8c6d0e2857b"><p local-id="d9cc38ef6418">PyTorch. &quot;Automatic Mixed Precision package&quot; (2.14). The documentation that lists no MPS ops, the caveat on this page. <a class="external-link" href="https://docs.pytorch.org/docs/2.14/amp.html" rel="nofollow">https://docs.pytorch.org/docs/2.14/amp.html</a></p></li><li local-id="4e5e96b742d4"><p local-id="0b7102572a57">PyTorch. <code>docs/source/data.md</code> at v2.14.1, &quot;Platform-specific behaviors&quot;. <code>spawn</code> on macOS, the <code>__main__</code> guard, and top level <code>collate_fn</code>. <a class="external-link" href="https://github.com/pytorch/pytorch/blob/v2.14.1/docs/source/data.md" rel="nofollow">https://github.com/pytorch/pytorch/blob/v2.14.1/docs/source/data.md</a></p></li><li local-id="5df89d540a8c"><p local-id="a1a28e64bae3">PyTorch. <code>torch/export/__init__.py</code> at v2.14.1. The <code>export</code> signature with <code>strict=False</code> as default, and <code>Dim</code>. <a class="external-link" href="https://github.com/pytorch/pytorch/blob/v2.14.1/torch/export/__init__.py" rel="nofollow">https://github.com/pytorch/pytorch/blob/v2.14.1/torch/export/__init__.py</a></p></li><li local-id="d6ef5ea916f9"><p local-id="fec73bc508a5">PyTorch. &quot;torch.export&quot; user guide at v2.14.1. <code>dynamic_shapes</code>, <code>ExportedProgram</code>, and <code>run_decompositions</code>. <a class="external-link" href="https://github.com/pytorch/pytorch/blob/v2.14.1/docs/source/user_guide/torch_compiler/export.md" rel="nofollow">https://github.com/pytorch/pytorch/blob/v2.14.1/docs/source/user_guide/torch_compiler/export.md</a></p></li><li local-id="867ef79f3b64"><p local-id="005592657230">PyTorch. <code>torch/serialization.py</code> at v2.14.1. <code>weights_only=True</code> as the default for <code>torch.load</code>. <a class="external-link" href="https://github.com/pytorch/pytorch/blob/v2.14.1/torch/serialization.py" rel="nofollow">https://github.com/pytorch/pytorch/blob/v2.14.1/torch/serialization.py</a></p></li><li local-id="f6d84a8d8daf"><p local-id="ea761c13040a">PyTorch. Release notes for v2.14.0. New native MPS linear algebra ops and the MPS autocast fix under <code>torch.func</code>. <a class="external-link" href="https://github.com/pytorch/pytorch/releases/tag/v2.14.0" rel="nofollow">https://github.com/pytorch/pytorch/releases/tag/v2.14.0</a></p></li><li local-id="2903fcf86793"><p local-id="8187c538d75b">Hugging Face. &quot;Apple Silicon&quot; (transformers v5.20.1 docs). bf16 and fp16 with <code>Trainer</code> on MPS, the never evicted graph cache, <code>pad_to_multiple_of</code>, and the <code>fork</code> context for workers. <a class="external-link" href="https://github.com/huggingface/transformers/blob/v5.20.1/docs/source/en/apple_silicon.md" rel="nofollow">https://github.com/huggingface/transformers/blob/v5.20.1/docs/source/en/apple_silicon.md</a></p></li><li local-id="2ff3d3be85d6"><p local-id="d9eea307320f">Hugging Face. Model card for <code>sentence-transformers/all-MiniLM-L6-v2</code>. The encoder fine-tuned on this page and its license. <a class="external-link" href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" rel="nofollow">https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2</a></p></li><li local-id="dc22012dcf32"><p local-id="c2b283a18823">Hugging Face. Dataset card for <code>legacy-datasets/banking77</code>. The 77 intent dataset, its splits, and its CC BY 4.0 license. <a class="external-link" href="https://huggingface.co/datasets/legacy-datasets/banking77" rel="nofollow">https://huggingface.co/datasets/legacy-datasets/banking77</a></p></li><li local-id="b4a7de8d7d82"><p local-id="b94c81dd15d2">Hugging Face. &quot;safetensors&quot;. <code>save_file</code> and <code>load_file</code> for the weights in the checkpoint folder. <a class="external-link" href="https://huggingface.co/docs/safetensors/index" rel="nofollow">https://huggingface.co/docs/safetensors/index</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="faf6caf81f78"/><div class="table-wrap"><table data-layout="default" data-local-id="1d9e982d8c35" class="confluenceTable"><tbody><tr data-local-id="668afa4b726e"><td data-local-id="3772e0d8aa70" class="confluenceTd"><p local-id="1953f76d0ecf">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">04</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728230929/04+-+scikit-learn+the+classical+baseline" data-linked-resource-id="2728230929" data-linked-resource-version="2" data-linked-resource-type="page">04 - scikit-learn, the classical baseline</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="7bca77578dda" class="confluenceTd"><p local-id="5b5727fe0a1a">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="c9766ad185b7" class="confluenceTd"><p local-id="1c4311f166c3">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">06</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728525827/06+-+Reading+real+AI+repositories" data-linked-resource-id="2728525827" data-linked-resource-version="2" data-linked-resource-type="page">06 - Reading real AI repositories</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2729050176_05-pytorch-1-83fafee2.png">05-pytorch-1-83fafee2.png</a></li></ul>

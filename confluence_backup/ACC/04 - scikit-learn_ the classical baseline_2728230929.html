@@ -1,0 +1,333 @@
+<meta charset="utf-8"><h1>04 - scikit-learn, the classical baseline</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="e5f5cfe67574" class="confluenceTable"><tbody><tr data-local-id="31a58f2f89d7"><td data-highlight-colour="#f4f5f7" data-local-id="d1ed270810a6" class="confluenceTd"><p local-id="f26c110fccd8"><strong>Block</strong></p></td><td data-local-id="9b23e9ef375c" class="confluenceTd"><p local-id="18035c4a0ce0"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">BUILD</span> Build</p></td></tr><tr data-local-id="4e1219fbdc20"><td data-highlight-colour="#f4f5f7" data-local-id="ba2cc9222e9a" class="confluenceTd"><p local-id="0213beb496ee"><strong>Builds on</strong></p></td><td data-local-id="833d7591ec69" class="confluenceTd"><p local-id="8452c5be7d4e"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1 pages 11</a> and 12; protocols, Create ML</p></td></tr><tr data-local-id="f888cac2950c"><td data-highlight-colour="#f4f5f7" data-local-id="afd856ea94a6" class="confluenceTd"><p local-id="2069a8eb7c04"><strong>Introduces</strong></p></td><td data-local-id="7b82004b163f" class="confluenceTd"><p local-id="2a20de626e63"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> scikit-learn estimators and pipelines, ColumnTransformer, skops, Create ML path</p></td></tr><tr data-local-id="a29c9c59070c"><td data-highlight-colour="#f4f5f7" data-local-id="5ce6197983eb" class="confluenceTd"><p local-id="5e7de40ab81a"><strong>Pipeline stage</strong></p></td><td data-local-id="1fb2622b71f6" class="confluenceTd"><p local-id="ab0862e9fcf5">Training and evaluation of a baseline</p></td></tr><tr data-local-id="17d081a9e47c"><td data-highlight-colour="#f4f5f7" data-local-id="c002c2f0e58e" class="confluenceTd"><p local-id="c0e6a36e3181"><strong>Why it matters for AI</strong></p></td><td data-local-id="f357bbcd9f40" class="confluenceTd"><p local-id="ab88e86b32f7">A cheap baseline tells you whether a neural model is worth shipping at all.</p></td></tr><tr data-local-id="5c3199dc3adb"><td data-highlight-colour="#f4f5f7" data-local-id="144b3cf8ab90" class="confluenceTd"><p local-id="714b5cddaa85"><strong>Related pages</strong></p></td><td data-local-id="d6033fafcd5a" class="confluenceTd"><p local-id="b1743256220b"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">09 - Evaluation, parity, and responsible use</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727411737/A+-+Framework+comparison" data-linked-resource-id="2727411737" data-linked-resource-version="2" data-linked-resource-type="page">A - Framework comparison</a></p></td></tr></tbody></table></div><p local-id="16dbaa4df1bf"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611556381 {padding: 0px;}
+div.rbtoc1798611556381 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611556381 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611556381'>
+<ul class='toc-indentation'>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Thescikit-learncontract'>The scikit-learn contract</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Aworkedexample:fivenewsgroups'>A worked example: five newsgroups</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-PipelineandColumnTransformer'>Pipeline and ColumnTransformer</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Honestcross-validation'>Honest cross-validation</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Leakage'>Leakage</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Metrics'>Metrics</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Searchinghyperparameters'>Searching hyperparameters</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Whytreesoftenbeatneuralnetworksontabulardata'>Why trees often beat neural networks on tabular data</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Savingamodelsafely'>Saving a model safely</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-PerformanceonApplesilicon'>Performance on Apple silicon</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-ShippingtoSwift:threepaths'>Shipping to Swift: three paths</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Traps'>Traps</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-Goingfurther'>Going further</a></li>
+<li><a href='#id-04-scikit-learn,theclassicalbaseline-References'>References</a></li>
+</ul>
+</div><p local-id="a9167aa9-d651-3e6b-9320-492f6e7657f8">A baseline is the cheapest model that could ship: a linear model or a gradient-boosted tree, fitted in seconds. Its score is the bar every neural model on later pages has to clear, and often it is the model that ships.</p><h2 local-id="7493ab57-b7ca-3944-b81f-4c41ae6500fa" id="id-04-scikit-learn,theclassicalbaseline-Thescikit-learncontract">The scikit-learn contract</h2><p local-id="073ac467-de20-37bd-812f-63ae0330b751">Every scikit-learn object (a vectorizer, a scaler, a classifier, a ten-step pipeline) answers the same small set of methods, so any of them can stand in wherever an &quot;estimator&quot; is expected.</p><div class="table-wrap"><table data-layout="default" data-local-id="8fc060ba-5054-38f0-a417-245ba9b540aa" class="confluenceTable"><tbody><tr data-local-id="5da9c3cd-0043-38dd-aa8e-affe9a321439"><th data-local-id="c704e3d3-05c6-3cf9-b4e0-56a4c076548f" class="confluenceTh"><p local-id="e78529af-e142-3015-81a1-b880218de0ce">Method</p></th><th data-local-id="25f3ffc2-0493-3633-b6c9-5d889ecfe93c" class="confluenceTh"><p local-id="a2e1645f-f67c-3603-9fd1-b2c21adbdaa4">Who has it</p></th><th data-local-id="9947c75d-c384-335c-84f7-6533c4b9e3cf" class="confluenceTh"><p local-id="0bfb2d7a-5c0e-3da6-a78b-d6bd134c5b2f">Does</p></th></tr><tr data-local-id="2ae9e8f6-090e-39d2-b637-e287971b4751"><td data-local-id="45e07bc2-8ada-3a40-bcda-76eb8fb6956f" class="confluenceTd"><p local-id="ee5ebbb2-67f2-3821-a69e-87f81fa8ef10"><code>fit(X, y)</code></p></td><td data-local-id="93bb702d-78ba-3187-86d5-2c3df18e9986" class="confluenceTd"><p local-id="cf4b1ff3-c0b9-3faf-b8ed-81a4977c76d4">every estimator</p></td><td data-local-id="300cb55b-1bb8-3d61-9dfe-12a9df0b279f" class="confluenceTd"><p local-id="6aa53f95-fd0a-3600-b0a6-630cdb3bf7f6">learns parameters, returns <code>self</code></p></td></tr><tr data-local-id="bfedc763-3962-3e40-b465-89ef069ea01b"><td data-local-id="617ab29f-7bb5-3a1d-9ecb-63ef3e9a62fb" class="confluenceTd"><p local-id="8b5552c4-3896-3b70-a787-7250e8aa1c35"><code>predict(X)</code></p></td><td data-local-id="cabb9717-2ed4-38a0-8e14-0097f9c6c6fe" class="confluenceTd"><p local-id="20704668-4cbe-3aba-bb7c-497f6431fb95">classifiers, regressors</p></td><td data-local-id="02ac6c8b-c042-354b-9d5e-6f0c9b6bef73" class="confluenceTd"><p local-id="e01e124c-8d68-3ca8-88c7-49f9d2dd05d8">one label per row</p></td></tr><tr data-local-id="08f1c87c-d5da-3933-90fa-9ebf47382073"><td data-local-id="97b4daf3-6371-3de7-8ee3-27e040a97ba4" class="confluenceTd"><p local-id="ccd1d0b1-e865-3e26-a812-eff20272a5a6"><code>predict_proba(X)</code></p></td><td data-local-id="dd011375-26c2-3ecd-86c5-f65187883de2" class="confluenceTd"><p local-id="a06d04fa-b016-391e-9bcd-087252180067">most classifiers</p></td><td data-local-id="55c5cd38-ff2e-39d1-90ab-2d3adc2ec3f9" class="confluenceTd"><p local-id="3e0c790d-5937-322f-ab42-ac5c274a4b49">per-class scores summing to 1</p></td></tr><tr data-local-id="2d00c8f0-d585-30a8-a11d-6d8b7d7bd6bd"><td data-local-id="651601ca-353c-361c-8e6c-6a58b0c9081f" class="confluenceTd"><p local-id="48506d1d-59e8-3ec1-a98e-d5713c0f24ac"><code>transform(X)</code></p></td><td data-local-id="e96de2c5-0fdf-3727-bc7d-2d9c0cb9b120" class="confluenceTd"><p local-id="55a6a951-b829-3445-b9aa-399f5d96c52a">transformers</p></td><td data-local-id="a3521b84-2506-352f-a955-593187ad8af2" class="confluenceTd"><p local-id="9c481ad7-21c8-3b13-9b61-b4caafd481be">maps rows to new features</p></td></tr><tr data-local-id="f7ed830b-8468-3ba7-83c3-37d45e8d2eed"><td data-local-id="730a5c9e-a5d1-374a-835e-d6fa7719c68b" class="confluenceTd"><p local-id="c1810b39-d436-36c1-91f3-234125dd6252"><code>name_</code> (trailing underscore)</p></td><td data-local-id="96843031-8bcd-333f-8e21-0b3c5bf98076" class="confluenceTd"><p local-id="46a44c77-e7e2-34e1-b96b-3fcdcebec33d">fitted estimators</p></td><td data-local-id="a1bb5f77-4152-35e8-859d-2b3d5cf5f5a1" class="confluenceTd"><p local-id="b3db86a2-388d-30f8-a775-21ab2adac141">a learned value, exists only after <code>fit</code></p></td></tr></tbody></table></div><p local-id="9cde2db7-2847-3f78-9435-1850b89c4161">Calling <code>predict</code> before <code>fit</code> raises <code>NotFittedError</code>. Swift would catch that at compile time with a protocol and a separate &quot;fitted&quot; type. scikit-learn checks it at runtime instead, by convention. Compare the two:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">protocol Estimator {
+    associatedtype Fitted: Predictor
+    func fit(_ x: [[Double]], _ y: [Int]) throws -&gt; Fitted
+}
+
+protocol Predictor {
+    func predict(_ x: [[Double]]) -&gt; [Int]
+}</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from sklearn.linear_model import LogisticRegression
+
+clf = LogisticRegression(C=1.0)        # hyperparameters only; nothing learned
+clf.fit(X_train, y_train)              # returns clf itself, now fitted
+clf.coef_.shape, clf.classes_          # learned state, trailing underscore
+clf.predict(X_test)</pre>
+</div></div><h2 local-id="22f72fc8-6951-3bcf-9539-cddee7f4f127" id="id-04-scikit-learn,theclassicalbaseline-Aworkedexample:fivenewsgroups">A worked example: five newsgroups</h2><p local-id="4f0ad158-158b-301f-a8c0-03f2eb1dd5de">The running example classifies posts from five of the 20 newsgroups groups. <code>remove=(&quot;headers&quot;, &quot;footers&quot;, &quot;quotes&quot;)</code> matters. Without it, the classifier learns the newsgroup headers instead of the text, and the score stops meaning anything.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import numpy as np
+import pandas as pd
+from sklearn.datasets import fetch_20newsgroups
+
+CATEGORIES = [
+    &quot;comp.sys.mac.hardware&quot;, &quot;comp.sys.ibm.pc.hardware&quot;,
+    &quot;rec.autos&quot;, &quot;sci.space&quot;, &quot;talk.politics.guns&quot;,
+]
+bunch = fetch_20newsgroups(
+    subset=&quot;all&quot;,
+    categories=CATEGORIES,
+    remove=(&quot;headers&quot;, &quot;footers&quot;, &quot;quotes&quot;),
+    data_home=&quot;data/sklearn&quot;,
+)
+df = pd.DataFrame({&quot;text&quot;: bunch.data})
+df[&quot;n_chars&quot;] = df[&quot;text&quot;].str.len()
+y = bunch.target
+print(len(df), np.bincount(y), bunch.target_names)</pre>
+</div></div><h2 local-id="630af05f-c3ea-3b01-8e32-bd7565a3a238" id="id-04-scikit-learn,theclassicalbaseline-PipelineandColumnTransformer">Pipeline and ColumnTransformer</h2><p local-id="c7a05899-b484-3542-be8d-f2662e4bba54">A <code>Pipeline</code> chains transformers into one estimator with one <code>fit</code> and one <code>predict</code>. A <code>ColumnTransformer</code> applies a different transformer per column and concatenates the results. The text column becomes TF-IDF, a numeric column gets scaled, in a fixed output order that the Swift export later depends on.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from sklearn.compose import ColumnTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+
+
+def features() -&gt; ColumnTransformer:
+    return ColumnTransformer([
+        (&quot;tfidf&quot;, TfidfVectorizer(sublinear_tf=True, min_df=2), &quot;text&quot;),
+        (&quot;length&quot;, make_pipeline(FunctionTransformer(np.log1p), StandardScaler()), [&quot;n_chars&quot;]),
+    ])
+
+
+logreg = Pipeline([
+    (&quot;features&quot;, features()),
+    (&quot;clf&quot;, LogisticRegression(max_iter=2000)),
+])</pre>
+</div></div><p local-id="f6b24620-367e-38d6-a2e2-b6360e68c4bd"><code>HistGradientBoostingClassifier</code> in this scikit-learn version refuses sparse input, so a tree pipeline has to compress the TF-IDF matrix first:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from sklearn.decomposition import TruncatedSVD
+from sklearn.ensemble import HistGradientBoostingClassifier
+
+hgb = Pipeline([
+    (&quot;features&quot;, features()),
+    (&quot;svd&quot;, TruncatedSVD(n_components=200, random_state=0)),
+    (&quot;clf&quot;, HistGradientBoostingClassifier(random_state=0)),
+])</pre>
+</div></div><p local-id="e93762b8-8a36-31ff-bde0-3d7eb9353262">Nested hyperparameters are addressed with double underscores (<code>clf__C</code>), and fitted steps are reachable after <code>fit</code> via <code>pipeline.named_steps[...]</code>.</p><h2 local-id="07aa3ec9-d351-32fd-82b1-3ff68da4fcbe" id="id-04-scikit-learn,theclassicalbaseline-Honestcross-validation">Honest cross-validation</h2><p local-id="417976aa-98e3-3021-8d96-28b4696a96d8">A score is honest when nothing the model saw during fitting influenced the rows that scored it: hold out a test set first, choose between models with cross-validation on the rest, score the chosen model once.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    df, y, test_size=0.2, stratify=y, random_state=42,
+)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+
+for name, model in [(&quot;logreg&quot;, logreg), (&quot;hgb&quot;, hgb)]:
+    scores = cross_validate(model, X_train, y_train, cv=cv, scoring=[&quot;accuracy&quot;, &quot;f1_macro&quot;])
+    print(name,
+          scores[&quot;test_accuracy&quot;].mean(), scores[&quot;test_accuracy&quot;].std(),
+          scores[&quot;test_f1_macro&quot;].mean(), scores[&quot;fit_time&quot;].mean())</pre>
+</div></div><p local-id="6930420e-081e-31b6-b6de-426cd6df2a45">Because the whole pipeline is the estimator, <code>cross_validate</code> refits the vectorizer and scaler inside every fold, on that fold's training rows only. That makes the whole pipeline the unit you cross-validate.</p><h2 local-id="74bebb09-0a76-3b4c-b15b-b3f258c4c484" id="id-04-scikit-learn,theclassicalbaseline-Leakage">Leakage</h2><p local-id="385386e7-f2b6-30ec-a0c0-db0545dc544e">Leakage is any path that lets evaluation rows influence the fitted model. It produces no warning, just a score that looks like progress and does not survive real data.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from sklearn.feature_selection import SelectKBest, chi2
+from sklearn.model_selection import cross_val_score
+
+# Leaky: the selector sees every row&#39;s label, including the validation folds.
+X_all = TfidfVectorizer(sublinear_tf=True, min_df=2).fit_transform(df[&quot;text&quot;])
+X_selected = SelectKBest(chi2, k=2000).fit_transform(X_all, y)
+leaky = cross_val_score(LogisticRegression(max_iter=2000), X_selected, y, cv=cv, scoring=&quot;f1_macro&quot;)
+
+# Honest: the selector is refitted on the training rows of each fold.
+honest_pipe = make_pipeline(
+    TfidfVectorizer(sublinear_tf=True, min_df=2),
+    SelectKBest(chi2, k=2000),
+    LogisticRegression(max_iter=2000),
+)
+honest = cross_val_score(honest_pipe, df[&quot;text&quot;], y, cv=cv, scoring=&quot;f1_macro&quot;)
+
+# The same comparison with shuffled labels, where the true score is chance.
+y_random = np.random.default_rng(0).permutation(y)</pre>
+</div></div><p local-id="94b88090-3e0e-37bc-9d33-da41dc610bc7">Run the same check on shuffled labels, where no model can beat chance. A leaky pipeline still &quot;learns&quot; from them. Three other common leaks: headers carrying metadata about the sender, a random split ignoring a time-based drift, and duplicate rows landing on both sides of a split.</p><h2 local-id="9ceb1296-6f92-3aca-80ab-6d18c4af6fc3" id="id-04-scikit-learn,theclassicalbaseline-Metrics">Metrics</h2><p local-id="66e8d5c7-3d60-30bc-b0bc-d7473328eb36">Accuracy hides a rare class a model never predicts. Macro F1 averages each label's F1 with equal weight, so a label the model ignores pulls the score down.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from sklearn.metrics import classification_report, confusion_matrix
+
+logreg.fit(X_train, y_train)
+pred = logreg.predict(X_test)
+print(classification_report(y_test, pred, target_names=bunch.target_names, digits=3))
+print(confusion_matrix(y_test, pred))</pre>
+</div></div><p local-id="dfb3819c-2165-35b9-84e6-a84f599dddec"><code>predict_proba</code> returns numbers that sum to one. That does not make them probabilities you can threshold on. Check calibration before using a fixed confidence cutoff.</p><h2 local-id="331f4657-48a3-3b48-8c88-c545b192afe1" id="id-04-scikit-learn,theclassicalbaseline-Searchinghyperparameters">Searching hyperparameters</h2><p local-id="6d51e959-54d9-3302-8ab9-f7cd5b6327ec">Because nested parameters have addressable names, one search object can tune the vectorizer and the model together. <code>RandomizedSearchCV</code> samples a fixed number of combinations. A grid search tries every combination.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from scipy.stats import loguniform
+from sklearn.model_selection import RandomizedSearchCV
+
+search = RandomizedSearchCV(
+    logreg,
+    {
+        &quot;clf__C&quot;: loguniform(0.1, 100),
+        &quot;features__tfidf__min_df&quot;: [1, 2, 5],
+        &quot;features__tfidf__ngram_range&quot;: [(1, 1), (1, 2)],
+    },
+    n_iter=10, cv=cv, scoring=&quot;f1_macro&quot;, random_state=0, n_jobs=-1,
+)
+search.fit(X_train, y_train)
+print(search.best_score_, search.best_params_)</pre>
+</div></div><p local-id="4047ab14-e9d2-37c4-9a8c-53503d12802c">Keep a search result only when it beats the fold-to-fold spread from cross-validation. Otherwise the simpler default is cheaper to reproduce in Swift.</p><h2 local-id="cdb497d2-e1c3-3d5c-a430-c7099e89bf74" id="id-04-scikit-learn,theclassicalbaseline-Whytreesoftenbeatneuralnetworksontabulardata">Why trees often beat neural networks on tabular data</h2><p local-id="4b8ceaa2-d568-3311-b2f8-625e24e29521">Small data, mixed-unit columns, missing values handled natively, no need for scaling, and sharp decision boundaries all favor trees over networks on rows of mixed numeric and categorical columns. <code>HistGradientBoostingClassifier</code> treats pandas <code>category</code> columns as categorical by default:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+
+frame = pd.DataFrame({
+    &quot;device&quot;: pd.Categorical([&quot;iPhone 16&quot;, &quot;iPad Air&quot;, &quot;Mac&quot;, &quot;iPhone 15&quot;]),
+    &quot;os_major&quot;: [26.0, 27.0, 26.0, 18.0],
+    &quot;session_minutes&quot;: [12.5, float(&quot;nan&quot;), 3.1, 0.4],
+    &quot;crashes_7d&quot;: [0.0, 2.0, 0.0, 1.0],
+})
+clf = HistGradientBoostingClassifier(random_state=0)
+# clf.fit(frame, labels): no encoder, no imputer, no scaler.
+# clf.is_categorical_ is [True, False, False, False] after fitting.</pre>
+</div></div><h2 local-id="94389c98-d7bc-3475-a9f1-6a0f324b31da" id="id-04-scikit-learn,theclassicalbaseline-Savingamodelsafely">Saving a model safely</h2><p local-id="666696e1-2bf0-3aac-b6ce-40e3e9d76f41"><code>pickle</code> and <code>joblib</code> files are programs. Loading one runs arbitrary code with your process's permissions. Treat a downloaded <code>.pkl</code> or <code>.joblib</code> file like a script from the same source. <code>skops.io</code> avoids pickle and tells you which types it had to trust:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import skops.io as sio
+
+sio.dump(logreg, &quot;baseline.skops&quot;)
+
+unknown = sio.get_untrusted_types(file=&quot;baseline.skops&quot;)
+print(unknown)                     # inspect before trusting anything
+restored = sio.load(&quot;baseline.skops&quot;, trusted=unknown)
+assert (restored.predict(X_test) == logreg.predict(X_test)).all()</pre>
+</div></div><h2 local-id="edb82bce-aebe-309e-9b7b-7a875bbc9cf3" id="id-04-scikit-learn,theclassicalbaseline-PerformanceonApplesilicon">Performance on Apple silicon</h2><p local-id="4ba3e651-4d78-3c6d-a442-2f11a1440ae6">NumPy and SciPy on macOS arm64 are built against Accelerate for BLAS and LAPACK. Check what an environment actually loaded, and use <code>threadpoolctl</code> to cap OpenMP threads when you also parallelize across cores with <code>n_jobs=-1</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import numpy, scipy
+from threadpoolctl import threadpool_info
+
+numpy.show_config()                                  # Build Dependencies: blas &quot;accelerate&quot;
+print(scipy.show_config(mode=&quot;dicts&quot;)[&quot;Build Dependencies&quot;][&quot;blas&quot;][&quot;name&quot;])  # Accelerate
+for pool in threadpool_info():
+    print(pool[&quot;internal_api&quot;], pool[&quot;num_threads&quot;], pool[&quot;filepath&quot;])</pre>
+</div></div><h2 local-id="8f44918f-aca6-3902-9cdd-cec477fec900" id="id-04-scikit-learn,theclassicalbaseline-ShippingtoSwift:threepaths">Shipping to Swift: three paths</h2><p local-id="3b70a079-05f5-32ba-9f7d-d0d48c28a68d">Nothing in an app loads a Python object directly. A classical model reaches Swift by one of three paths.</p><div class="table-wrap"><table data-layout="default" data-local-id="99fdd1aa-21c4-3507-b33b-6d66e2f3ea1f" class="confluenceTable"><tbody><tr data-local-id="08ff1697-4e31-3952-a9cd-0e383a1aecc8"><th data-local-id="bc7c66b8-8482-3f4e-83d4-86e701d0cf84" class="confluenceTh"><p local-id="36a4d72b-00c9-32ae-b542-58f25a8d1fd7">Path</p></th><th data-local-id="9b925403-a6f1-3444-ae12-d372aab44cd9" class="confluenceTh"><p local-id="883a960c-8702-3efb-b937-aa9604380dcb">What crosses</p></th><th data-local-id="4b243430-20fd-3506-a6ec-a48ec09944d2" class="confluenceTh"><p local-id="5f408907-207a-3126-a177-76e055bf2cfb">Preprocessing in Swift</p></th><th data-local-id="8bc65695-94e0-3d4f-9f76-bd2dd2c6d960" class="confluenceTh"><p local-id="43f6c106-37fb-33cd-ae3e-efb96fbe5928">Best for</p></th></tr><tr data-local-id="29e730e7-610b-3c3b-b8db-caea6156e876"><td data-local-id="41c7824f-552f-3d57-a642-252ed4e50ae1" class="confluenceTd"><p local-id="322f2141-5e3f-392b-b2df-b72bc8f4ca66">JSON + Swift function</p></td><td data-local-id="aa1e9f8b-53ad-385f-bc39-7150ee2cc622" class="confluenceTd"><p local-id="522d6d72-a3c9-3fe6-81d0-844ea587d1a6">coefficients, vocabulary, scaler stats</p></td><td data-local-id="f892ce24-ab22-3df6-8158-682b01837223" class="confluenceTd"><p local-id="494f0968-2840-39e3-897a-ac173f9ac45a">all of it, written by you</p></td><td data-local-id="2446b667-859c-3ceb-9f2a-e449e67b3c98" class="confluenceTd"><p local-id="4b1dca1f-11e5-369b-86f9-4c7c91d2877f">linear models over text or few features</p></td></tr><tr data-local-id="7fe2e137-eb26-3d96-be8e-988d647677ba"><td data-local-id="5904875f-2060-3000-8d6f-edad312ac3e0" class="confluenceTd"><p local-id="01cea28e-147d-3582-a714-adc901ca5788">Create ML</p></td><td data-local-id="bdfad9ce-0cfb-33ea-84b2-4d4cb6df8a79" class="confluenceTd"><p local-id="eaccefec-c453-35f2-ad97-8914ba4b19fe">a new model trained in Swift</p></td><td data-local-id="d7b8cc95-39ee-38f8-a932-904ac1e85eaa" class="confluenceTd"><p local-id="573dfa50-ccff-3703-9f97-4f3439efe795">built in</p></td><td data-local-id="1674514c-3380-39be-a68e-07f98c5df48b" class="confluenceTd"><p local-id="4a280120-37ff-31a3-aaac-081f30039f18">text and tabular tasks</p></td></tr><tr data-local-id="9b200247-a0c7-364d-98f3-dd1c14b2a916"><td data-local-id="a8d80fe6-45b4-37a2-af92-579069f86722" class="confluenceTd"><p local-id="bcbbf873-833e-3745-bc08-1832d8d22254">coremltools</p></td><td data-local-id="e1f4c49b-9406-3387-b13d-1bc30c73b29e" class="confluenceTd"><p local-id="770a9cc0-e4f5-3af9-91c5-32c395adcc46">a converted Core ML model</p></td><td data-local-id="e181fb9a-fd04-3924-8403-2b6ff33196e5" class="confluenceTd"><p local-id="842d366f-3c00-3889-b286-a9858659130f">the feature vector</p></td><td data-local-id="c0e7b4cd-65ed-303b-b3b5-6e034022b8b9" class="confluenceTd"><p local-id="8e1127c7-9878-373c-a91b-f038b66ea10e">tree ensembles, SVMs on tabular features</p></td></tr></tbody></table></div><p local-id="ca9ef5e2-854c-33b6-a0b1-60a8748af893">Core AI has no scikit-learn path. Its Python conversion starts from a PyTorch <code>ExportedProgram</code> (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a>).</p><p local-id="edd60652-7bf5-317f-9e87-f00bb9c2a407"><strong>Path 1: coefficients and vocabulary as JSON.</strong> A linear model over TF-IDF is small enough to export as plain numbers and score with a Swift loop:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+
+logreg.fit(X_train, y_train)
+tfidf = logreg.named_steps[&quot;features&quot;].named_transformers_[&quot;tfidf&quot;]
+scaler = logreg.named_steps[&quot;features&quot;].named_transformers_[&quot;length&quot;][-1]
+clf = logreg.named_steps[&quot;clf&quot;]
+
+export = {
+    &quot;labels&quot;: bunch.target_names,
+    &quot;vocabulary&quot;: {term: int(i) for term, i in tfidf.vocabulary_.items()},
+    &quot;idf&quot;: tfidf.idf_.tolist(),
+    &quot;lengthMean&quot;: float(scaler.mean_[0]),
+    &quot;lengthScale&quot;: float(scaler.scale_[0]),
+    &quot;coefficients&quot;: clf.coef_.tolist(),     # labels x (vocabulary + 1); length column last
+    &quot;intercepts&quot;: clf.intercept_.tolist(),
+}
+with open(&quot;newsgroups-logreg.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    json.dump(export, f, ensure_ascii=False)
+
+golden = [{&quot;text&quot;: t, &quot;proba&quot;: p.tolist()}
+          for t, p in zip(X_test[&quot;text&quot;][:200], logreg.predict_proba(X_test[:200]))]
+with open(&quot;golden.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+    json.dump(golden, f, ensure_ascii=False)</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+/// A TF-IDF plus logistic regression model exported from scikit-learn.
+struct NewsgroupClassifier: Decodable, Sendable {
+    let labels: [String]
+    let vocabulary: [String: Int]
+    let idf: [Double]
+    let lengthMean: Double
+    let lengthScale: Double
+    let coefficients: [[Double]]   // one row per label, idf.count + 1 columns
+    let intercepts: [Double]
+
+    /// Reproduces TfidfVectorizer&#39;s default analyzer: lowercase, then
+    /// every maximal run of word characters with two or more characters.
+    static func tokens(_ text: String) -&gt; [String] {
+        var result: [String] = []
+        var current = String.UnicodeScalarView()
+        func flush() {
+            if current.count &gt;= 2 { result.append(String(current)) }
+            current.removeAll()
+        }
+        for scalar in text.lowercased().unicodeScalars {
+            if isWordScalar(scalar) { current.append(scalar) } else { flush() }
+        }
+        flush()
+        return result
+    }
+
+    /// Python&#39;s `\w` for str patterns: letters, numerics, and the underscore.
+    static func isWordScalar(_ s: Unicode.Scalar) -&gt; Bool {
+        switch s.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter:
+            return true
+        default:
+            return s == &quot;_&quot; || s.properties.numericType != nil
+        }
+    }
+
+    func probabilities(for text: String) -&gt; [Double] {
+        // Sparse TF-IDF row: sublinear term frequency times idf, then L2 norm.
+        var counts: [Int: Double] = [:]
+        for token in Self.tokens(text) {
+            if let index = vocabulary[token] { counts[index, default: 0] += 1 }
+        }
+        var row: [Int: Double] = [:]
+        for (index, count) in counts { row[index] = (1 + log(count)) * idf[index] }
+        let norm = row.values.reduce(0) { $0 + $1 * $1 }.squareRoot()
+        if norm &gt; 0 { for index in row.keys { row[index]! /= norm } }
+
+        // Length feature: Python len() counts code points, so count scalars.
+        let length = (log1p(Double(text.unicodeScalars.count)) - lengthMean) / lengthScale
+        let lengthColumn = idf.count
+
+        let logits = coefficients.indices.map { k in
+            var z = intercepts[k] + coefficients[k][lengthColumn] * length
+            for (index, value) in row { z += coefficients[k][index] * value }
+            return z
+        }
+        let top = logits.max() ?? 0
+        let exps = logits.map { exp($0 - top) }
+        let sum = exps.reduce(0, +)
+        return exps.map { $0 / sum }
+    }
+}</pre>
+</div></div><p local-id="9a175e2d-246a-366a-b632-b28e11a3cbb7">Compiled and run over 201 golden test cases, this Swift scorer matched Python's top label in every case, to a difference of 6.7e-16, because it is the same arithmetic. The catch is that a Swift tokenizer that &quot;looks&quot; equivalent usually diverges. Python's token rule, case folding, and length (<code>unicodeScalars.count</code>, not grapheme clusters) all need to match exactly, or accuracy drops silently with nothing to catch it except a golden-file test.</p><p local-id="1e4b6d53-5efb-3892-931e-987217a8445f"><strong>Path 2: retrain with Create ML.</strong> <code>MLTextClassifier</code> with <code>.maxEnt</code> is Apple's own multinomial logistic regression over word frequencies, the closest match to the scikit-learn pipeline, trained fresh from Swift:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import CreateML
+import Foundation
+import TabularData
+
+let dir = URL(fileURLWithPath: CommandLine.arguments[1])
+let train = try DataFrame(contentsOfJSONFile: dir.appendingPathComponent(&quot;train.json&quot;))
+let test = try DataFrame(contentsOfJSONFile: dir.appendingPathComponent(&quot;test.json&quot;))
+
+let parameters = MLTextClassifier.ModelParameters(
+    validation: .split(strategy: .automatic),
+    algorithm: .maxEnt(revision: 1)
+)
+let classifier = try MLTextClassifier(
+    trainingData: train, textColumn: &quot;text&quot;, labelColumn: &quot;label&quot;, parameters: parameters
+)
+let metrics = classifier.evaluation(on: test, textColumn: &quot;text&quot;, labelColumn: &quot;label&quot;)
+print(&quot;test accuracy&quot;, 1 - metrics.classificationError)
+print(metrics.precisionRecallDataFrame)
+try classifier.write(to: dir.appendingPathComponent(&quot;NewsgroupTextClassifier.mlmodel&quot;))</pre>
+</div></div><p local-id="48f98aca-22f5-3ca1-a401-5199fab0abb3">This ships a different model with Apple's own tokenizer built in, so the app needs no tokenizer of its own. The model needs its own evaluation on the same frozen test set. The scikit-learn score does not transfer.</p><p local-id="cd669e9b-63ef-37c9-966e-77b4b377cf1f"><strong>Path 3: coremltools, in a pinned environment.</strong> The converter only supports scikit-learn 0.17–1.5.1. Import it next to a newer scikit-learn and the warning already tells you the path is closed:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">scikit-learn version 1.9.1 is not supported. Minimum required version: 0.17. Maximum required version: 1.5.1. Disabling scikit-learn conversion API.</pre>
+</div></div><p local-id="13d28c24-4c0b-3d5d-8199-1fb9fba6f9b3">The fix is a separate, pinned environment:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">[project]
+name = &quot;export-coreml&quot;
+version = &quot;0.1.0&quot;
+requires-python = &quot;==3.12.*&quot;
+dependencies = [
+    &quot;coremltools==9.0&quot;,
+    &quot;scikit-learn==1.5.1&quot;,
+]</pre>
+</div></div><p local-id="46c3ecee-549c-3a4f-a270-628f95495c4e">The converter accepts only one-vs-rest logistic regression. scikit-learn defaults to multinomial. The workflow transplants the learned parameters into a freshly built one-vs-rest model, leaving the original pickle behind:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+
+import coremltools as ct
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+with open(&quot;ovr.json&quot;, encoding=&quot;utf-8&quot;) as f:
+    m = json.load(f)
+coef = np.array(m[&quot;coefficients&quot;])
+
+clf = LogisticRegression(multi_class=&quot;ovr&quot;)   # scikit-learn 1.5.1 still has multi_class
+clf.coef_ = coef
+clf.intercept_ = np.array(m[&quot;intercepts&quot;])
+clf.classes_ = np.array(m[&quot;labels&quot;])
+clf.n_features_in_ = coef.shape[1]
+
+mlmodel = ct.converters.sklearn.convert(
+    clf,
+    input_features=[(&quot;features&quot;, ct.models.datatypes.Array(coef.shape[1]))],
+    output_feature_names=(&quot;label&quot;, &quot;labelProbabilities&quot;),
+)
+mlmodel.short_description = &quot;Five 20 newsgroups labels, one-vs-rest logistic regression over TF-IDF&quot;
+mlmodel.save(&quot;NewsgroupClassifier.mlmodel&quot;)
+
+for x, p in zip(m[&quot;goldenFeatures&quot;], m[&quot;goldenProba&quot;]):
+    out = mlmodel.predict({&quot;features&quot;: np.array(x)})
+    got = np.array([out[&quot;labelProbabilities&quot;][label] for label in m[&quot;labels&quot;]])
+    assert np.abs(got - np.array(p)).max() &lt; 1e-6</pre>
+</div></div><p local-id="44b655e7-85b7-34d8-b706-952a75ed61b2">For a model this small, the conversion buys little over Path 1. The Swift code still builds the feature vector. The converter earns its keep for larger models that would take more than a few lines in Swift: <code>GradientBoostingClassifier</code>, <code>RandomForestClassifier</code>, trees, and SVMs on tabular features.</p><h2 local-id="09b6322b844f" id="id-04-scikit-learn,theclassicalbaseline-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="9c0e5b8a8a5d" class="confluenceTable"><tbody><tr data-local-id="6f1323d0412d"><th data-highlight-colour="#ffebe6" data-local-id="f6d3751478ca" class="confluenceTh"><p local-id="cff76a7685c6">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="aa77200f2463" class="confluenceTh"><p local-id="6aeb05a7d63c">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="bb40fb2401cf" class="confluenceTh"><p local-id="640f1f113f66">How to spot it in code</p></th></tr><tr data-local-id="c7a076f30b48"><td data-highlight-colour="#f4f5f7" data-local-id="921426623f89" class="confluenceTd"><p local-id="8ab585d3d4ac">Fitting the vectorizer or scaler once on all data is harmless</p></td><td data-local-id="8b6b95cec8e0" class="confluenceTd"><p local-id="8ff6f094eb04">The validation folds leak into the features; the score is inflated, above chance even on shuffled labels</p></td><td data-local-id="53d7bdf13ff2" class="confluenceTd"><p local-id="d219341fef40"><code>fit_transform</code> on the full dataset before <code>cross_val_score</code> or <code>train_test_split</code></p></td></tr><tr data-local-id="4954c4e5e315"><td data-highlight-colour="#f4f5f7" data-local-id="838ceba9f00f" class="confluenceTd"><p local-id="1a5ab9e6037d">Accuracy summarizes a classifier</p></td><td data-local-id="22b9f367f40f" class="confluenceTd"><p local-id="f2a441f0187c">On imbalanced labels a model that never predicts the rare label still scores high accuracy</p></td><td data-local-id="dad43807fc6e" class="confluenceTd"><p local-id="a8328d880370">Only <code>accuracy_score</code> in the report; no <code>f1_macro</code>, no per label table</p></td></tr><tr data-local-id="077f0628dff0"><td data-highlight-colour="#f4f5f7" data-local-id="f291647b3117" class="confluenceTd"><p local-id="8f6f69ae6962">A random split is a fair test</p></td><td data-local-id="86dee0f77be8" class="confluenceTd"><p local-id="d24208ae0263">Duplicates and time drift make it optimistic; here 0.866 random against 0.830 by date</p></td><td data-local-id="a474bd0266a8" class="confluenceTd"><p local-id="93fff09b80db"><code>train_test_split</code> on data with timestamps or duplicate texts</p></td></tr><tr data-local-id="19a13033fbc5"><td data-highlight-colour="#f4f5f7" data-local-id="8db88b7b4b7e" class="confluenceTd"><p local-id="c18462b07719">A <code>.joblib</code> file is a data file</p></td><td data-local-id="5a26042ffe30" class="confluenceTd"><p local-id="995caae75207">Loading it runs code chosen by whoever wrote it</p></td><td data-local-id="e8a41c2a9072" class="confluenceTd"><p local-id="4032b1c35718"><code>joblib.load</code> or <code>pickle.load</code> on a downloaded file</p></td></tr><tr data-local-id="29038dea53ff"><td data-highlight-colour="#f4f5f7" data-local-id="942ad3fe1952" class="confluenceTd"><p local-id="d2ae60a61b9e"><code>coremltools.converters.sklearn</code> works with the scikit-learn in the training environment</p></td><td data-local-id="e6f6e9d25a57" class="confluenceTd"><p local-id="c4ed661300d4">It is disabled above 1.5.1 and fails later with a <code>NameError</code></p></td><td data-local-id="0387badc6c32" class="confluenceTd"><p local-id="8571c4390852"><code>import coremltools</code> in an environment with scikit-learn 1.6 or later</p></td></tr><tr data-local-id="f8cc6b376eb9"><td data-highlight-colour="#f4f5f7" data-local-id="b80b18797b28" class="confluenceTd"><p local-id="2edbc21b1d8b">The converter handles the whole pipeline</p></td><td data-local-id="3991b786d28e" class="confluenceTd"><p local-id="13c8a8c85a14">It has no text vectorizers, no <code>HistGradientBoostingClassifier</code>, and only one-vs-rest logistic regression</p></td><td data-local-id="6f9bb24e8539" class="confluenceTd"><p local-id="1d990e2a3099">A <code>TfidfVectorizer</code> or multinomial <code>LogisticRegression</code> passed to <code>convert</code></p></td></tr><tr data-local-id="8de9b4964d8d"><td data-highlight-colour="#f4f5f7" data-local-id="89935bf2ac1b" class="confluenceTd"><p local-id="6108abad1c3c">The Swift tokenizer matches because both split on non letters</p></td><td data-local-id="d1366ad0e317" class="confluenceTd"><p local-id="33c598947b1c">Underscores, digits, combining marks, and <code>String.count</code> differ from Python; accuracy drops silently</p></td><td data-local-id="7fc26143e8cb" class="confluenceTd"><p local-id="81a04e842e93">No golden texts with Python probabilities checked in a Swift test</p></td></tr><tr data-local-id="8201e944c537"><td data-highlight-colour="#f4f5f7" data-local-id="e01a2228cf91" class="confluenceTd"><p local-id="2bfb6023c389"><code>predict_proba</code> gives probabilities to threshold</p></td><td data-local-id="c6fa2a0451c8" class="confluenceTd"><p local-id="d2a9a1965e9c">They are scores; calibration differs between models</p></td><td data-local-id="bfdf1a629a21" class="confluenceTd"><p local-id="b0f0ff1a5953">A fixed threshold such as <code>0.8</code> with no calibration check</p></td></tr><tr data-local-id="1c8bfcc4ac8d"><td data-highlight-colour="#f4f5f7" data-local-id="fd39ba64d36a" class="confluenceTd"><p local-id="4c058ca28991"><code>fetch_20newsgroups</code> works offline from the wheel</p></td><td data-local-id="fcaf343233f0" class="confluenceTd"><p local-id="4e6fe9f58916">It downloads 14 MB on first use and can fail on certificates</p></td><td data-local-id="b6c1a344ad79" class="confluenceTd"><p local-id="fe7ef08502a4">First run on a new machine or in CI without network access</p></td></tr></tbody></table></div><h2 local-id="805e53ca62c8" id="id-04-scikit-learn,theclassicalbaseline-Goingfurther">Going further</h2><ul local-id="99f86b6d294d"><li local-id="8c578f4409e9"><p local-id="321b386f33be">scikit-learn's &quot;Common pitfalls and recommended practices&quot; page walks through inconsistent preprocessing, leakage, and randomness with runnable examples.</p></li><li local-id="8303b0737793"><p local-id="32935bca552b"><code>HalvingRandomSearchCV</code> (enabled with <code>from sklearn.experimental import enable_halving_search_cv</code>) searches larger spaces by discarding weak candidates early.</p></li><li local-id="3a71c6ba4ed9"><p local-id="0befbb282df1"><code>skl2onnx</code> exports pipelines, including <code>TfidfVectorizer</code>, to ONNX when a Python free artifact is needed outside the Apple runtimes.</p></li><li local-id="a5d14d3f7211"><p local-id="5bc6bea13e5b">Grinsztajn, Oyallon, and Varoquaux's benchmark is the standard reference for trees against deep learning on tabular data, with the datasets to reproduce it.</p></li><li local-id="cbbf36234456"><p local-id="5e5ac9e41177">Create ML's <code>MLTextClassifier.ModelAlgorithmType.transferLearning</code> trains a text classifier on top of Apple's embeddings; compare it with the <code>.maxEnt</code> baseline on the same test set before choosing it.</p></li></ul><h2 local-id="d6ebba6d7493" id="id-04-scikit-learn,theclassicalbaseline-References">References</h2><ol start="1" local-id="9bbd761f63ba"><li local-id="07dfcf9840d1"><p local-id="1474f5fb5648">scikit-learn. &quot;Pipelines and composite estimators&quot;. <code>Pipeline</code>, <code>ColumnTransformer</code>, nested parameter names. <a class="external-link" href="https://scikit-learn.org/stable/modules/compose.html" rel="nofollow">https://scikit-learn.org/stable/modules/compose.html</a></p></li><li local-id="f7151fd6313a"><p local-id="dc6a725a5ae5">scikit-learn. &quot;Cross-validation: evaluating estimator performance&quot;. <code>StratifiedKFold</code>, <code>cross_validate</code>, <code>GroupKFold</code>, <code>TimeSeriesSplit</code>. <a class="external-link" href="https://scikit-learn.org/stable/modules/cross_validation.html" rel="nofollow">https://scikit-learn.org/stable/modules/cross_validation.html</a></p></li><li local-id="a43c41fd7ed8"><p local-id="c4b7538c0e95">scikit-learn. &quot;Common pitfalls and recommended practices&quot;. Data leakage through preprocessing fitted on all data. <a class="external-link" href="https://scikit-learn.org/stable/common_pitfalls.html" rel="nofollow">https://scikit-learn.org/stable/common_pitfalls.html</a></p></li><li local-id="5c47d6c7162d"><p local-id="ae474bc4e53f">scikit-learn. &quot;The 20 newsgroups text dataset&quot; (1.9.1 source). The download, <code>remove</code>, the date based split, header overfitting. <a class="external-link" href="https://github.com/scikit-learn/scikit-learn/blob/1.9.1/sklearn/datasets/descr/twenty_newsgroups.rst" rel="nofollow">https://github.com/scikit-learn/scikit-learn/blob/1.9.1/sklearn/datasets/descr/twenty_newsgroups.rst</a></p></li><li local-id="c1e0fd4ff075"><p local-id="53ec82efc5e0">scikit-learn. &quot;Text feature extraction&quot;. <code>TfidfVectorizer</code>, <code>token_pattern</code>, <code>sublinear_tf</code>, IDF and normalization. <a class="external-link" href="https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction" rel="nofollow">https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction</a></p></li><li local-id="fde5a2cb30c8"><p local-id="f7f12be6c002">scikit-learn. &quot;Metrics and scoring&quot;. F1 averaging, <code>classification_report</code>, regression metrics. <a class="external-link" href="https://scikit-learn.org/stable/modules/model_evaluation.html" rel="nofollow">https://scikit-learn.org/stable/modules/model_evaluation.html</a></p></li><li local-id="658227945470"><p local-id="4f705fa2e854">scikit-learn. &quot;Probability calibration&quot;. <code>CalibratedClassifierCV</code>, calibration curves. <a class="external-link" href="https://scikit-learn.org/stable/modules/calibration.html" rel="nofollow">https://scikit-learn.org/stable/modules/calibration.html</a></p></li><li local-id="98b9613b9afb"><p local-id="125a07f6c639">scikit-learn. <code>HistGradientBoostingClassifier</code> (1.9.1). Native missing values, <code>categorical_features=&quot;from_dtype&quot;</code>, the 255 category limit. <a class="external-link" href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html" rel="nofollow">https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html</a></p></li><li local-id="b748241cf3a5"><p local-id="8c0a09e5d826">scikit-learn. &quot;Model persistence&quot;. Pickle and joblib execute code on load; <code>skops.io</code> and <code>get_untrusted_types</code>. <a class="external-link" href="https://scikit-learn.org/stable/model_persistence.html" rel="nofollow">https://scikit-learn.org/stable/model_persistence.html</a></p></li><li local-id="36da02eadd4f"><p local-id="8a5dd1a08670">scikit-learn. &quot;Array API support (experimental)&quot;. MPS support described as incomplete. <a class="external-link" href="https://scikit-learn.org/stable/modules/array_api.html" rel="nofollow">https://scikit-learn.org/stable/modules/array_api.html</a></p></li><li local-id="86b4e1cf9d64"><p local-id="b6b9e1ad073d">PyPI. scikit-learn 1.9.1 and 1.5.1 release files. Version, Python range, arm64 wheel tags. <a class="external-link" href="https://pypi.org/project/scikit-learn/" rel="nofollow">https://pypi.org/project/scikit-learn/</a></p></li><li local-id="6362be1e57f1"><p local-id="8b9a6b78a310">PyPI. skops 0.16.0. <a class="external-link" href="https://pypi.org/project/skops/" rel="nofollow">https://pypi.org/project/skops/</a></p></li><li local-id="8a87afa88214"><p local-id="439e6f16654b">joblib. threadpoolctl. Inspecting and limiting native thread pools. <a class="external-link" href="https://github.com/joblib/threadpoolctl" rel="nofollow">https://github.com/joblib/threadpoolctl</a></p></li><li local-id="e99a03c4466a"><p local-id="75799e8502a7">NumPy 2.5.4 and SciPy 1.18.1 release files. Accelerate as BLAS and LAPACK in the macOS 14 arm64 wheels. <a class="external-link" href="https://pypi.org/project/numpy/2.5.4/#files" rel="nofollow">https://pypi.org/project/numpy/2.5.4/#files</a> and <a class="external-link" href="https://pypi.org/project/scipy/1.18.1/#files" rel="nofollow">https://pypi.org/project/scipy/1.18.1/#files</a></p></li><li local-id="86c797413ee8"><p local-id="fda2ef797d87">Apple (coremltools). scikit-learn converter API. Supported estimators and the <code>convert</code> signature. <a class="external-link" href="https://apple.github.io/coremltools/source/coremltools.converters.sklearn.html" rel="nofollow">https://apple.github.io/coremltools/source/coremltools.converters.sklearn.html</a></p></li><li local-id="2c5bc5ced448"><p local-id="d503b277f588">Apple (coremltools). <code>_deps/__init__.py</code> at 9.0. The scikit-learn 0.17 to 1.5.1 range and the disabled API message. <a class="external-link" href="https://github.com/apple/coremltools/blob/9.0/coremltools/_deps/__init__.py" rel="nofollow">https://github.com/apple/coremltools/blob/9.0/coremltools/_deps/__init__.py</a></p></li><li local-id="b32ec4b86000"><p local-id="2c2288b43690">Apple (coremltools). <code>_logistic_regression.py</code> at 9.0. The one-vs-rest restriction. <a class="external-link" href="https://github.com/apple/coremltools/blob/9.0/coremltools/converters/sklearn/_logistic_regression.py" rel="nofollow">https://github.com/apple/coremltools/blob/9.0/coremltools/converters/sklearn/_logistic_regression.py</a></p></li><li local-id="d771027af06a"><p local-id="5b53a9f5cca3">Apple. &quot;Create ML&quot;. The framework and its model types. <a class="external-link" href="https://developer.apple.com/documentation/createml" rel="nofollow">https://developer.apple.com/documentation/createml</a></p></li><li local-id="eeb3f2ee73b4"><p local-id="fd4170ed9084">Apple. <code>MLTextClassifier</code>. Initializers, <code>ModelParameters</code>, <code>.maxEnt</code> as multinomial logistic regression, evaluation. <a class="external-link" href="https://developer.apple.com/documentation/createml/mltextclassifier" rel="nofollow">https://developer.apple.com/documentation/createml/mltextclassifier</a></p></li><li local-id="15471fab3727"><p local-id="0b63d9d7dbfb">Apple. <code>MLBoostedTreeClassifier</code> and <code>MLLogisticRegressionClassifier</code>. Tabular classifiers in Create ML. <a class="external-link" href="https://developer.apple.com/documentation/createml/mlboostedtreeclassifier" rel="nofollow">https://developer.apple.com/documentation/createml/mlboostedtreeclassifier</a> and <a class="external-link" href="https://developer.apple.com/documentation/createml/mllogisticregressionclassifier" rel="nofollow">https://developer.apple.com/documentation/createml/mllogisticregressionclassifier</a></p></li><li local-id="8da5ca1222c7"><p local-id="b237da112807">Grinsztajn, Oyallon, Varoquaux. &quot;Why do tree-based models still outperform deep learning on tabular data?&quot; NeurIPS 2022 Datasets and Benchmarks. <a class="external-link" href="https://arxiv.org/abs/2207.08815" rel="nofollow">https://arxiv.org/abs/2207.08815</a></p></li><li local-id="81d79a017ced"><p local-id="375bef09df5a"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728099859/11+-+Run+it+in+Swift" data-linked-resource-id="2728099859" data-linked-resource-version="2" data-linked-resource-type="page">page 11</a>, NumPy. Arrays, dtypes, and vectorized arithmetic used by every estimator. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574909515/11+-+NumPy+for+Swift+developers" data-linked-resource-id="2574909515" data-linked-resource-version="2" data-linked-resource-type="page">https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574909515</a></p></li><li local-id="8922504ac9a6"><p local-id="f26746ca6458"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728558603/12+-+The+full+path+from+a+hub+to+the+device" data-linked-resource-id="2728558603" data-linked-resource-version="3" data-linked-resource-type="page">page 12</a>, AI ecosystem map. pandas and scikit-learn at reading level. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745/12+-+Python+for+AI+ML+the+ecosystem+map" data-linked-resource-id="2574450745" data-linked-resource-version="2" data-linked-resource-type="page">https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574450745</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="b6d06c963c6c"/><div class="table-wrap"><table data-layout="default" data-local-id="d0c361eea9f2" class="confluenceTable"><tbody><tr data-local-id="141bc2698598"><td data-local-id="28379af6a44c" class="confluenceTd"><p local-id="7318d7b70d12">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">03</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727739399/03+-+Model+hubs+and+loading+weights+safely" data-linked-resource-id="2727739399" data-linked-resource-version="3" data-linked-resource-type="page">03 - Model hubs and loading weights safely</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="7b624e396225" class="confluenceTd"><p local-id="fb841a0e14a9">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="71c9c9835916" class="confluenceTd"><p local-id="dd1a1ff0e0e1">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">05</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728034315/05+-+PyTorch+on+Apple+silicon" data-linked-resource-id="2728034315" data-linked-resource-version="2" data-linked-resource-type="page">05 - PyTorch on Apple silicon</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2727837714_04-scikit-learn-1-9797ba39.png">04-scikit-learn-1-9797ba39.png</a></li></ul>

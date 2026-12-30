@@ -1,0 +1,577 @@
+<meta charset="utf-8"><h1>Implementing Models in Swift</h1>
+<h1 local-id="4f33ab00-65c3-3342-a831-71e380889378" id="ImplementingModelsinSwift-Introduction">Introduction</h1><p local-id="b2017833-a111-3500-a122-b4e07b88f16e">In this chapter, we’ll explore how to implement machine learning models in Swift, from reading and processing the Iris dataset to training and evaluating classification models. The goal is to give you a hands-on understanding of some concepts we covered in the previous chapter. We’ll go over classic algorithms like <strong>K-Nearest Neighbors (KNN), N Nearest Centroids (NNC),</strong> and <strong>Perceptron</strong>, walking through their implementation step by step using Swift within the Apple ecosystem.</p><h1 local-id="ff59add4-fe8e-37f7-a30a-883b171d410a" id="ImplementingModelsinSwift-Dataset">Dataset</h1><p local-id="09d060ce-09ef-3d2b-a74e-f8d4942ab9d0">The quality and diversity of your data are essential for the success of your project. Finding relevant and well-structured datasets can be challenging, but there are plenty of reliable and accessible sources offering a wide range of data for different purposes. Let’s take a look at some of the main platforms <strong>where you can find free datasets for your analysis and research.</strong></p><ul local-id="f2e60169-8520-36f6-a36f-21fd6aa9e187"><li local-id="bd537d73-8aaa-3dd1-a3bb-5924cd833816"><p local-id="1679773e-8daa-34e9-8dff-75d21fb3481d"><strong>Kaggle:</strong> One of the largest and most popular platforms for data scientists. Besides hosting machine learning competitions, Kaggle offers a vast collection of datasets on various topics like health, finance, sports, and more. The community also shares scripts that can help you better understand and use the data.</p></li><li local-id="3f839374-92b5-3577-9792-13419e96b015"><p local-id="831cfddb-3552-33f2-97f5-0ddf08838938"><strong>Google Dataset Search:</strong> A powerful tool that helps users find datasets from different sources around the world. It works like a search engine specific for data, making it easier to locate relevant datasets for various research and study areas.</p></li></ul><h1 local-id="1f5f95e5-bb6e-31b6-83b5-9408f61d1334" id="ImplementingModelsinSwift-TabularData">TabularData</h1><p local-id="559ce3a8-aa3d-353c-b276-6f99a19e9ba1">To read and manipulate tabular data in Swift, we can use the TabularData framework. Spreadsheets and database tables are examples of tabular data that can be processed using this tool. The framework is mainly built around three structures: DataFrame, Column, and Row.</p><ul local-id="adfb00ea-1d55-300e-8e62-5c6f06f84f56"><li local-id="591dd377-a6ba-3323-bcf3-fc904e8bdd91"><p local-id="449675f5-443a-323a-9430-2616b1f2ac9c"><strong>DataFrame</strong>: The core data structure in TabularData. A DataFrame is a collection of rows and columns, where each column can hold different types of data, like numbers, strings, etc.</p></li><li local-id="7ed6377f-947b-383f-999e-3ccec4bb0948"><p local-id="fca7652c-fb93-384e-a4b5-c097dfebbe95"><strong>Column</strong>: Represents a single column of data within a DataFrame. Each column has a specific data type, such as Int, Double, String, etc.</p></li><li local-id="be82706b-2f0e-356c-b93f-929c83880798"><p local-id="279b6ac5-0780-38bc-ae1a-8355e60e232b"><strong>Row:</strong> Represents a single row in a DataFrame. Each row is composed of grouped column values.</p></li></ul><p local-id="76fce300-7523-3c21-9fb6-9cae6c2a7565">The framework also provides various functions to manipulate, filter, and transform these structures. You can easily add, edit, or remove columns by indexing them by name, for example.</p><h1 local-id="58c3ca27-dcfb-3a74-9323-c3e7c3b30765" id="ImplementingModelsinSwift-DataPreprocessing"><strong>Data Preprocessing</strong></h1><p local-id="484b70da-7bef-3c29-b9d5-7da8bfcf064a">Data preprocessing is the process of transforming raw information into well-organized data that’s ready for processing. This step includes adapting, organizing, and standardizing the data, making it appropriate for analysis or modeling. This phase is essential since it takes place before any analytical or modeling process. It’s also the moment to select the most relevant information for your final dataset.</p><p local-id="6d680bed-7c03-3f8e-9060-cdc1bd3605fc">Proper data treatment is crucial. Without this step, data may contain inconsistencies, gaps, or noise that can negatively impact the outcomes of analysis and predictive models. Well-executed treatment ensures that your results are reliable and of high quality.</p><p local-id="a829bbc3-006d-3d3d-9662-907c989fde23">Before diving into data treatment, it’s important to understand that datasets consist of different types of attributes. These attributes can generally be classified into numerical attributes and categorical data, each with specific characteristics that influence how they should be handled and interpreted.</p><ul local-id="6999ee09-c07a-3c6d-89c8-dc9468b2384d"><li local-id="beff6533-fba9-3dff-841d-e77d6b3b7a1a"><p local-id="665e65e9-5fa5-3acf-9eb2-470a26029403"><strong>Numerical attributes</strong> are data represented by numbers and can be continuous (like height, weight, or temperature) or discrete (like the number of products sold or the number of children in a family). These attributes can typically allow direct mathematical calculations.</p></li><li local-id="7fe351ae-342d-367d-83b8-60c88e5b28e6"><p local-id="5de62557-d06f-3bc2-8a47-33383ddfb168"><strong>Categorical data</strong> consists of information represented by categories or labels, such as colors (red, blue, green), genders (male, female), or product types. These data points need to be encoded, often by using techniques like <em>one-hot encoding</em> or <em>label encoding</em> before they can be used in machine learning models.</p></li></ul><p local-id="8c5011fd-fea7-3990-ace9-c645db8b50a7">Many machine learning algorithms can’t process categorical or textual data directly. That’s why converting them into numerical values is crucial. Additionally, this transformation allows data to be used in mathematical operations, comparisons, and statistical analyses, improving model efficiency and accuracy. Proper preprocessing of attributes, especially when converting them into numerical data, is an important step to achieve reliable results and strong performance in data analysis.</p><h1 local-id="f87cb9b1-3aa4-38ff-8b8f-25d456b6c798" id="ImplementingModelsinSwift-ApplyingaMethodology">Applying a Methodology</h1><p local-id="515bc12f-52d6-3149-8167-d6a73fdfaf26">When creating a machine learning model, following a structured and well-thought-out methodology is crucial for ensuring reliable and efficient results. Below are the main steps in this process:</p><ul local-id="5788eba6-179d-382d-8ad7-3953fc0e1629"><li local-id="f97745cf-69a6-3c4e-bb9b-de5cd7df1951"><p local-id="30224e13-6c6c-3262-9821-231ed33407fb"><strong>Defining the Problem</strong>: Fully understand the model's objective, the variables involved, and the appropriate evaluation metrics.</p></li><li local-id="3d17841c-25be-36ba-a206-9b22d670304a"><p local-id="80551e33-dccc-301e-a581-32d49444716d"><strong>Colleting and Preparing Data</strong>: High-quality data is essential for good performance. This includes cleaning, handling missing values, and normalization.</p></li><li local-id="c130f478-c11d-337e-9052-10a18824bbf8"><p local-id="ed193b25-615c-3f75-8ac8-f3223651f256"><strong>Choosing the Algorithm</strong>: Select the algorithm that best fits the problem and the available dataset.</p></li><li local-id="3bdde2cf-4c19-3a51-aa53-85866b90e8bf"><p local-id="35d61925-3656-31c2-afe2-072449588603"><strong>Training and Validating</strong>: Apply techniques like cross-validation to ensure the model generalizes well to new data.</p></li><li local-id="8c520f2c-8c37-3593-a48d-79d7fe53d3c4"><p local-id="f6df682c-6cca-313c-a119-b40154e2aa33"><strong>Testing and Evaluating</strong>: Measure performance using appropriate metrics and fine-tune hyperparameters as needed.</p></li></ul><p local-id="d6f7d70e-ef1e-3f98-8764-10ed2256eae4">Following these steps minimizes errors, improves the interpretability of results, and boosts the model’s efficiency in real-world scenarios, ensuring that decisions based on machine learning are the best possible according to the collected data. For our first project, we’ll work on the classic <strong>Iris dataset classification problem</strong>, where the goal is to predict which specific species (setosa, virginica, or versicolor) a flower belongs to based on its petal and sepal dimensions. We’ll follow a methodology that includes the following steps:</p><ul local-id="c64a8767-196c-3c12-8a75-ca3ef52e2a27"><li local-id="49c860a5-a21f-3754-bd1c-c1b2718d14f1"><p local-id="6d7e3065-5306-3d5b-9722-d19a570b4d97"><strong>Data Reading</strong>: Load the pre-existing dataset. Since this is a learning-focused project, there’s no need to collect new data.</p></li><li local-id="ae22201c-5615-3149-ae25-4d45514dc5db"><p local-id="82b48a3a-4fe6-380d-a650-0f1620a1abf8"><strong>Preprocessing</strong>: Clean and transform the data before training.</p></li><li local-id="78dcf458-e64d-309f-877c-e0ed512ced9c"><p local-id="7e6f1a38-8bfc-32cb-8b19-c72ac737478e"><strong>Validating</strong>: Set up and fine-tune hyperparameters..</p></li><li local-id="bbbbe700-8da0-3016-a9a1-c7ebf4364dff"><p local-id="4665800d-cb23-3d19-b4bd-7d874ba699bb"><strong>Training, Testing, and Evaluating</strong>: Make predictions and calculate the model’s accuracy.</p></li></ul><p local-id="5a298b20-bb76-3c16-a000-f315de162b7a">We’ll implement these steps in a slightly different order, saving cross-validation for the end for educational purposes. However, the final code will follow the methodology outlined here.</p><h1 local-id="a4dd52ec-395d-3ef1-b44b-d8de56f15ab5" id="ImplementingModelsinSwift-K-NearestNeighbors(KNN)">K-Nearest Neighbors (KNN)</h1><p local-id="8ff4611d-02c2-3d49-963c-2957cb80ecd1">To illustrate each step of the methodology, we’ll start by implementing the K-Nearest Neighbors (KNN) model using the MLX-Swift library.</p><h2 local-id="bd836f75-75e4-393a-91dd-9929cbcc33a9" id="ImplementingModelsinSwift-SettinguptheProject">Setting up the Project</h2><p local-id="2b7ddc07-9430-3591-903c-16b1d38651c5">First, open Xcode and create a new executable Package. Inside the project, create a folder named &quot;Resources&quot; inside the &quot;Sources&quot; folder. Make sure your Package.swift file includes the following dependencies and configurations:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// swift-tools-version: 6.0
+// The swift-tools-version declares the minimum version of Swift required to build this package.
+
+import PackageDescription
+
+let package = Package(
+    name: &quot;knn-swift&quot;,
+    platforms: [.macOS(.v14)],
+    dependencies: [
+        .package(url: &quot;&lt;https://github.com/ml-explore/mlx-swift&gt;&quot;, from: &quot;0.21.2&quot;)
+    ],
+    targets: [
+        .executableTarget(
+            name: &quot;knn-swift&quot;,
+            dependencies: [
+                .product(name: &quot;MLX&quot;, package: &quot;mlx-swift&quot;),
+                .product(name: &quot;MLXLinalg&quot;, package: &quot;mlx-swift&quot;),
+            ],
+            resources: [
+                .process(&quot;Resources&quot;)
+            ]
+        )
+    ]
+)</pre>
+</div></div><h2 local-id="c524af7e-c15f-389d-bb92-f1be47488cda" id="ImplementingModelsinSwift-TheIrisDataset">The Iris Dataset</h2><p local-id="bf20f8cd-f1f5-37ed-a254-bded6e83ef0d">The Iris dataset is one of the most commonly used datasets in machine learning for classification tasks. It contains 150 instances of Iris flowers, equally distributed among three species: <strong>Iris setosa</strong>, <strong>Iris versicolor</strong> and <strong>Iris virginica</strong>. Each sample has four attributes:</p><ul local-id="ae658f60-676a-3a86-b099-a891c47a943b"><li local-id="4cf7592e-dc1f-3991-9ccd-36a127ca9d9c"><p local-id="13073481-06fb-3cd9-aaad-000ea835a043"><strong>Sepal length</strong> (in cm)</p></li><li local-id="285b376e-5f5e-30ba-97f0-a4dbba4f617c"><p local-id="05381244-630b-3e59-b13c-c0673461824f"><strong>Sepal width</strong> (in cm)</p></li><li local-id="68f78aae-ae75-339d-bb33-7f22faac20f3"><p local-id="4b8e0e20-5e71-3004-8c26-9784ff3de3c4"><strong>Petal length</strong> (in cm)</p></li><li local-id="89df2931-8cc8-320b-bf45-551621d0bdae"><p local-id="d839ba20-eeb4-38ad-8fda-a411db1e061e"><strong>Petal width</strong> (in cm)</p></li></ul><p local-id="07b907aa-2135-3a4a-8657-39b2d5bca6bc">The goal is to predict the species of the flower based on these attributes. Because it’s well-structured and simple, the dataset is widely used to test classification algorithms.</p><p local-id="725cfe37-7ca5-323b-a5bc-1cadd8304b46">You can easily find a CSV version of the Iris dataset online on platforms like <a class="external-link" href="http://kaggle.com/" rel="nofollow">Kaggle.com</a>, download it, and include it in your project. Make sure to place it inside the &quot;Resources&quot; folder. The full path from the package should be something like &quot;/Sources/Resources/Iris.csv&quot;.</p><p local-id="13882b65-6485-3c77-8360-e93dd7527478">Now, in the main.swift file, add the following code to read the Iris dataset and view its content:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import TabularData
+
+let irisURL = Bundle.module.url(forResource: &quot;Iris&quot;, withExtension: &quot;csv&quot;)!
+var dataset = try DataFrame(contentsOfCSVFile: irisURL)
+print(&quot;📚 Loading Dataset...&quot;)
+print(dataset)</pre>
+</div></div><h2 local-id="b6ba098a-7c43-3f25-b675-177645611e7d" id="ImplementingModelsinSwift-Preprocessing">Preprocessing</h2><p local-id="90b4121b-6e76-3b89-842e-1fc5a85a2bf3">Once you run the code, you should see a table printed in the console with some rows from the dataset. Each row should include the following columns: Id, SepalLengthCm, SepalWidthCm, PetalLengthCm, PetalWidthCm, and Species.</p><p local-id="de5ef101-b2f2-3862-a6c5-9a80b2bac535">Take a look at the columns. Based on what you’ve learned so far, what should we do at this point? Which columns seem useful for prediction? Should we discard any? Which one should be our target for classification?</p><p local-id="9e0c326e-aa09-39b2-9f80-8e4fbdb79663">After analysis, we can see that our target column is &quot;Species&quot;. It’s a categorical data column where the classes we want to predict are Iris setosa, Iris virginica, and Iris versicolor. To illustrate the transformation of categorical data into numerical data, we will encode these classes using the label encoding technique, where each categorical value is replaced by a unique integer, in alphabetical order.</p><p local-id="02c66077-1b34-3032-b933-d5fe2041f396">Additionally, we can also notice that the &quot;Id&quot; column only serves as a unique identifier for each row and doesn’t influence the value of &quot;Species&quot; in any way. Therefore, it’s considered noise in the prediction process and should be removed.</p><p local-id="183ac5d9-ef1c-3e84-aeb8-ece49d2d37aa">To handle both of these preprocessing steps, update the code in the main.swift file with the following snippet:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">///Preprocess dataset
+print(&quot;⏳ Preprocessing dataset to encode label (Species) to numbers and remove Id column...&quot;)
+let labels = [&quot;Iris-setosa&quot;, &quot;Iris-versicolor&quot;, &quot;Iris-virginica&quot;]
+let encodedSpeciesColumn = dataset.rows.compactMap { row in
+    return labels.firstIndex(of: row[&quot;Species&quot;] as! String)
+}
+dataset.removeColumn(&quot;Id&quot;)
+dataset.removeColumn(&quot;Species&quot;)
+dataset.append(column: Column(name: &quot;Species&quot;, contents: encodedSpeciesColumn))
+print(dataset)</pre>
+</div></div><h2 local-id="79b7c5de-f918-353f-b38b-30f5c8736022" id="ImplementingModelsinSwift-Holdout:TrainingandTesting">Holdout: Training and Testing</h2><p local-id="4183f037-0491-3738-8318-d32264f65cb4">With our loaded and preprocessed dataset in memory, we’re almost ready to train our model.</p><h3 local-id="93a692bb-ec77-33a8-b4ac-1554c0796a7a" id="ImplementingModelsinSwift-DataSelection">Data Selection</h3><p local-id="d4d70b35-55df-37d7-a36c-fe3e8eb3fca6">As a final step, we need to split the data into training/validation and test sets. To do this, we’ll use the Holdout technique, randomly selecting 70% of the dataset for training/validation and the remaining 30% for testing. Update the code in the main.swift file with the following snippet:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">///Split dataset
+print(&quot;⏳ Splitting dataset into train/test (test will be unused until final evaluation)...&quot;)
+let (train, test) = dataset.randomSplit(by: 0.7)
+print(&quot;Train\\n\\(train)&quot;)
+print(&quot;Test\\n\\(test)&quot;)</pre>
+</div></div><p local-id="b88793d6-f11b-381a-87b1-ff009448ea33">For our methodology, the training data will be used for training and validation with grid search, while the test data will remain untouched until the final testing and evaluation phase.</p><h2 local-id="b9d9ae3b-e77e-3ad1-a515-70de09208d88" id="ImplementingModelsinSwift-Howthemodelworks">How the model works</h2><p local-id="eb0ca4d2-a527-3a0b-b1b6-b3e57715dfe9">Let's now create our first ML model using Swift: K-Nearest Neighbors. It’s one of the simplest yet most effective classification and regression methods.</p><p local-id="c3ccc862-293f-3c5d-811c-0f5a4fd2832a">During training, KNN simply stores the dataset examples without creating a complex mathematical model. It belongs to the category of instance-based algorithm, meaning it doesn’t build an explicit model during training but rather stores all training data for future predictions.</p><p local-id="df0a3c82-02e4-3b86-8bd9-db52c9c16627">During prediction, to classify a new example, KNN calculates the distance between the new point and all points in the training set. The most common distance metric is Euclidean distance, but others like Manhattan or Minkowski can also be used. After computing the distances, the algorithm selects the <strong>k-nearest neighbors</strong> of the new point. The <strong>k</strong> value must be predefined and directly influences the model’s performance. In classification problems, KNN assigns the most common class among the <strong>k neighbors</strong> to the new point. In regression problems, the prediction is made by calculating the average of the values of the neighbors. In our example, we’ll implement classification.</p><p local-id="4cb5b38d-4e34-374e-a2e3-1f2d808e5f28">To begin, create a new file called KNN.swift and add these imports:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import TabularData 
+import MLX 
+import MLXLinalg</pre>
+</div></div><p local-id="4de26789-5e2e-3cff-8f94-9e55302fefb1">Specifically for this implementation, we will use the MLX-Swift library to perform matrix calculations of the Euclidean distance between two vectors and simplify the model's workflow. This makes our KNN code in Swift quite similar to implementations of the same algorithm in other languages that also have libraries with built-in support for mathematical vectors and linear algebra functions.</p><p local-id="954c3094-96b8-3f3c-bb62-fc6fa37d0c39">Now, let's create the KNN class like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class KNN {
+    
+    private let k: Int
+    private var trainedData: MLXArray = MLXArray()
+    
+    init(k: Int) {
+        self.k = k
+    }
+    
+    func fit(train df: DataFrame) {
+        let train = MLXArray.make(from: df)
+        trainedData.update(train)
+    }
+    
+    func predict(test df: DataFrame) -&gt; Double {
+        
+        let columnsCount = trainedData.shape[1]
+        
+        let xTrain = trainedData[.ellipsis, 0..&lt;columnsCount-1]
+        let yTrain = trainedData[.ellipsis, -1].asType(Int.self)
+
+        let test = MLXArray.make(from: df)
+        let xTest = test[.ellipsis, 0..&lt;columnsCount-1]
+        let yTest = test[.ellipsis, -1].asType(Int.self)
+        var predictedLabels = [Int]()
+        
+        for testInstance in xTest {
+            let distances = norm(xTrain - testInstance, axes: [1])
+            let kIndices = argSort(distances)[..&lt;k]
+            let kNearestLabels = yTrain[kIndices]
+            let prediction = {
+                let count = MLXArray.zeros([3])
+                for label in kNearestLabels {
+                    count[label] = count[label] + 1
+                }
+                return count.argMax().item(Int.self)
+            }()
+            predictedLabels.append(prediction)
+        }
+        
+        let predictions = Array(zip(predictedLabels, yTest.asArray(Int.self)))
+        let accuracy = Accuracy.compute(from: predictions)
+        return accuracy
+    }
+    
+}</pre>
+</div></div><p local-id="df1c9f09-0ff2-365b-a017-b74d9bc63b5b"><strong>Attributes and Constructor</strong></p><p local-id="0ee10e24-fa8a-3e98-8eb4-e9439fdddbb0"><code>k</code>: Number of nearest neighbors to consider.</p><p local-id="5fa0ef73-6ade-3005-987f-b1de84b687b0"><code>trainedData</code>: Training data stored as an MLXArray.</p><p local-id="2a56c848-b766-3818-9032-2205216afd38"><strong>The fit method</strong></p><p local-id="d355829e-8677-3396-b695-246f2be54f9d">This method trains the model by converting the training DataFrame into an <code>MLXArray</code> and updating <code>trainedData</code>.</p><p local-id="d4e70974-bea6-36d5-95bb-c181edcdb760">The <code>MLXArray.make(from:)</code> function is an extension of MLXArray implemented as follows:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import MLX
+import TabularData
+
+extension MLXArray {
+    static func make(from df: DataFrame) -&gt; MLXArray {
+        let flatData = df.rows.map { $0.compactMap { Float(&quot;\\($0!)&quot;) }}.joined()
+        return MLXArray(flatData).reshaped(df.rows.count, df.columns.count)
+    }
+}</pre>
+</div></div><p local-id="b853fccf-ef93-3042-a1b5-aa024c3767eb"><strong>The predict method</strong></p><p local-id="a0a4d1da-8767-37a6-b2fa-a75158e16b0e">This method makes predictions on the test data and calculates accuracy:</p><ul local-id="bfa4b94c-1690-3072-a06c-b196a3c78a5c"><li local-id="1085d357-8326-3532-a4f8-44b80f7a2724"><p local-id="c599105d-606c-34a2-bd83-a30cb5b9e817">It separates <code>xTrain</code> (features) and <code>yTrain</code> (labels) from the training data.</p></li><li local-id="968c6398-16b0-32ed-bc87-5a042bce2e18"><p local-id="d11594e3-30d4-3468-96c8-9788ff0058fc">It converts the test data into an <code>MLXArray</code> and separates <code>xTest</code> and <code>yTest</code>.</p></li><li local-id="2a358411-2be2-3658-b5c1-abe4ca65abe2"><p local-id="735f070a-fb11-31dd-bf04-15183866b998">For each test instance, it calculates the Euclidean distance to all training instances.</p></li><li local-id="929b78a5-1db6-3b91-a4c2-7ee621f85b98"><p local-id="fc4f839b-c1d5-3cee-8dfd-7475c503fa49">It finds the <code>k</code>-nearest neighbors and determines the most common label among them.</p></li><li local-id="9434d202-c01b-3a47-a61f-eb9ae7770b41"><p local-id="6f369016-988c-3b90-a773-f96819a299c5">It calculates accuracy by comparing the predictions with the actual labels in <code>yTest</code>. If it’s correct, it counts as a hit. If not, it’s a miss. Accuracy is simply the number of correct predictions divided by the total number of attempts (hits + misses). Its calculation was implemented as a static utility function in a separate file, like this:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+
+class Accuracy {
+
+    static func compute(from predictions: [(Int, Int)]) -&gt; Double {
+        var hit = 0.0
+        var miss = 0.0
+        predictions.forEach { (predValue, trueValue) in
+            if predValue == trueValue {
+                hit += 1.0
+            } else {
+                miss += 1.0
+            }
+        }
+        let total = hit + miss
+        let accuracy = hit / total
+        return accuracy
+    }
+}</pre>
+</div></div><p local-id="52224af1-3948-337b-8121-90b7195b6635">Now that we've implemented the training and prediction functions for KNN, we can use them in the main.swift file according to the Holdout method. After splitting the data, insert this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">print(&quot;⏳ Starting Model train/test...&quot;)
+let knn = KNN(k: 3)
+knn.fit(train: DataFrame(train))
+print(&quot;\\t⏳ Testing Model with all test data untouched from initial split...&quot;)
+let accuracy = knn.predict(test: DataFrame(test))
+print(&quot;\\t✅ End of model train and test&quot;)
+print(&quot;\\t🎯 Test accuracy is \\(accuracy*100)%&quot;)</pre>
+</div></div><h2 local-id="29706c4b-4ce0-3b0c-817b-a8bbe1925cac" id="ImplementingModelsinSwift-ThingstoKeepinMindAboutKNN"><strong>Things to Keep in Mind About KNN</strong></h2><ul local-id="ade40e88-5315-391f-9ff6-2fc06d2b2516"><li local-id="472fd072-d9a7-3055-af1c-6c78bd57d277"><p local-id="e356a6e2-8723-3cd5-8946-3a79b508bc41"><strong>Pick the right value for k</strong>: Too small, and the model might be too sensitive to noise. Too large, and it might make imprecise classifications.</p></li><li local-id="de36b7a3-1083-37d7-bbfa-b9cf27ed7657"><p local-id="4f6d26af-ef2b-3459-8a5c-4d58faf7fa4d"><strong>Normalize the data if needed</strong>: Since KNN relies on distance measurements, it's important to normalize or standardize the data properly so that features with different scales don’t distort the results.</p></li><li local-id="2b616954-b24d-3924-b933-a558952fda69"><p local-id="a3b87844-cdd7-3d83-bc9f-f4e0aaff29ad"><strong>Computational performance</strong>: KNN can be slow for large datasets, since it calculates the distance between each test example and every training point.</p></li></ul><h2 local-id="876d740e-b2c8-374b-af01-ccc00cf32c00" id="ImplementingModelsinSwift-Cross-ValidationwithGridSearch"><strong>Cross-Validation with Grid Search</strong></h2><p local-id="14d7b180-b7da-341e-ace9-94e3bf79a254">After using KNN learning how it works, a common question arises: How do we choose the best possible value for k? How many neighbors of my test data should I check to get the best results? The number of neighbors (k) is seemingly arbitrary, and the best choice appears to depend the dataset that is being processed by the model. In machine learning models, this type of &quot;configurable attribute&quot; is called a hyperparameter. To pick the best hyperparameters for each case, we can use the cross-validation with grid search technique.</p><p local-id="6a6b6195-9152-36a4-9783-94935f7bc994">Create a new file and define a class called KFold, a common technique in machine learning for evaluating model performance:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import TabularData
+
+class KFold {
+    let k: Int
+    init(k: Int) {
+        self.k = k
+    }
+    
+    func crossValidate(dataframe: DataFrame, closure: (DataFrame, DataFrame) -&gt; Void) {
+        let n = dataframe.rows.count
+        let foldSize = n / k
+        for i in 0..&lt;k {
+            let start = i * foldSize
+            let end = (i + 1) * foldSize
+            let test = DataFrame(dataframe[start..&lt;end])
+            var train = DataFrame(dataframe[0..&lt;start])
+            train.append(DataFrame(dataframe[end..&lt;n]))
+            closure(train, test)            
+        }
+    }
+}</pre>
+</div></div><p local-id="cc7c7d5f-b360-30eb-9403-71414ebd8675">The class is initialized with an integer k, which represents the number of folds to split the data into. <strong>Don't confuse this k (fold) with the k (hyperparameter) that represents the number of neighbors analyzed in the KNN model.</strong></p><p local-id="a99f40f7-e7e3-305f-bdae-ab049f58adbe">Our KFold class will have a method called crossValidate, which takes two parameters: a DataFrame object called dataframe and a closure. The closure is a function that receives two DataFrame objects (representing the training subsets, split into training and testing folds) and performs some operations on them. Here, we’ll run cross-validation, which consists of training the model with the training fold and a specific hyperparameter, then evaluating its performance using the test fold. After many iterations, we’ll be able to determine the best hyperparameter to use in our final model.</p><p local-id="4618c88b-dccc-34a3-9a17-6cef3ebe56ab">Inside the crossValidate method, the total number of rows in the dataframe is determined and stored in the variable n. The size of each fold is calculated by dividing n by k. The method then iterates k times, creating training and test datasets for each fold and executing the closure iteratively.</p><p local-id="eb8dbc76-fcc3-3f55-b4fa-bca0966fba73">This approach ensures that every data point is used for testing exactly once and k-1 times for training, providing a solid assessment of the model’s performance.</p><p local-id="f55dc10c-9d71-3d0b-a5c3-cfe4d85001f2">Now, in the main.swift file, before the Holdout code, we’re going to call the cross-validation with grid search code from our KFold class, iterating multiple times to train, test, and evaluate the KNN model with different configured k neighbors. That way, we can select the best k (hyperparameter) to use next in the Holdout phase.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">///Cross Validation with Grid Search to find best hyperparameter k
+let nSplits = 45
+let kFold = KFold(k: nSplits)
+var bestK = -1
+var bestValidationAccuracy = -1.0
+var validationAccuracy: Double!
+print(&quot;⏳ Starting KFold Cross Validation...&quot;)
+kFold.crossValidate(dataframe: DataFrame(train)) { (cvtrain, cvtest) in
+    // Grid search to find the best K for KNN
+    print(&quot;\\t⏳ Starting Grid Search in new fold...&quot;)
+    for k in 3...10 {
+        let knn = KNN(k: k)
+        knn.fit(train: cvtrain)
+        let accuracy = knn.predict(test: cvtest)
+        print(&quot;\\t\\tK \\(k) resulted in accuracy \\(accuracy*100)%&quot;)
+        validationAccuracy = validationAccuracy == nil ? accuracy : (validationAccuracy + accuracy)/2
+        if accuracy &gt; bestValidationAccuracy {
+            bestValidationAccuracy = accuracy
+            bestK = k
+        }
+    }
+}
+print(&quot;\\t✅ End of Cross Validation with Grid Search!&quot;)
+print(&quot;\\t⭐️ Best K is \\(bestK)!&quot;)
+print(&quot;\\t🎯 Validation accuracy is \\(validationAccuracy!*100)% (average of \\(nSplits) folds)&quot;)</pre>
+</div></div><p local-id="10abf69e-c6f9-343b-aef8-ea6631ab9d47">See that the number of splits KFold uses directly affects the size of the training and test folds, as well as the number of iterations. Feel free to adjust this number and debug the behavior to understand its impact.</p><p local-id="845ae13d-55d3-3835-a48e-4c62e583b214">Also, note that the grid search happens inside the cross-validation, with a loop evaluating multiple possible values for the k neighbors hyperparameter. Modify the range of possible values, debug, and analyze the impact of having a larger or smaller k in our case.</p><h1 local-id="36617dd9-9b01-38cb-952e-2df78c5a299f" id="ImplementingModelsinSwift-NearestCentroidClassifier(NNC)">Nearest Centroid Classifier (NNC)</h1><p local-id="8dd6524b-2886-39b0-8f40-69db0c451e91">The Nearest Centroid Classifier (NCC) is a <strong>supervised learning</strong> algorithm similar to <strong>K-Nearest Neighbors (KNN)</strong>. Both rely on measuring distances between points in a feature space. However, while KNN makes predictions by observing multiple nearby neighbors of the point we want to classify, NCC takes a simpler approach:</p><ul local-id="0a0f47d8-232f-33f6-a7f9-063e8f250c7a"><li local-id="409f4677-108f-308b-a0bd-59fd97a4d627"><p local-id="e0ce278a-60e7-3f14-a699-6b34e592a4ea"><strong>Training</strong>: During model training, the <strong>centroid</strong> (mean point) of each class is calculated.</p></li><li local-id="52b5b0bd-d40b-350f-8274-e171986cd8ea"><p local-id="92553891-037a-3529-8d0a-effadf02644f"><strong>Prediction</strong>: For a new point, it assigns the class of the nearest centroid.</p></li></ul><p local-id="43f661e2-b39a-3157-9295-8330c27a9f7b">This approach reduces prediction costs compared to KNN, since we only need to <strong>compare the point with each centroid</strong>rather than all the training data points. Plus, when data is well-separated or numerous, having a single representative point (the centroid) per class can be beneficial for both <strong>query performance</strong> and <strong>memory usage</strong>.</p><p local-id="3a266ee3-10ae-3303-a72b-7fb4fc24ede4">We’ll take an iterative approach to implementing it without MLX-Swift, so you can learn different ways to build machine learning models in Swift. We also won’t use cross-validation with grid search since the NNC we’ll implement doesn’t require hyperparameters.</p><h2 local-id="afd4bd92-df88-3d79-946b-e3d477078a8f" id="ImplementingModelsinSwift-LoadingandExploringtheDataset"><strong>Loading and Exploring the Dataset</strong></h2><p local-id="aa47f29d-5dc2-3e95-8e2f-943362a60c08">The following code shows how to <strong>load</strong> a CSV file using the <strong>TabularData</strong> library. As an example, we'll work with the well-known Iris dataset, which contains characteristics (petal and sepal width and length) of different iris types (Setosa, Versicolor, and Virginica).</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Quick usage example
+do {
+    // 1) Load a CSV file (example: iris.csv) using TabularData
+    var df = try DataFrame(
+        contentsOfCSVFile: URL(fileURLWithPath: &quot;/path/to/iris.csv&quot;)
+    )
+
+    // 2) Split into training and testing (80/20)
+    let (trainDF, testDF) = df.randomSplit(by: 0.8, seed: 42)
+    let classifierTrainingFrame = DataFrame(trainDF)
+    let classifierTestingFrame = DataFrame(testDF)
+
+    // ...
+
+} catch {
+    print(&quot;An error occurred: \\(error)&quot;)
+}</pre>
+</div></div><ol start="1" local-id="faf78642-7533-3391-a778-d3f68871b08f"><li local-id="8d925832-6c6e-3bc4-b93d-171ec724fcc9"><p local-id="730d7eda-8cf0-3ee7-b11b-ca816fc221a1">We <strong>loaded the CSV</strong> using<code>DataFrame(contentsOfCSVFile:)</code>.</p></li><li local-id="12b2dc53-50eb-3210-8fa8-d88a06f07075"><p local-id="f86b95c1-27c6-351e-972d-a743434ed025">We <strong>split</strong> the <em>DataFrame</em> into two subsets: 80% for <em>training</em> (<code>trainDF</code>) and 20% for <em>testing</em> (<code>testDF</code>). Then, we created two variables (<code>classifierTrainingFrame</code> and <code>classifierTestingFrame</code>) to hold the training and testing sets.</p></li></ol><h2 local-id="7a910290-42ea-3527-b0d9-e81e811a2387" id="ImplementingModelsinSwift-GeneralStructureoftheClassifier"><strong>General Structure of the Classifier</strong></h2><p local-id="6509c2a7-4e9d-3e1a-876b-e32956f94782">To keep things organized, we defined a <code>MLBaseClassifier</code> <strong>protocol</strong> that outlines the basic functionalities of a classifier:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public protocol MLBaseClassifier {
+    var labelColumn: String { get set }
+    var featureColumns: [String] { get set }
+
+    func fit(trainingData: DataFrame)
+    func predict(_ row: DataFrame.Row) -&gt; String
+    func accuracy(on labeledData: DataFrame) -&gt; Double
+}</pre>
+</div></div><ul local-id="ec99a34e-d78a-3c64-b421-4160aa966b57"><li local-id="dac7de3a-5b19-3184-a22f-c9f3e4716e4f"><p local-id="928850af-749f-3ee4-b524-bdc8d29390f3"><strong>labelColumn</strong>: The name of the DataFrame column containing the label (class).</p></li><li local-id="f2478818-beb5-320c-b085-543f43af894f"><p local-id="b6f061a7-45b4-3d4b-9d59-a2dc2b0ba086"><strong>featureColumns</strong>: A list of columns containing the features.</p></li><li local-id="601cc9dd-9506-36dc-8df8-331bff8e5dbd"><p local-id="5f64c4c7-116d-3a0d-bfeb-346d3d8a3ae7"><strong>fit</strong>: Trains the model using a training set.</p></li><li local-id="f5336f89-a159-31f9-b808-92667485c90f"><p local-id="fa8ef762-38a3-36fd-9349-5c3442f24a2a"><strong>predict</strong>: Returns the prediction (class) for a given data sample.</p></li><li local-id="1ebb72a2-155c-38b6-95c7-d8cf3a8fa272"><p local-id="a8e41938-296f-3438-97ab-1b474bc922a6"><strong>accuracy</strong>: Calculates model accuracy on a labeled dataset.</p></li></ul><p local-id="f6a21190-93d4-35fc-8e75-b4a667af05c3">Implementação Padrão de <code>accuracy(on:)</code></p><p local-id="8f50a9a3-5a8c-3de8-b4bf-ae120262e721">In the extension of this protocol, we created a default implementation for the <code>accuracy(on:)</code> method, which compares the predicted labels with the actual ones:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public extension MLBaseClassifier {
+    func accuracy(on labeledData: DataFrame) -&gt; Double {
+        var totalCount = 0
+        var correctCount = 0
+
+        for row in labeledData.rows {
+            guard let actualLabel = row[labelColumn] as? String else {
+                fatalError(&quot;The column &#39;\\(labelColumn)&#39; is not a String or does not exist in the DataFrame&quot;)
+            }
+            let predictedLabel = predict(row)
+            totalCount += 1
+            if predictedLabel == actualLabel {
+                correctCount += 1
+            }
+        }
+
+        return totalCount == 0 ? 0.0 : Double(correctCount) / Double(totalCount)
+    }
+}</pre>
+</div></div><ul local-id="1a958a11-0943-392f-8bee-b8cedeebc651"><li local-id="824919da-b6cf-3e2a-b695-8cbffb199e68"><p local-id="490e0824-6dae-3b21-8301-0fe5162a48e1"><strong>totalCount</strong>: Total number of examples in the test DataFrame.</p></li><li local-id="2c88828c-41c3-3af3-a36d-9666e6cb3759"><p local-id="11927ce5-b885-3ee8-9060-cbb614c1f3ca"><strong>correctCount</strong>: Number of correctly classified examples.</p></li></ul><p local-id="49eab863-330f-3aef-aaa8-a70f00c71642">The return value is the fraction <code>correctCount / totalCount</code>.</p><h2 local-id="7f57aa61-cfbd-3ad8-8961-7e4480f6c7da" id="ImplementingModelsinSwift-ImplementingtheNearestCentroidClassifier"><strong>Implementing the</strong> Nearest Centroid Classifier</h2><p local-id="3a8eb143-9239-3d83-a520-46393d7476b9">Now, let's implement our classifier based on <strong>NCC</strong>.</p><p local-id="e961c7fd-6caa-3377-9b27-0e49ab1b338d">We'll start by composing our class:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public class MLNearestCentroidClassifier: MLBaseClassifier {
+    public var labelColumn: String
+    public var featureColumns: [String]
+
+    /// Stores the training data in case you want to retrain, etc.
+    private var trainingData: DataFrame
+
+    /// Dictionary: label -&gt; centroid vector (Double)
+    /// This is where we&#39;ll store the centroids.
+    private var centroids: [String: [Double]] = [:]
+
+    // Model initialization:
+    public init(trainingData: DataFrame,
+                labelColumn: String,
+                featureColumns: [String]? = nil) {
+
+        self.labelColumn = labelColumn
+        if let cols = featureColumns {
+            self.featureColumns = cols
+        } else {
+            // If featureColumns is not passed, we assume
+            // all columns except the label column
+            self.featureColumns = trainingData.columns.map(\\.name).filter { $0 != labelColumn }
+        }
+        self.trainingData = trainingData
+
+        // Trains the model right after initializing
+        self.fit(trainingData: trainingData)
+    }</pre>
+</div></div><p local-id="84aa30af-119c-3e1e-bce0-7e1990e9e6ea">To sum up, in this first part of our class, we initialized the necessary variables for NCC. Next, we’ll set up the required components:</p><h2 local-id="64cb01aa-4878-3066-b530-c22ac99137bf" id="ImplementingModelsinSwift-KeyComponents">Key Components</h2><ul local-id="eca99f97-a257-324e-bcd1-8be206acca4d"><li local-id="5120c09e-fbad-3c33-a73f-c8bd76bcad9e"><p local-id="ab4d5cf5-4f08-3e9f-8f54-bd29b6faccaa"><strong>centroids</strong>: A dictionary that maps each label to an array of Doubles representing the centroid’s coordinates.</p></li><li local-id="ec4fddd8-70ff-34c8-94c0-af58677e2c1b"><p local-id="7ab88621-e9cf-3cb2-8381-757bb3e74d1e"><strong>fit</strong>:</p><ul local-id="8c769b7b-f78e-3963-9cf9-e9aa3679fd0a"><li local-id="a11b63bd-2fc9-37dc-bb3f-8a7d1aed166d"><p local-id="787b69b1-3447-3618-9507-60980e9c15e7">Groups rows by class.</p></li><li local-id="11b43132-ba15-3db5-a4d3-160b861822fc"><p local-id="177b90c5-d558-3342-b177-f43c8ccfe119">Sums the features of each example.</p></li><li local-id="d5a84d65-1132-372d-82ac-062a8f142239"><p local-id="c983b2fe-2ccd-39ed-a94f-75c6cfc298fc">Divides by the number of examples to get the <strong>midpoint</strong> (centroid).</p></li><li local-id="efc6d406-59f8-315d-83ce-8314b8a9461e"><p local-id="f29c9fa9-bd59-372b-b0fd-6caf817dcbf8">Stores the result in <code>self.centroids</code>.pa as linhas por classe.</p></li></ul></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">
+    public func fit(trainingData: DataFrame) {
+        self.trainingData = trainingData
+
+        // Groups rows by label
+        let grouped = Dictionary(grouping: trainingData.rows) { (row) -&gt; String in
+            guard let label = row[labelColumn] as? String else {
+                fatalError(&quot;The column &#39;\\(labelColumn)&#39; is not a String or is missing.&quot;)
+            }
+            return label
+        }
+
+        var newCentroids: [String: [Double]] = [:]
+
+        // For each class, sums feature values and divides by the number of examples
+        for (label, rows) in grouped {
+            var sums = Array(repeating: 0.0, count: featureColumns.count)
+
+            for row in rows {
+                for (i, featureName) in featureColumns.enumerated() {
+                    guard let value = row[featureName] as? Double else {
+                        fatalError(&quot;Feature \\(featureName) is not a Double.&quot;)
+                    }
+                    sums[i] += value
+                }
+            }
+
+            let count = Double(rows.count)
+            let centroid = sums.map { $0 / count }
+            newCentroids[label] = centroid
+        }
+
+        self.centroids = newCentroids
+    }</pre>
+</div></div><ul local-id="da9964ff-cb8d-304a-abe4-1d573d6efafe"><li local-id="6153ac0f-1599-3b8a-b1c3-e158e8a0e72f"><p local-id="60f2d98c-0e93-3a27-8f28-6582986495b2"><strong>predict</strong>:</p><ul local-id="15f1a3f1-2326-3046-be1a-3ada72b90af5"><li local-id="3a09b114-cdd3-38fc-9148-694ffe10469d"><p local-id="1542c776-671f-3fbb-b4f2-8705b21ac4a7">Extracts the feature vector from the example.</p></li><li local-id="c1e79ee2-e7a7-385f-b847-5722c09aebdf"><p local-id="4d00b3ea-acbf-37fa-badf-887d3c93688a">Calculates the <strong>Euclidean distance</strong> to each centroid.</p></li><li local-id="e1cd04d8-7c94-39b4-9e8e-d5f88f580242"><p local-id="b6be12a9-9da0-3138-bab9-b765b2af2f9b">Assigns the label with the smallest distance.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">/// Predicts the label of a row based on the nearest centroid
+    public func predict(_ row: DataFrame.Row) -&gt; String {
+        // Builds the feature vector
+        var featureVector = [Double]()
+        for feature in featureColumns {
+            guard let value = row[feature] as? Double else {
+                fatalError(&quot;Feature \\(feature) is not a Double or is missing.&quot;)
+            }
+            featureVector.append(value)
+        }
+
+        // Calculates the distance to each centroid
+        var bestLabel: String = &quot;&quot;
+        var bestDistance = Double.greatestFiniteMagnitude
+
+        for (label, centroidVector) in centroids {
+            let dist = euclideanDistance(featureVector, centroidVector)
+            if dist &lt; bestDistance {
+                bestDistance = dist
+                bestLabel = label
+            }
+        }
+
+        return bestLabel
+    }</pre>
+</div></div></li></ul></li><li local-id="1dc9642a-a4cf-3e14-8c0c-5bc92beac791"><p local-id="0f77da6b-e5f1-3db7-ba91-82312e2a4ce5"><strong>Euclidean Distance:</strong> And we use Euclidean Distance to compare points:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">/// Calculates the Euclidean distance between two vectors.
+    private func euclideanDistance(_ a: [Double], _ b: [Double]) -&gt; Double {
+        precondition(a.count == b.count, &quot;Vectors have different dimensions.&quot;)
+
+        var sumOfSquares = 0.0
+        for (valA, valB) in zip(a, b) {
+            let diff = valA - valB
+            sumOfSquares += diff * diff
+        }
+
+        return sqrt(sumOfSquares)
+    }
+    /// ....</pre>
+</div></div></li></ul><p local-id="a62e918e-8b10-3601-86ff-01c89c69c243">And finally, here's our full class:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import TabularData
+
+public class MLNearestCentroidClassifier: MLBaseClassifier {
+    
+    public var labelColumn: String
+    
+    public var featureColumns: [String]
+    
+    private var trainingData: DataFrame
+    
+    private var centroids: [String: [Double]] = [:]
+    
+	  public init(trainingData: DataFrame,
+                labelColumn: String,
+                featureColumns: [String]? = nil) {
+        
+        self.labelColumn = labelColumn
+        if let cols = featureColumns {
+            self.featureColumns = cols
+        } else {
+            self.featureColumns = trainingData.columns.map(\\.name).filter { $0 != labelColumn }
+        }
+        self.trainingData = trainingData
+        
+        self.fit(trainingData: trainingData)
+    }
+    
+    public func fit(trainingData: DataFrame) {
+        self.trainingData = trainingData
+        
+        let grouped = Dictionary(grouping: trainingData.rows) { (row) -&gt; String in
+            guard let label = row[labelColumn] as? String else {
+                fatalError(&quot;The column &#39;\\(labelColumn)&#39; is not a String or is missing.&quot;)
+            }
+            return label
+        }
+        
+        var newCentroids: [String: [Double]] = [:]
+        
+        for (label, rows) in grouped {
+            var sums = Array(repeating: 0.0, count: featureColumns.count)
+            
+            for row in rows {
+                for (i, featureName) in featureColumns.enumerated() {
+                    guard let value = row[featureName] as? Double else {
+                        fatalError(&quot;Feature \\(featureName) is not a Double.&quot;)
+                    }
+                    sums[i] += value
+                }
+            }
+            
+            let count = Double(rows.count)
+            let centroid = sums.map { $0 / count }
+            newCentroids[label] = centroid
+        }
+        
+        self.centroids = newCentroids
+    }
+    
+    public func predict(_ row: DataFrame.Row) -&gt; String {
+        var featureVector = [Double]()
+        for feature in featureColumns {
+            guard let value = row[feature] as? Double else {
+                fatalError(&quot;Feature \\(feature) is not a Double or is missing.&quot;)
+            }
+            featureVector.append(value)
+        }
+        
+        var bestLabel: String = &quot;&quot;
+        var bestDistance = Double.greatestFiniteMagnitude
+        
+        for (label, centroidVector) in centroids {
+            let dist = euclideanDistance(featureVector, centroidVector)
+            if dist &lt; bestDistance {
+                bestDistance = dist
+                bestLabel = label
+            }
+        }
+        
+        return bestLabel
+    }
+    
+    private func euclideanDistance(_ a: [Double], _ b: [Double]) -&gt; Double {
+        precondition(a.count == b.count, &quot;Vectors have different dimensions.&quot;)
+        
+        var sumOfSquares = 0.0
+        for (valA, valB) in zip(a, b) {
+            let diff = valA - valB
+            sumOfSquares += diff * diff
+        }
+        
+        return sqrt(sumOfSquares)
+    }
+}</pre>
+</div></div><h2 local-id="113de780-d9a6-3293-8a30-5e7c6b3798ce" id="ImplementingModelsinSwift-CalculatingtheCentroid"><strong>Calculating the Centroid</strong></h2><p local-id="55ff0a4e-7b91-3efe-8641-74d69f0d55a8">Inside the <code>fit</code> method, the <strong>centroid calculation</strong> takes place. In simple terms, for a class with <em>n</em> points in a <em>d</em>-dimensional space, the centroid is the <strong>average point</strong> of these <em>n</em> samples. In the code, this translates to:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let count = Double(rows.count)
+let centroid = sums.map { $0 / count }
+newCentroids[label] = centroid</pre>
+</div></div><p local-id="ee28b795-cfc9-39f8-9d11-37aaaf6eea94">This means that each summed value in <code>sums[i]</code> is divided by the number of examples (<code>count</code>) and results in the mean vector.</p><h3 local-id="70b9f335-23fb-365a-aef7-1700e9d8bcbc" id="ImplementingModelsinSwift-TreinandoeTestandooModelocomIris.csv"><strong>Treinando e Testando o Modelo com Iris.csv</strong></h3><p local-id="815fba94-04ba-3d55-9e3c-c5ebd1e487b1">Retornando ao nosso <em>script</em> principal:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// main.swift
+
+do {
+  // 1) Carregar CSV e criar DataFrame
+  var df = try DataFrame(
+      contentsOfCSVFile: URL(fileURLWithPath: &quot;/Users/canuto/Developer/ML-Book/DmcLibary/iris.csv&quot;)
+  )
+
+  // 2) Dividir em treino (80%) e teste (20%)
+  let (trainDF, testDF) = df.randomSplit(by: 0.8, seed: 42)
+  let classifierTrainingFrame = DataFrame(trainDF)
+  let classifierTestingFrame = DataFrame(testDF)
+
+  // 3) Criar classificador
+  //    Supondo que a coluna de label seja &quot;variety&quot;
+  let classifier = MLNearestCentroidClassifier(
+      trainingData: classifierTrainingFrame,
+      labelColumn: &quot;variety&quot;
+  )
+
+  // 4) Avaliar acurácia
+  let testAccuracy = classifier.accuracy(on: classifierTestingFrame)
+  print(&quot;Acurácia no conjunto de teste: \\\\(testAccuracy * 100)%&quot;)
+
+} catch {
+  print(&quot;Ocorreu um erro: \\\\(error)&quot;)
+}</pre>
+</div></div><ul local-id="2270c4d9-36bd-3a0b-bb51-6db8f92e11dc"><li local-id="d1ef6e19-78fe-3c6b-8d13-aaab741c3ebc"><p local-id="ef39a053-318b-300d-b378-7ed4319caa6c"><strong>Carregamos</strong> o dataset <code>iris.csv</code>.</p></li><li local-id="7f07d79c-0182-3a21-89f5-e1362b9eed0b"><p local-id="0eb031a0-3e9b-378e-8a9c-e5bb6dee6c74"><strong>Dividimos</strong> em <em>treino</em> e <em>teste</em> (80/20).</p></li><li local-id="95a02483-4256-31e5-963b-019dd837b91f"><p local-id="fcba05cf-597d-3b4f-aa96-cdd56a68bf46"><strong>Criamos</strong> o classificador <code>MLNearestCentroidClassifier</code>, especificando a coluna de <em>label</em>, que no Iris dataset costuma ser <code>&quot;variety&quot;</code> (Setosa, Versicolor ou Virginica).</p></li><li local-id="f33571cf-38f2-32b3-a824-c3157800d6d4"><p local-id="79994d17-bbac-3470-82b5-2c8fcb08044f"><strong>Calculamos</strong> a acurácia no conjunto de teste e imprimimos o resultado no console.</p></li></ul><h2 local-id="ecc94825-cced-3483-8694-fde5ca79ecda" id="ImplementingModelsinSwift-TrainingResult:">T<strong>raining Result</strong>:</h2><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534568/Untitled%20-%20Frame%201.jpg?api=v2"></span><p local-id="c85e4dc3-1da9-3ff1-8279-48fab7440e35">We can visually analyze the result of our training. In this example, we can identify the centroids for each plant variation.</p><p local-id="09ac7da2-a1e9-37a6-b253-637d3a64b8a5">In the final code, the necessary prints were added so we could see these results in the console:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="https://developeracademy.atlassian.net/wiki/download/attachments/1035534568/Screenshot%202025-02-03%20at%2016.54.55.png?api=v2"></span><h1 local-id="6429303b-0daf-3c76-8b3c-07f095f5975f" id="ImplementingModelsinSwift-Perceptron">Perceptron</h1><p local-id="be1911b1-85cb-3b77-815d-1cbe89633ab9">The Simple Perceptron is a mathematical model inspired by how biological neurons work and is considered the precursor to artificial neural networks. Developed by Frank Rosenblatt in 1958, it’s one of the simplest architectures for supervised learning.</p><h2 local-id="ae4df863-39f6-31d4-8c10-e547e8723585" id="ImplementingModelsinSwift-HowSimplePerceptronworks">How Simple Perceptron works</h2><p local-id="9a359fdc-96ae-3a67-b6e2-9e01959d95f0">The Simple Perceptron is a linear classifier, meaning it's used to solve classification problems where data can be separated by a straight line.</p><p local-id="bea3f5fb-90c5-33a5-a9cc-4c5aef0e8260">For our example and learning purposes, we'll use a custom model for the Iris dataset to define the classes that the perceptron will classify.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct IrisData: CountableThreshold {
+    let id: Int
+    let sepalLengthCm: Double
+    let sepalWidthCm: Double
+    let petalLengthCm: Double
+    let petalWidthCm: Double
+    let species: String
+}</pre>
+</div></div><p local-id="ff95821e-8ca3-3120-9a9e-2c56759f00f1">The values stored in our IrisData structure will represent the Iris.csv file, which contains data for Iris Setosa, Versicolor, and Virginica.</p><h2 local-id="37351ea2-b8fc-34e5-baf5-62f7d551cc9a" id="ImplementingModelsinSwift-KeyComponents.1">Key Components</h2><p local-id="177f21e0-e6c8-376a-bb51-0e03e5a5bed7"><strong>Inputs:</strong> Represent the input data. Each input has an associated weight.</p><p local-id="3502a4bc-ee8d-3b90-b82c-d85ea6b250b4">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let outputResult = self.output(input: [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm])</pre>
+</div></div><p local-id="0b78d3e5-29b3-34ab-a89c-c244372d23be">The output result is used in both the <strong>fit</strong> and <strong>predict</strong> functions. The inputs are the parameters for the output function.</p><p local-id="72f91593-fc36-3b72-9732-83849261ec74"><strong>Weights:</strong> Adjustable values that represent the importance of each input in the model.</p><p local-id="3e483d46-db7b-3240-bfe9-413ebc7b3369">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">self.weights = [Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0)]</pre>
+</div></div><p local-id="585de54b-5d76-35d5-b1ae-681b903a64f6"><strong>Bias:</strong> An additional value that helps shift the decision boundary to better fit the data.</p><p local-id="38c74889-59c8-316d-b40e-3856b04ee774">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Perceptron {
+    var weights: [Double]
+    let learningRate: Double
+    let bias: Double = 0.1
+    let threshold: Double
+    //...
+}</pre>
+</div></div><p local-id="9f97390d-3714-3aee-a17a-05725b1434ec"><strong>Sum Function:</strong> Computes a weighted sum of the inputs.</p><p local-id="34f28184-540e-3832-9733-32d96e8f2ed6">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func weightedSum(input: [Double]) -&gt; Double {
+    assert(weights.count == input.count)
+    var output: Double = 0.0
+    for (weight, input) in zip(weights, input) {
+        output += weight * input
+    }
+    return output
+}</pre>
+</div></div><p local-id="ef8bb042-7be0-35d0-8d56-4b1868b575de"><strong>Activation Function:</strong> Transforms the weighted sum into a binary response (e.g., 0 or 1).</p><p local-id="fbda8cc4-1f6b-3f7f-b255-03cf1d303f83">Example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func output(input: [Double]) -&gt; Double {
+    weightedSum(input: input) + bias &gt; threshold ? 1.0 : 0.0
+}</pre>
+</div></div><p local-id="267e800c-2b02-315f-855d-056db2be977f">The most common function used in a Simple Perceptron is the step function, defined as:</p><p local-id="2562a45d-1b0e-32e1-8d57-25fa4035ee80">f(z) = 1 if z ≥ 0, and 0 if z &lt; 0, where f(z) is the output function result.</p><p local-id="b4d1f126-8c79-3692-9bcd-e16ac3952a3f"><strong>Output:</strong> Represents the class predicted by the model (0.0 or 1.0). The value 1.0 represents &quot;not Setosa,&quot; while 0.0 represents &quot;Setosa.&quot; If you look at the example code for the activation function, you’ll see this value is being determined at the end of the function using a ternary operator.</p><h2 local-id="eb32da0c-ddf7-35e5-8365-6be3b5e7dd04" id="ImplementingModelsinSwift-TraningProcess"><strong>Traning Process</strong></h2><p local-id="a34b0eb2-ccc9-34c8-a25b-c1979993bb84">The perceptron is trained using a learning algorithm that adjusts the weights to minimize errors.</p><p local-id="da75b177-0f9f-34df-b4c7-c97d15b08f6d">For each training example:</p><ol start="1" local-id="0716301e-54b5-3b30-b04e-481b51ea5576"><li local-id="a487577b-4f14-3bf1-80d4-2ac601c7e780"><p local-id="0d973a5c-448d-3d6e-895e-8671ca2ca039">Initialize Weights and Bias: Usually, they start with small values, like 0 or random numbers.</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">class Perceptron {
+    var weights: [Double]
+    let learningRate: Double
+    let bias: Double = 0.1
+    let threshold: Double
+    
+    init(learningRate: Double = 0.001, threshold: Double) {
+        self.weights = [Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0), Double.random(in: 0.1...3.0)]
+        self.learningRate = learningRate
+        self.threshold = threshold
+    }
+    //...
+}</pre>
+</div></div><ol start="1" local-id="8a622758-7928-33a2-b280-bb73b4f2d1c6"><li local-id="47406eab-a33d-31d6-b659-7c72a27b10a1"><p local-id="f6f1e8d2-6338-31fd-b16b-86d7fc980399">Prediction and Evaluation: Calculate the predicted output (outputResult) and compare it with the expected output (irisThreshold &gt; self.threshold).</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public func fit(_ iris: [IrisData]) {
+    for item in iris {
+        // output using perceptron deduction
+        let outputResult = self.output(input: [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm])
+        do {
+				    // compare with the expected output
+            let irisThreshold = try item.thresholdValue()
+            if irisThreshold &gt; self.threshold { // output 1 is a hit!
+                if outputResult != 1.0 { // adjust weights based on the error
+                    let error: Double = 1.0 - outputResult
+                    let inputs: [Double] = [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm]
+                    for i in 0 ..&lt; weights.count {
+                        weights[i] = weights[i] + learningRate * error * inputs[i]
+                    }
+                }
+            } else {
+								// output 0 a hit!
+                if outputResult != 0.0 { // adjust weights based on the error
+                    let error: Double = 0.0 - outputResult
+                    let inputs: [Double] = [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm]
+                    for i in 0 ..&lt; weights.count {
+                        weights[i] = weights[i] + learningRate * error * inputs[i]
+                    }
+                }
+            }
+        }
+        catch {
+            print(&quot;Fail Fitting \\(item.id)&quot;)
+        }
+    }
+}</pre>
+</div></div><p local-id="d1ad4823-a453-3bd9-84c6-c0894d252806">Where:</p><ul local-id="ff4d725d-71cf-3d99-8e94-4881bc3cc2e5"><li local-id="cc12938c-9c5b-3236-a0f1-9859326f1460"><p local-id="61b6b480-0e42-3749-a119-f4a9ebb3c443"><strong>learningRate:</strong> Learning rate (controls the size of adjustments).</p></li><li local-id="d39696ed-62ee-3636-9c98-9123a2855b79"><p local-id="920e03b3-e0b5-3957-ac89-a7edfe908606"><strong>item.thresholdValue():</strong> Value indicating the true class (Setosa or not Setosa)</p></li><li local-id="9a93c481-0263-3b0f-a4b6-96941d459238"><p local-id="582cb2e6-21f9-3638-bc6e-bcfd99df5798"><strong>outputResult:</strong> Predicted class result based on self.threshold.</p></li></ul><p local-id="d05b7269-2671-3194-81fa-f2466a58df82">The process is repeated for all examples in the dataset until the error is minimized or a maximum number of iterations is reached.</p><h2 local-id="9fc86200-b671-3124-8c95-44c4a96838f6" id="ImplementingModelsinSwift-Prediction">Prediction</h2><p local-id="b06accd8-5532-3549-9a11-bc3848663b0b">To make predictions, you just have to run the values that weren't used in training and check the outputs:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public func predict(_ iris: [IrisData]) {
+    var hit: Double = 0.0
+    var miss: Double = 0.0
+    var total: Double = 0.0
+    var accuracy: Double = 0.0
+    for item in iris {
+        let outputResult = self.output(input: [item.petalLengthCm, item.petalWidthCm, item.sepalLengthCm, item.sepalWidthCm])
+        if (outputResult == 1.0) {
+            print(&quot;\\nPredicted: Not-Iris-Setosa, Real Answer: \\(item.species)&quot;)
+            if (item.species != &quot;Iris-setosa&quot;) {
+                hit = hit + 1.0
+            } else {
+                miss = miss + 1.0
+            }
+        } else {
+            print(&quot;\\nPredicted: Iris-Setosa, Real Answer: \\(item.species)&quot;)
+            if (item.species == &quot;Iris-setosa&quot;) {
+                hit = hit + 1.0
+            } else {
+                miss = miss + 1.0
+            }
+        }
+    }
+    total = hit + miss
+    accuracy = (hit/total) * 100
+    print(&quot;\\nAccuracy: \\(accuracy)%&quot;)
+}</pre>
+</div></div><p local-id="a5ad98ac-9f34-3352-b7fb-72b764f682df">In the <strong>predict</strong> function, we store some values such as hit, miss, total, and accuracy to make metric calculations easier. The logic follows that an outputResult of 1.0 represents “not Setosa,” while 0.0 represents “Setosa.”</p><h1 local-id="3a36af0a-8178-3524-b8d3-18adc61ff3ba" id="ImplementingModelsinSwift-CaseStudy:ClassificationofUserSatisfactionLevelwithKNN">Case Study: Classification of User Satisfaction Level with KNN</h1><p local-id="c87c8e80-f68a-37f1-8da7-a8d1edc1d13d">User satisfaction is a critical factor for the success of health apps. Identifying patterns in user feedback can help improve the experience and retention within the platform. In this case study, we used the <strong>K-Nearest Neighbors (KNN)</strong> algorithm to classify user satisfaction levels based on tabular data extracted from app interactions.</p><h2 local-id="6694dadb-47c4-3579-b8c0-9b00a53774b5" id="ImplementingModelsinSwift-DefiningtheProblem">Defining the Problem</h2><p local-id="9a051751-4029-38bd-9f22-f3a2a3628c28">Our goal is to predict whether a user is <strong>satisfied, neutral, or dissatisfied</strong> with the health app. To do this, we analyzed variables like:</p><ul local-id="c62f395c-6b75-3744-98fc-c502dda04f0d"><li local-id="a7cdf2a2-c8a7-3108-a35d-0fd8c7ed6885"><p local-id="7a26fe4c-8fa8-3717-a511-f885ad9c58e9"><strong>Average daily usage time (minutes)</strong></p></li><li local-id="f4778611-c3ef-370a-88df-b40cbfdf789e"><p local-id="6ef38e3b-d9b9-34f0-af49-cfc3d43a17fe"><strong>Number of features used</strong></p></li><li local-id="6e791322-105b-3aa2-bad1-db43eeaf0d14"><p local-id="b4f68afb-e1da-387d-a1f8-c1c441b4c5df"><strong>Weekly access frequency</strong></p></li><li local-id="cbf22d51-9e2d-31e7-9805-ee957b119251"><p local-id="c0f7f5ff-c7bc-3f82-b38f-ebe2130c591f"><strong>Number of positive and negative feedback submissions</strong></p></li><li local-id="d3b50061-3de4-3b3d-9421-e2142e65844b"><p local-id="fe90660f-7389-34ab-a7c7-4c21b1376bab"><strong>Number of ignored notifications</strong></p></li></ul><h2 local-id="4ea96e37-8d8c-3f26-99d9-5804c7c4be35" id="ImplementingModelsinSwift-CollectingandPreparingData">Collecting and Preparing Data</h2><p local-id="2e742964-c12b-3b59-af69-d115dccc5253">The data was collected from anonymous records of active app users. Before training the model, we performed preprocessing, including:</p><ul local-id="78fcfdbf-b9eb-30e7-b417-49504d2c306b"><li local-id="c8f3f171-08e8-36d5-99d3-579c6018a093"><p local-id="cd09c0e5-f8c6-3e52-ad70-1f2840c0a092"><strong>Removing inconsistent and duplicate values</strong></p></li><li local-id="afe80b14-8533-311f-9048-2f31e9db14f6"><p local-id="0e60ccef-b67d-3a13-8308-36e961d41852"><strong>Normalizing features to avoid distortions caused by different scales</strong></p></li><li local-id="dd9a59db-4c40-3e48-8abd-59aa3416124a"><p local-id="85b3f599-3c48-3c75-9a8b-7c8b403d706d"><strong>Splitting the dataset into training, validation, and test sets</strong></p></li></ul><h2 local-id="ee433518-c754-3e46-8d48-d0235fc5ebb6" id="ImplementingModelsinSwift-ApplyingKNN">Applying KNN</h2><p local-id="44fc4fed-fdf2-3183-8d53-10e00c3ff003">To classify users, we applied <strong>K-Nearest Neighbors (KNN)</strong>, which classifies a new user based on similarity with already classified users in the training set. The steps were:</p><p local-id="b0b3325c-2cb2-3e5d-88d5-25065540d9b0"><strong>K definition</strong>: We selected an optimal k value through cross-validation.</p><p local-id="4ef34731-87fe-35f3-8b2c-9b005c147fcb"><strong>Distance Calculation</strong>: We used Euclidean distance to measure similarity between users.</p><p local-id="1f2aedfb-f7b1-3f66-a68f-94f29cb10d6b"><strong>Classification</strong>: The new user is assigned the most frequent category among their k nearest neighbors.</p><h2 local-id="14b51318-ab97-327d-9eff-e83529a218ff" id="ImplementingModelsinSwift-EvaluatingtheModel">Evaluating the Model</h2><p local-id="f8e5c1ad-1ebb-3e84-ae2f-ff766dbe96a7">To evaluate the model's performance, we used metrics like <strong>accuracy, precision,</strong> and <strong>recall</strong>. Cross-validation helped prevent overfitting, ensuring the model generalized well to new data.</p><h2 local-id="45c74b39-0722-3cac-9e44-a79410d9312b" id="ImplementingModelsinSwift-Conclusion">Conclusion</h2><p local-id="d01f6ea4-70eb-300b-84c8-a4067182700b">The KNN implementation proved effective in predicting user satisfaction based on app interactions. With these insights, developers can make more informed decisions to enhance the user experience and increase retention on the platform. In the future, improvements such as adding new attributes could further refine the model's accuracy.</p><h2>Attachments</h2><ul><li><a href="attachments/att1035534582_Untitled_20-_20Frame_201.jpg">Untitled%20-%20Frame%201.jpg</a></li><li><a href="attachments/att1035534585_Screenshot_202025-02-03_20at_2016.54.55.png">Screenshot%202025-02-03%20at%2016.54.55.png</a></li></ul>

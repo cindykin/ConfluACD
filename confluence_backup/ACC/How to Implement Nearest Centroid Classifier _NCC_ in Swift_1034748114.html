@@ -1,0 +1,283 @@
+<meta charset="utf-8"><h1>How to Implement Nearest Centroid Classifier (NCC) in Swift</h1>
+<h2 local-id="f23d97e6-b162-3b45-94b9-55711dd93bbb" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-Introduction">Introduction</h2><p local-id="5c8bebb4-f53f-362b-9541-d2a4200951b4">The Nearest Centroid Classifier (NCC) is a <strong>supervised learning</strong> algorithm similar to <strong>K-Nearest Neighbors (KNN)</strong>. Both rely on measuring distances between points in a feature space. However, while KNN makes predictions by observing multiple nearby neighbors of the point we want to classify, NCC takes a simpler approach:</p><ol start="1" local-id="b94ff936-2a58-3e2d-a6cf-0cd4f1fce824"><li local-id="1b892375-6346-3f54-a44c-f0d50b272b6c"><p local-id="6bec379f-bedb-3987-bb45-59bed3dd4266"><strong>Training</strong>: During model training, the <strong>centroid</strong> (mean point) of each class is calculated.</p></li><li local-id="1e71cb97-8fb6-30eb-a0a6-8cf4fb94ed3c"><p local-id="9f19cdec-95a9-38d2-9797-d9dbb7faf660"><strong>Prediction</strong>: For a new point, it assigns the class of the nearest centroid.</p></li></ol><p local-id="f2a489bd-ea3a-33a5-8234-5c05c2b913d0">This approach reduces prediction costs compared to KNN, since we only need to <strong>compare the point with each centroid</strong>rather than all the training data points. Plus, when data is well-separated or numerous, having a single representative point (the centroid) per class can be beneficial for both <strong>query performance</strong> and <strong>memory usage</strong>.</p><hr local-id="93e9a2a7-fe3c-358e-9103-7efa21383809"/><h2 local-id="7273ab10-a42c-36c0-a75a-e7f3e59a65db" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-LoadingandExploringtheDataset"><strong>Loading and Exploring the Dataset</strong></h2><p local-id="cc2fee29-3c5a-399e-a2bb-07f81196674c">The following code shows how to <strong>load</strong> a CSV file using the <strong>TabularData</strong> library. As an example, we'll work with the well-known Iris dataset, which contains characteristics (petal and sepal width and length) of different iris types (Setosa, Versicolor, and Virginica).</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Quick usage example
+do {
+    // 1) Load a CSV file (example: iris.csv) using TabularData
+    var df = try DataFrame(
+        contentsOfCSVFile: URL(fileURLWithPath: &quot;/path/to/iris.csv&quot;)
+    )
+
+    // 2) Split into training and testing (80/20)
+    let (trainDF, testDF) = df.randomSplit(by: 0.8, seed: 42)
+    let classifierTrainingFrame = DataFrame(trainDF)
+    let classifierTestingFrame = DataFrame(testDF)
+
+    // ...
+
+} catch {
+    print(&quot;An error occurred: \\(error)&quot;)
+}</pre>
+</div></div><ol start="1" local-id="d09c37ed-cf03-3ecf-acb3-39e9bf9986cb"><li local-id="25c84f74-7d78-3cb2-bdf4-09922bd485cb"><p local-id="97b2050e-3a54-3869-b2cb-350926f1af0c">We <strong>loaded the CSV</strong> using<code>DataFrame(contentsOfCSVFile:)</code>.</p></li><li local-id="ae423008-0f52-3f1a-b6af-fb46cc83209b"><p local-id="919f235c-bda2-31bc-97ef-1e5e422f3c26">We <strong>split</strong> the <em>DataFrame</em> into two subsets: 80% for <em>training</em> (<code>trainDF</code>) and 20% for <em>testing</em> (<code>testDF</code>).</p></li><li local-id="c7137c56-f31a-333e-84c7-608d0f044308"><p local-id="db174b67-29ad-3931-af4a-83bb4ae46d7a">Then, we created two variables (<code>classifierTrainingFrame</code> and <code>classifierTestingFrame</code>) to hold the training and testing sets.</p></li></ol><hr local-id="ad9f945f-27d5-36a1-9457-a35d9ef64841"/><h2 local-id="a15f194a-0030-3ffc-9fce-58389cad16d7" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-GeneralStructureoftheClassifier"><strong>General Structure of the Classifier</strong></h2><p local-id="a926ab5d-5b88-3d76-9848-1cb9ef8ef7cf">To keep things organized, we defined a <code>MLBaseClassifier</code> <strong>protocol</strong> that outlines the basic functionalities of a classifier:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public protocol MLBaseClassifier {
+    var labelColumn: String { get set }
+    var featureColumns: [String] { get set }
+
+    func fit(trainingData: DataFrame)
+    func predict(_ row: DataFrame.Row) -&gt; String
+    func accuracy(on labeledData: DataFrame) -&gt; Double
+}</pre>
+</div></div><ul local-id="8363e589-772a-317c-aaef-5c29818a2a6f"><li local-id="c0fc93eb-3e4d-36f8-91d9-b580ef51f786"><p local-id="8bc9f970-ab94-37d5-aa08-29963b7ca977"><strong>labelColumn</strong>: The name of the DataFrame column containing the label (class).</p></li><li local-id="fb163b98-5d31-3291-a7ce-00e6f155bdbb"><p local-id="4c7499a9-d9ef-3246-a59c-3bdaca774282"><strong>featureColumns</strong>: A list of columns containing the features.</p></li><li local-id="537ecb50-0e75-3d00-bc71-dba36cc7e8c5"><p local-id="2a6dac05-a51d-3ef9-a0ce-6b4510a60796"><strong>fit</strong>: Trains the model using a training set.</p></li><li local-id="556219bd-0324-30d3-bd1f-d12176080d0e"><p local-id="74776f8a-7fe5-30cf-8745-e48530c5f5de"><strong>predict</strong>: Returns the prediction (class) for a given data sample.</p></li><li local-id="3cb0257a-5370-37b0-bc7d-15459caa7475"><p local-id="d5c584d0-fa3a-3f35-8eb7-2e241aa05941"><strong>accuracy</strong>: Calculates model accuracy on a labeled dataset.</p></li></ul><h3 local-id="e1710e2a-17fb-34dd-9960-ece084817554" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-DefaultImplementationofaccuracy(on:)"><strong>Default Implementation of</strong> <code>accuracy(on:)</code></h3><p local-id="3c20509d-e406-332d-a3e3-59c61ea04385">In the extension of this protocol, we created a default implementation for the <code>accuracy(on:)</code> method, which compares the predicted labels with the actual ones:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public extension MLBaseClassifier {
+    func accuracy(on labeledData: DataFrame) -&gt; Double {
+        var totalCount = 0
+        var correctCount = 0
+
+        for row in labeledData.rows {
+            guard let actualLabel = row[labelColumn] as? String else {
+                fatalError(&quot;The column &#39;\\(labelColumn)&#39; is not a String or does not exist in the DataFrame&quot;)
+            }
+            let predictedLabel = predict(row)
+            totalCount += 1
+            if predictedLabel == actualLabel {
+                correctCount += 1
+            }
+        }
+
+        return totalCount == 0 ? 0.0 : Double(correctCount) / Double(totalCount)
+    }
+}</pre>
+</div></div><ul local-id="fe9e4a6a-39c6-3b28-934d-79003711ebf5"><li local-id="29ef4808-1970-3fbf-a48d-6835cb32aa05"><p local-id="c7b1a8cb-3d85-3b85-9992-a6732d460dc7"><strong>totalCount</strong>: Total number of examples in the test DataFrame.</p></li><li local-id="a027840e-64c4-38f2-a300-aabcff3b1799"><p local-id="8e075969-3018-3ddc-8276-e3fc0cf20131"><strong>correctCount</strong>: Number of correctly classified examples.</p></li><li local-id="9fb6dbb1-5365-35a6-a813-3d35398bd632"><p local-id="c9d4366d-3fe0-36ad-98ad-5bc0d67518f5">The return value is the fraction <code>correctCount / totalCount</code>.</p></li></ul><hr local-id="938cdc4e-aaf9-3df6-9733-e33a72c785f9"/><h2 local-id="7a4dcf3f-d934-3181-ac95-0e6018620353" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-4.ImplementingtheNearestCentroidClassifier">4. <strong>Implementing the</strong> Nearest Centroid Classifier</h2><p local-id="ad4f7ac8-9f78-3570-924e-da1acae10ffb">Now, let's implement our classifier based on <strong>NCC</strong>.</p><p local-id="1a733254-b985-381a-a6c4-fa7d1bad32b4">We'll start by composing our class:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">public class MLNearestCentroidClassifier: MLBaseClassifier {
+    public var labelColumn: String
+    public var featureColumns: [String]
+
+    /// Stores the training data in case you want to retrain, etc.
+    private var trainingData: DataFrame
+
+    /// Dictionary: label -&gt; centroid vector (Double)
+    /// This is where we&#39;ll store the centroids.
+    private var centroids: [String: [Double]] = [:]
+
+    // Model initialization:
+    public init(trainingData: DataFrame,
+                labelColumn: String,
+                featureColumns: [String]? = nil) {
+
+        self.labelColumn = labelColumn
+        if let cols = featureColumns {
+            self.featureColumns = cols
+        } else {
+            // If featureColumns is not passed, we assume
+            // all columns except the label column
+            self.featureColumns = trainingData.columns.map(\\.name).filter { $0 != labelColumn }
+        }
+        self.trainingData = trainingData
+
+        // Trains the model right after initializing
+        self.fit(trainingData: trainingData)
+    }</pre>
+</div></div><p local-id="d21ab701-5b67-32f6-bb83-766ad8ee8d64">To sum up, in this first part of our class, we initialized the necessary variables for NCC. Next, we’ll set up the required components:</p><h3 local-id="2f4c7b41-c066-3324-9b5e-59e750b352bc" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-KeyComponents">Key Components</h3><ol start="1" local-id="b20f5950-a68e-30d7-9412-f962cd64d150"><li local-id="649237b4-750a-35ea-bbf7-46041bb92c20"><p local-id="b9fede25-d53b-35fd-aca7-453dd42851ad"><strong>centroids</strong>: A dictionary that maps each label to an array of Doubles representing the centroid’s coordinates.</p></li><li local-id="85130445-1d9d-3b5b-8aeb-0a0004b43239"><p local-id="2ae76765-9c34-3aab-acd8-0d913abdcf7c"><strong>fit</strong>:</p><ul local-id="af6136bf-8691-35e5-a453-9be18153e49e"><li local-id="524f2795-2dd0-3818-a427-f1f539c6785b"><p local-id="ad1137b4-2e79-39f4-b9cf-9471731a17f4">Groups rows by class.</p></li><li local-id="db8e393a-0e0f-3266-a8b2-a3c2bd12fd3a"><p local-id="8f36f863-777c-3f07-a752-9f5612d92f9e">Sums the features of each example.</p></li><li local-id="852c0c10-5f64-3189-b76a-5c0002780a9d"><p local-id="46ad2870-ec21-3f2f-993d-03f9532c062c">Divides by the number of examples to get the <strong>midpoint</strong> (centroid).</p></li><li local-id="9b25a298-52d6-321e-b908-42a818ae416d"><p local-id="67568874-895d-3982-bf8b-9fd4a2d81df9">Stores the result in <code>self.centroids</code>.</p></li></ul></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">
+    public func fit(trainingData: DataFrame) {
+        self.trainingData = trainingData
+
+        // Groups rows by label
+        let grouped = Dictionary(grouping: trainingData.rows) { (row) -&gt; String in
+            guard let label = row[labelColumn] as? String else {
+                fatalError(&quot;The column &#39;\\(labelColumn)&#39; is not a String or is missing.&quot;)
+            }
+            return label
+        }
+
+        var newCentroids: [String: [Double]] = [:]
+
+        // For each class, sums feature values and divides by the number of examples
+        for (label, rows) in grouped {
+            var sums = Array(repeating: 0.0, count: featureColumns.count)
+
+            for row in rows {
+                for (i, featureName) in featureColumns.enumerated() {
+                    guard let value = row[featureName] as? Double else {
+                        fatalError(&quot;Feature \\(featureName) is not a Double.&quot;)
+                    }
+                    sums[i] += value
+                }
+            }
+
+            let count = Double(rows.count)
+            let centroid = sums.map { $0 / count }
+            newCentroids[label] = centroid
+        }
+
+        self.centroids = newCentroids
+    }</pre>
+</div></div><ol start="1" local-id="085279aa-dc71-3ba8-bbb8-a3d6cfd896b1"><li local-id="75c877cb-7b26-356e-b98d-1c26ffffa2eb"><p local-id="dab00bb6-4d1e-3b29-81b9-79df0dabd277"><strong>predict</strong>:</p><ul local-id="476feebe-b93c-38d1-9899-4c5bf23b2457"><li local-id="13820ed5-bcee-3793-91b3-264bcdc8fda5"><p local-id="52fdcb33-5bfc-3e68-bea4-01740d8e43db">Extracts the feature vector from the example.</p></li><li local-id="46dcbc60-a485-3dff-be0c-7ac166e54379"><p local-id="fd8dfe09-adde-3891-ac01-e02f6ff737c1">Calculates the <strong>Euclidean distance</strong> to each centroid.</p></li><li local-id="dbe45409-d960-3661-88f4-2d04a1769e06"><p local-id="e67d122b-caaa-380e-b3d4-8fa434dcc633">Assigns the label with the smallest distance.</p></li></ul></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">    /// Predicts the label of a row based on the nearest centroid
+    public func predict(_ row: DataFrame.Row) -&gt; String {
+        // Builds the feature vector
+        var featureVector = [Double]()
+        for feature in featureColumns {
+            guard let value = row[feature] as? Double else {
+                fatalError(&quot;Feature \\(feature) is not a Double or is missing.&quot;)
+            }
+            featureVector.append(value)
+        }
+
+        // Calculates the distance to each centroid
+        var bestLabel: String = &quot;&quot;
+        var bestDistance = Double.greatestFiniteMagnitude
+
+        for (label, centroidVector) in centroids {
+            let dist = euclideanDistance(featureVector, centroidVector)
+            if dist &lt; bestDistance {
+                bestDistance = dist
+                bestLabel = label
+            }
+        }
+
+        return bestLabel
+    }</pre>
+</div></div><ol start="1" local-id="5e578163-68d6-39bf-9036-38f099fd42a0"><li local-id="50b70c58-09ad-3e5c-a218-d29f57086c1d"><p local-id="86d2fa34-f1f2-3e8b-90f6-9d0299b56620"><strong>Euclidean Distance:</strong> And we use Euclidean Distance to compare points:</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">
+		/// Calculates the Euclidean distance between two vectors.
+    private func euclideanDistance(_ a: [Double], _ b: [Double]) -&gt; Double {
+        precondition(a.count == b.count, &quot;Vectors have different dimensions.&quot;)
+
+        var sumOfSquares = 0.0
+        for (valA, valB) in zip(a, b) {
+            let diff = valA - valB
+            sumOfSquares += diff * diff
+        }
+
+        return sqrt(sumOfSquares)
+    }
+    /// ....</pre>
+</div></div><ol start="1" local-id="a3001769-7214-3ff0-b6c9-5c7a4cc39e23"><li local-id="c36758d0-80e6-329e-88af-a2786f6f599f"><p local-id="91631917-8c9e-3494-82b1-a327b297203f">And finally, here's our full class:</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import TabularData
+
+public class MLNearestCentroidClassifier: MLBaseClassifier {
+    
+    public var labelColumn: String
+    
+    public var featureColumns: [String]
+    
+    private var trainingData: DataFrame
+    
+    private var centroids: [String: [Double]] = [:]
+    
+	  public init(trainingData: DataFrame,
+                labelColumn: String,
+                featureColumns: [String]? = nil) {
+        
+        self.labelColumn = labelColumn
+        if let cols = featureColumns {
+            self.featureColumns = cols
+        } else {
+            self.featureColumns = trainingData.columns.map(\\.name).filter { $0 != labelColumn }
+        }
+        self.trainingData = trainingData
+        
+        self.fit(trainingData: trainingData)
+    }
+    
+    public func fit(trainingData: DataFrame) {
+        self.trainingData = trainingData
+        
+        let grouped = Dictionary(grouping: trainingData.rows) { (row) -&gt; String in
+            guard let label = row[labelColumn] as? String else {
+                fatalError(&quot;A coluna &#39;\\(labelColumn)&#39; não é String ou está ausente.&quot;)
+            }
+            return label
+        }
+        
+        var newCentroids: [String: [Double]] = [:]
+        
+        for (label, rows) in grouped {
+            var sums = Array(repeating: 0.0, count: featureColumns.count)
+            
+            for row in rows {
+                for (i, featureName) in featureColumns.enumerated() {
+                    guard let value = row[featureName] as? Double else {
+                        fatalError(&quot;Feature \\(featureName) não é Double.&quot;)
+                    }
+                    sums[i] += value
+                }
+            }
+            
+            let count = Double(rows.count)
+            let centroid = sums.map { $0 / count }
+            newCentroids[label] = centroid
+        }
+        
+        self.centroids = newCentroids
+    }
+    
+    public func predict(_ row: DataFrame.Row) -&gt; String {
+        var featureVector = [Double]()
+        for feature in featureColumns {
+            guard let value = row[feature] as? Double else {
+                fatalError(&quot;Feature \\(feature) não é Double ou inexistente.&quot;)
+            }
+            featureVector.append(value)
+        }
+        
+        var bestLabel: String = &quot;&quot;
+        var bestDistance = Double.greatestFiniteMagnitude
+        
+        for (label, centroidVector) in centroids {
+            let dist = euclideanDistance(featureVector, centroidVector)
+            if dist &lt; bestDistance {
+                bestDistance = dist
+                bestLabel = label
+            }
+        }
+        
+        return bestLabel
+    }
+    
+    private func euclideanDistance(_ a: [Double], _ b: [Double]) -&gt; Double {
+        precondition(a.count == b.count, &quot;Vectors have different dimensions.&quot;)
+        
+        var sumOfSquares = 0.0
+        for (valA, valB) in zip(a, b) {
+            let diff = valA - valB
+            sumOfSquares += diff * diff
+        }
+        
+        return sqrt(sumOfSquares)
+    }
+}</pre>
+</div></div><hr local-id="5189df58-3b33-3933-babc-a089625909ce"/><h2 local-id="4fe14ad1-9815-3b9f-814a-9613535c9fa6" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-CalculatingtheCentroid"><strong>Calculating the Centroid</strong></h2><p local-id="07c2f01b-176a-3d25-9487-e48e60eb83ef">Dentro do método <code>fit</code>, ocorre o <strong>cálculo da centróide</strong>. Em termos simples, para uma classe com <em>n</em> pontos em um espaço de dimensão <em>d</em>, a centróide é o <strong>ponto médio</strong> dessas <em>n</em> amostras, no código, isso se reflete em:</p><p local-id="01a9e5b3-23a7-379b-8e5c-8a645bad47c5">Inside the <code>fit</code> method, the <strong>centroid calculation</strong> takes place. In simple terms, for a class with <em>n</em> points in a <em>d</em>-dimensional space, the centroid is the <strong>average point</strong> of these <em>n</em> samples. In the code, this translates to:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let count = Double(rows.count)
+let centroid = sums.map { $0 / count }
+newCentroids[label] = centroid</pre>
+</div></div><p local-id="bb20b032-13b1-3e54-81de-a41f9311309f">This means: “For each summed value in <code>sums[i]</code>, divide by the number of examples (<code>count</code>), and we get the mean vector.”</p><hr local-id="305c5c36-b9ce-3fe2-ab08-b4462d9f88f1"/><h2 local-id="20ca7983-23c1-38d1-933e-629f0d696b5d" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-TrainingandTestingtheModelwithIris.csv"><strong>Training and Testing the Model with</strong> Iris.csv</h2><p local-id="9ba0a729-7573-331f-aa30-83d3372eaec3">Back to our main script:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// main.swift
+
+do {
+    // 1) Load CSV and create DataFrame
+    var df = try DataFrame(
+        contentsOfCSVFile: URL(fileURLWithPath: &quot;/Users/canuto/Developer/ML-Book/DmcLibary/iris.csv&quot;)
+    )
+
+    // 2) Split into training (80%) and testing (20%)
+    let (trainDF, testDF) = df.randomSplit(by: 0.8, seed: 42)
+    let classifierTrainingFrame = DataFrame(trainDF)
+    let classifierTestingFrame = DataFrame(testDF)
+
+    // 3) Create classifier
+    //    Assuming the label column is &quot;variety&quot;
+    let classifier = MLNearestCentroidClassifier(
+        trainingData: classifierTrainingFrame,
+        labelColumn: &quot;variety&quot;
+    )
+
+    // 4) Evaluate accuracy
+    let testAccuracy = classifier.accuracy(on: classifierTestingFrame)
+    print(&quot;Acurácia no conjunto de teste: \\(testAccuracy * 100)%&quot;)
+
+} catch {
+    print(&quot;Ocorreu um erro: \\(error)&quot;)
+}</pre>
+</div></div><ol start="1" local-id="cd4aaa1b-7afb-357e-b19d-f48b27a98ab5"><li local-id="6ee521ea-5a0c-3d68-ac23-a9c7132dc270"><p local-id="69d2147d-b6de-35ae-bd90-95611f6f0544">We <strong>loaded</strong> the <code>iris.csv</code> dataset.</p></li><li local-id="533caed1-89d3-3723-8531-2a3656758743"><p local-id="f94eebf5-8fad-3028-a5fc-c7585987612c">We <strong>split</strong> it into <em>training</em> and <em>testing</em> sets (80/20).</p></li><li local-id="858f99b0-d6ed-34a4-bf6e-16578b311809"><p local-id="7e6772a8-02ee-3038-b8d0-0130995d840a">We <strong>created</strong> the <code>MLNearestCentroidClassifier</code>, specifying the label column, which in the Iris dataset is usually <code>&quot;variety&quot;</code> (Setosa, Versicolor, or Virginica).</p></li><li local-id="3c46d3b9-26b1-3951-9786-b3ad4061be05"><p local-id="92f905a0-9808-37fc-8e00-5f8713adf17b">We <strong>calculated</strong> the accuracy on the test set and printed the result to the console.</p></li></ol><h3 local-id="f8bc8abb-55c4-33d1-9007-79695d9e2ebd" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-TrainingResults:">T<strong>raining Results</strong>:</h3><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="700" src="https://developeracademy.atlassian.net/wiki/download/attachments/1034748114/Untitled%20-%20Frame%201.jpg?api=v2"></span><p local-id="b83bffda-b575-3276-832e-886092234a12">We can visually analyze the result of our training. In this example, we can identify the centroids for each plant variation.</p><hr local-id="d56e2445-d82b-39f1-a6e1-c53cc517f3f7"/><h2 local-id="7a2b456a-a81f-3837-829f-97805864437c" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-Results">Results</h2><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="700" src="https://developeracademy.atlassian.net/wiki/download/attachments/1034748114/Screenshot%202025-02-03%20at%2016.54.55.png?api=v2"></span><p local-id="e7760d89-7e88-3dc4-8a44-3e2b4401b94a">In the final code, the necessary prints were added so we could see these results. 🙂</p><hr local-id="b4f79ffc-16d4-346d-bd19-21324fe7f655"/><h2 local-id="bcae1f45-a8d1-3762-a25e-24404ffff093" id="HowtoImplementNearestCentroidClassifier(NCC)inSwift-Conclusion">Conclusion</h2><p local-id="50143f37-33fb-3fb4-8d8f-d9acc319a12d">In this article, we went through the step-by-step process of implementing a <strong>Nearest Centroid Classifier</strong> in Swift:</p><ol start="1" local-id="d7a7f7d8-b226-3a61-8ff4-b879de7e9d97"><li local-id="fb0a0ecc-1df4-3c93-8a00-3d43297fcee0"><p local-id="b0acb443-cfe5-3cd8-8f09-147dddd32705">We <strong>defined</strong> a <code>MLBaseClassifier</code> base protocol to organize the ML logic.</p></li><li local-id="fb2ae8ce-5384-39a2-b703-af39a8e33385"><p local-id="d94a35a6-c37b-3d90-81fe-5afd4d600ddc">We <strong>created</strong> the <code>MLNearestCentroidClassifier</code> class, responsible for:</p><ul local-id="c484b29f-67f0-396b-8b43-12b18a3e1d5e"><li local-id="28a1b5d0-3a41-3092-9970-4952e60fc90d"><p local-id="44291022-ba07-388e-a224-fbf64c5b5844">Calculating centroids in the <code>fit</code> method.</p></li><li local-id="c7782905-aefa-398e-a0f2-bcdf3fdb71ef"><p local-id="4dbd06f6-ffff-3809-9af8-067c0ae6d678">Making predictions in the <code>predict</code> method.</p></li><li local-id="3bbc9bf0-57fe-33fb-98b2-86f5525ea452"><p local-id="243ecefa-15d7-30f2-bd8d-f78b30cdbf6f">Storing the coordinates of each centroid for each class in <code>centroids</code>.</p></li></ul></li><li local-id="60934d32-0c47-398e-a3ad-51d28bb4cafe"><p local-id="031eb86a-32a4-38fd-8eae-58991468121d">We <strong>demonstrated</strong> how to use the <strong>TabularData</strong> framework to load and manipulate DataFrames.</p></li><li local-id="93bf8ebd-f83e-3785-b88c-b9a443c26d7d"><p local-id="1cadde10-2a5a-38cf-acc8-50be662edf84">We <strong>ran</strong> a complete training and testing example using the Iris dataset.</p></li></ol><p local-id="7e1401fe-b321-33ba-9792-db69c2425a8f">The Nearest Centroid Classifier can be a great option when you need a simple, fast classifier with low prediction cost, especially when classes are well separated geometrically and/or when the dataset is too large to efficiently run a KNN classifier.</p><h2>Attachments</h2><ul><li><a href="attachments/att1034748126_Untitled_20-_20Frame_201.jpg">Untitled%20-%20Frame%201.jpg</a></li><li><a href="attachments/att1034748129_Screenshot_202025-02-03_20at_2016.54.55.png">Screenshot%202025-02-03%20at%2016.54.55.png</a></li></ul>

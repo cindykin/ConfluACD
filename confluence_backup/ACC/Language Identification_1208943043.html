@@ -1,0 +1,105 @@
+<meta charset="utf-8"><h1>Language Identification</h1>
+<p local-id="a40d740a-85e8-3af8-b05b-e65cc264098e">As the world is getting more and more connected, people have to deal with many different languages, so it’s essential for apps to support multiple languages. Recognizing a language is the first step to delivering personalized experiences. In the Apple ecosystem, the <code>NaturalLanguage</code> framework offers efficient tools to quickly identify the language of any text.</p><h2 local-id="233381b6-7d05-377c-8062-c8155f859bf3" id="LanguageIdentification-LanguageIdentificationObjectives">Language Identification Objectives</h2><p local-id="267fba02-a6cf-3b75-9b55-5a1e07a322cb">Identifying the language of a text isn’t just a convenience, it can also be a technical necessity, such as:</p><ul local-id="51e2ed16-0904-3d6e-b36e-1a2c2962ae8b"><li local-id="29e3eddb-888d-348f-a3ee-d50412863aec"><p local-id="1267bd94-d2c3-36d7-88d9-06e2130e3209"><strong>Content personalization:</strong> Suggesting content, adjusting the interface.</p></li><li local-id="726dace7-5c7a-387d-ad1e-32bdd2f61d2c"><p local-id="3bf0736f-fd34-3bc8-94d1-54bd26a9ca89"><strong>Automatic translation:</strong> Routing user texts (or texts to the user) to the appropriate translation.</p></li><li local-id="79b6a331-ebfd-3639-bad9-773cea060c86"><p local-id="518b9a09-8eb2-3866-a5dc-d037d14c1be9"><strong>Improving NLP:</strong> Directing Natural Language Processing pipelines according to the language.</p></li></ul><h2 local-id="cc4bc35b-b787-36d1-9bff-ec3fc8ecd842" id="LanguageIdentification-IntheAppleecosystem:">In the Apple ecosystem:</h2><p local-id="74d8d49a-11b0-3047-9066-f2b2cb7826bd">In the Apple ecosystem, it’s possible to use the <code>NLLanguageRecognizer</code> class from <code>NaturalLanguage</code>, which is designed to identify the main language of a text. This class uses machine learning models developed by Apple, optimized to run locally on Apple devices.</p><h3 local-id="9491c5fb-a77b-3328-b90b-091c17970335" id="LanguageIdentification-HowdoesNLLanguageRecognizerwork?">How does <code>NLLanguageRecognizer</code> work?</h3><ol start="1" local-id="df80ff84-1385-3848-bb9a-d10e72515410"><li local-id="c90d509e-8273-34be-b2a1-a930889c1489"><p local-id="66ac2082-b6df-354b-848d-4314a246d288">Create an instance:</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let recognizer = NLLanguageRecognizer()</pre>
+</div></div><ol start="1" local-id="9078047a-6e3f-3e30-9380-b3b78c558278"><li local-id="e664d83a-7b14-390f-b992-b3517c04f11f"><p local-id="9354cd6d-a1ac-3cd3-a5c5-be09dec2b225">Process the text:</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">recognizer.processString(&quot;Your text here&quot;)</pre>
+</div></div><ol start="1" local-id="adfec4f8-f50c-3c1a-ad30-916ef64574e7"><li local-id="3be275bd-0b29-3b92-9492-8adfb387d470"><p local-id="a664c186-86c3-3e82-a0de-ae9da3a2c60a">Get the detected language:</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">if let language = recognizer.dominantLanguage {
+    print(language.rawValue)
+}</pre>
+</div></div><p local-id="d0cda339-e15c-37bc-8754-1bcf43f868a8">(<code>language.rawValue</code> returns values like “en”, “pt”, “it”...)</p><p local-id="2896d93e-b9c7-3152-917b-af33a67afc71"><code>NLLanguageRecognizer</code> works by identifying the dominant language, returning the most probable value for the analyzed text.</p><h3 local-id="4004852e-7e70-3686-b3cc-fb6d1441db32" id="LanguageIdentification-Practicalexample:">Practical example:</h3><p local-id="df522b6e-4d02-322f-a1db-47ac91d55176">To get a better understanding, see the example below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func identifyLanguage() {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(inputText)
+        
+        guard let code = recognizer.dominantLanguage?.rawValue else {
+            detectedLanguage = &quot;Not identified&quot;
+            return
+        }
+        
+        let ptLocale = Locale(identifier: &quot;en&quot;)
+        if let name = ptLocale.localizedString(forLanguageCode: code) {
+            detectedLanguage = name.capitalized
+        } else {
+            detectedLanguage = code
+        }
+    }</pre>
+</div></div><p local-id="2a29db39-37ac-3d85-80d6-9a4fbaf37a9a">As you can see, this function:</p><ul local-id="a0f67637-2096-39eb-b25e-2ebc1c70b10d"><li local-id="9c16c8aa-ce47-34f0-a4d7-fc2689d794f6"><p local-id="568ebf36-5dc5-39b9-a02a-5ef83f6cd050">Creates an instance of <code>NLLanguageRecognizer</code>:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let recognizer = NLLanguageRecognizer()</pre>
+</div></div><ul local-id="88bb3a25-9413-3ca0-ab00-caa11341675c"><li local-id="c5c814e9-235f-3571-81d4-ebedf0e3c6c8"><p local-id="f6a4587b-fd8e-3394-8dd4-cadf1d48d4f3">Analyzes the text provided by the user:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">recognizer.processString(inputText)</pre>
+</div></div><ul local-id="8d77a146-6b30-3fb1-9054-9a611bbd8478"><li local-id="c36d255f-a572-3dd2-b4ca-06eea3d561b3"><p local-id="7f602cec-b8b5-3361-b44d-c802c9bca214">Obtains the detected language:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">guard let code = recognizer.dominantLanguage?.rawValue else {
+    detectedLanguage = &quot;Not identified&quot;
+    return
+}</pre>
+</div></div><ul local-id="6fa1472f-f5f8-3bd0-ae6d-c187bbff7ee0"><li local-id="6b93fcbe-5299-316f-a50d-d954623fe8ef"><p local-id="64531e9b-4bed-3d89-ba59-860cc79d351e">Creates a <code>Locale</code> object for English:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let ptLocale = Locale(identifier: &quot;en&quot;)</pre>
+</div></div><ul local-id="62036402-9556-37c8-951c-ace53b8dc0fe"><li local-id="06b2210d-ee67-3291-bdc2-89d4b718081b"><p local-id="a6c2c352-980b-3c21-8b97-fa204bb57d00">Looks up the language name using the detected code. If it finds a match, it sets the <strong>detectedLanguage</strong> variable to that name (capitalized):</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">if let name = ptLocale.localizedString(forLanguageCode: code) {
+    detectedLanguage = name.capitalized
+} else {
+    detectedLanguage = code
+}</pre>
+</div></div><p local-id="2b5ae5da-c187-3299-a9e2-4d2c91110038">To go with the function, an interface was created to make it easier to use:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import NaturalLanguage
+
+struct ContentView: View {
+    @State private var inputText: String = &quot;&quot;
+    @State private var detectedLanguage: String = &quot;&quot;
+
+    var body: some View {
+        VStack {
+            Spacer()
+
+            VStack(spacing: 20) {
+                Text(&quot;Language Identifier&quot;)
+                    .font(.title)
+                    .bold()
+
+                TextField(&quot;Type your text here&quot;, text: $inputText)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding(.horizontal)
+
+                Button(action: identifyLanguage) {
+                    Text(&quot;Detect Language&quot;)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(Color.blue)
+                        .foregroundColor(.white)
+                        .cornerRadius(8)
+                }
+                .padding(.horizontal)
+
+                Text(detectedLanguage.isEmpty
+                    ? &quot; &quot;
+                    : &quot;Detected language: \\(detectedLanguage)&quot;)
+                    .font(.headline)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+            }
+
+            Spacer()
+        }
+        .ignoresSafeArea(.keyboard)
+    }
+
+    func identifyLanguage() {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(inputText)
+        
+        guard let code = recognizer.dominantLanguage?.rawValue else {
+            detectedLanguage = &quot;Not identified&quot;
+            return
+        }
+        
+        let ptLocale = Locale(identifier: &quot;en&quot;)
+        if let name = ptLocale.localizedString(forLanguageCode: code) {
+            detectedLanguage = name.capitalized
+        } else {
+            detectedLanguage = code
+        }
+    }
+}</pre>
+</div></div><p local-id="2ef3a976-6506-3a16-8b4d-a7e4379f0a5c">The code above creates this interface:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="pt-LI.png" width="230" src="attachments/att1208943058_pt-LI.png"></span><p local-id="0d5cd916-0298-3f92-bd36-fa2ad4b3699e">After launching the interface, type a sentence and click “Detect Language”:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="pt-LI2.png" width="230" src="attachments/att1208943055_pt-LI2.png"></span><h3 local-id="637c93b4-3718-339a-be43-e69362c113f8" id="LanguageIdentification-Conclusion">Conclusion</h3><p local-id="9ff8e922-a290-393b-9a61-84a64e592d48">Automatically detecting a language is a really important feature to make apps more accessible and user-friendly. The Natural Language framework offers tools for Swift that are easy to use, letting you integrate this capability with just a few lines of code. This kind of intelligence can be what sets your app apart, making it useful to all kinds of users around the world.</p><h2>Attachments</h2><ul><li><a href="attachments/att1208943055_pt-LI2.png">pt-LI2.png</a></li><li><a href="attachments/att1208943058_pt-LI.png">pt-LI.png</a></li></ul>

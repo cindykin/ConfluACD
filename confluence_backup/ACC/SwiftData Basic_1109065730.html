@@ -1,0 +1,261 @@
+<meta charset="utf-8"><h1>SwiftData Basic</h1>
+<h1 local-id="4d8557d0-00ad-378f-ac4c-5939ee73f426" id="SwiftDataBasic-Introduction">Introduction</h1><p local-id="0a7a7c2d-6da7-3b07-8c35-7505e9260926"><em>SwiftData</em> is a framework created by Apple to work with data models in app development starting with iOS 17 using Swift. It combines the robust persistence of CoreData with Swift’s concurrency features, aiming to resolve issues found in CoreData, especially its extensive configuration process and steep learning curve. Its goal is to provide a simpler and more modern way to add persistence to your app. The framework allows you to define your data models directly in Swift code, eliminating the need for external model files. It manages the storage of the model’s core data and, optionally, enables data synchronization across multiple devices.</p><p local-id="d3f3b625-3a4b-3760-923b-22c72090d9ea">SwiftData has also improved the way data models are declared and integrated with SwiftUI. However, for now, it still offers less precise control over complex queries compared to CoreData.</p><hr local-id="fe15e568-9fdf-38b5-88de-2138c1176550"/><h3 local-id="5e8ff05d-68b8-30b7-b463-cea0270a64e6" id="SwiftDataBasic-SwiftDataandCoreData">SwiftData and CoreData</h3><p local-id="0234f0a5-23f9-3f9f-a0a0-fd89598bf349">SwiftData is a framework that is strongly connected to CoreData, as it’s built on top of it. We observe this in the compatibility between file formats, where existing data can be managed by the new framework. One of the main advantages of SwiftData over CoreData is that its models are written purely in code. Many concepts from CoreData have their equivalents in SwiftData, but are expressed more concisely.</p><p local-id="e219c595-86d5-319a-8afd-f96b391d6648">Among these are <code>ModelContainer</code> and<code>NSPersistentContainer</code>, which are the central management points for the lifecycle of the data model, handling configuration, loading, and persistence management. Similarly, both <code>NSManagedObjectContext</code> and <code>ModelContext</code> serve the function of tracking changes in managed objects, where the create, update, and delete operations are performed before being persisted in the container.</p><hr local-id="c17ff2b7-fa40-39ed-91de-c8bfc40d5c96"/><h3 local-id="c2569635-1906-36af-9f26-fcf348d421c0" id="SwiftDataBasic-HowSwiftDataWorks">How SwiftData Works</h3><p local-id="f56835cb-926a-3053-8b75-96c06623ce0c">The SwiftData framework simplifies the definition of models directly in Swift code. In the example below, we create a <code>Note</code> model with a <code>title</code> property. Notice that the <code>@Model</code> macro appears before our declaration.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+class Note {
+	var title: String
+
+	init(title: String) {
+		self.title = title
+	}
+}</pre>
+</div></div><p local-id="6c2989a4-5774-326a-a7e7-b60f443d51b0">We use <code>@Model</code> to mark a class as a data model that SwiftData will manage. By annotating this class with <code>@Model</code>, we are informing the framework that it’s a data model to be persisted, allowing its objects to be stored, fetched, and synchronized.</p><p local-id="5cb4ce67-2209-3667-a2ff-5edea11b05f4">In contrast, with CoreData you would need to create a data model file, define an entity and its attributes (adding and configuring this entity in the model file), then either generate the class or create an <code>NSManagedObject</code> subclass manually.</p><hr local-id="284ca3f6-1485-3ae9-954f-5f820b74c400"/><p local-id="fb6ceeee-ecbc-3f34-95cf-64043756ea72"><strong>Macros</strong></p><p local-id="6454acf3-dd30-3a04-840f-36019046c0bc">In SwiftData, data model creation is made simple using macros. We use macros to define data models directly in Swift. When discussing SwiftData, we must mention <code>@Model</code> and <code>@Attribute</code>.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="f35ef7c9-953f-31b4-b9e6-124ecad94d12"><code>@AtacchedMacros</code></p><p local-id="b48d447f-8708-35d9-9cad-82b34408c535">These are macros that modify the declaration to which they’re attached. They add code, such as defining new methods or adding protocol conformance. These macros are placed directly before the declaration and are prefixed with the <code>@</code>symbol.</p>
+</div></div><hr local-id="64a7c3e0-824f-310d-abab-e26c820858e5"/><p local-id="59c17882-e303-3767-b35b-042221a992b1">Now that we have created our persistent class, we’ll create instances of this class. However, to do so we need to configure our ModelContainer first.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="frame.png" width="650" src="attachments/att1109065749_frame.png"></span><p local-id="9f80bc54-9ccd-3f0e-83e1-82ef4887a614">The <code>ModelContainer</code> is a central component of the SwiftData stack. It abstracts the complexity associated with managing the reading and writing of data in the database and uses the <code>Schema</code> to map the data to the SQLite database. The ModelContainer also determines how the data will be stored—whether temporarily or in a persistent file—and, if necessary, it handles the configuration of the iCloud container.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="e082df1a-b153-3122-8f48-4cc68e6585a0"><strong>Schema</strong> is the definition of our data model, responsible for describing the entities, attributes, and relationships that make up the data structure.</p>
+</div></div><p local-id="07cb2cc0-f10b-34cc-b2cc-41e5c80eb2c7"><code>ModelContext</code> acts as a workspace for manipulating our data in code. It’s where we draft CRUD (create, read, update, and delete) operations on the managed objects. It also tracks changes made to the model objects and provides methods to save these changes to the <code>ModelContainer</code>, which then persists them to the database. The image above shows how <code>ModelContext</code> interacts with instances during CRUD operations before they are passed to the database.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Untitled.png" width="650" src="attachments/att1109065746_Untitled.png"></span><p local-id="9d844bf4-4161-3407-8ede-09ee7edd462c"><strong>Source:</strong> <a class="external-link" href="https://developer.apple.com/videos/play/wwdc2023/10196/" rel="nofollow">Dive deeper into SwiftData - WWDC23 - Videos - Apple Developer</a></p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="2de65233-8a17-318f-a84b-3679c49e2fe9"><code>ModelContext</code> is responsible for monitoring all objects that have been created, modified, or deleted in memory, ensuring that they can eventually be saved in a model container.</p>
+</div></div><hr local-id="0afa6893-f1be-3404-bc49-5388a6da4ab4"/><h3 local-id="dd968cdd-1fc0-3a30-85b7-f4a280bab6a1" id="SwiftDataBasic-ConfiguringSwiftData">Configuring SwiftData</h3><p local-id="e382a255-4933-3259-9df0-58d5a04c1027">To start using SwiftData, a few configurations are necessary. Beginning with the data model class we created earlier, we’ll add a new property called <code>content</code> to store a value of type <code>String</code>. This <code>content</code> property will be used to store information about the note.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+class Note {
+    var title: String
+    var content: String
+
+    init(title: String, content: String) {
+        self.title = title
+        self.content = content
+    }
+}</pre>
+</div></div><p local-id="9386ba83-5332-37c3-9914-2b95867c5346">With our first data model ready, let’s set up our <code>ModelContainer</code>. You need to create a container from a model class and specify which of these classes will be used so that the container can create the corresponding database.</p><p local-id="bfa78e2e-d0ff-39eb-8c86-76f4e7d381a3">Here's how you can create and configure an instance of the container:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var container: ModelContainer = {
+	let schema = Schema([Note.self])
+	let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+	do {
+		return try ModelContainer(for: schema, configurations: [modelConfiguration])
+	} catch {
+		fatalError(&quot;Could not create ModelContainer: \\(error)&quot;)
+	}
+}()</pre>
+</div></div><p local-id="9af764b2-7753-3707-9333-3a675275f5ab">First, we define the models that will be in our schema—in this case, we are using <code>Note</code>. Then, we configure it by passing our schema to the <code>ModelConfiguration</code>. Finally, we create the <code>ModelContainer</code> and pass along this information.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="ba72e09b-170a-3a47-b404-ab4fabc2c18f">The <code>ModelContainer</code> is configured with a Schema that defines the data models to be managed. The <code>ModelConfiguration</code> specifies that the data will be stored persistently (not just in memory) and can be configured for iCloud synchronization if needed.</p>
+</div></div><p local-id="a0c133c9-e76a-3de5-a89f-5f20b0b796aa">Currently, we have only one model, but it is possible to include multiple models in the container.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="24f6898b-48a3-3316-9f7b-66f1a80f597c">When creating a model, its container must be aware of all related models.</p>
+</div></div><p local-id="29234605-7207-37e2-9c54-a9fa75a5ea75"><em>“So, should we just put ALL models in the same container?”</em> Well, it depends. This question brings us to the discussion between <strong>Granularity</strong> and <strong>Centralization.</strong></p><p local-id="431aef82-542b-373c-baf0-fbc2eedb5d28">Using <strong>a single container</strong> for <strong>multiple models</strong> centralizes data management, making maintenance and code organization easier, in addition to providing a unified view of the app’s data. By centralizing data, you ensure that all data is monitored and adjusted in the same location. All interactions with the database are managed by a single container, improving app performance.</p><p local-id="bd54537d-b776-35b9-8733-ea2fab2b2508">This approach not only simplifies maintenance but also optimizes resource usage by reducing the memory and processing overhead that could occur when initializing multiple containers. With all models in the same container, accessing and manipulating data becomes easier and more straightforward.</p><p local-id="c087bbba-6c33-3b83-a22e-2922395a0a0f">Next, we need to add the <code>ModelContainer</code> to our SwiftUI scene’s environment. This ensures that all views within that scene have access to the model context. The modifier  <code>.modelContainer(container)</code> sets up the model container and the associated context for the scene’s environment.</p><p local-id="de50886f-0474-3d7b-a15c-3b4a315ffd19">We can add the <code>ModelContainer</code> to the scene’s environment using a modifier as follows:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct MyApp: App {
+		var container: ModelContainer = {
+			let schema = Schema([Note.self])
+			let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+			do {
+				return try ModelContainer(for: schema, configurations: [modelConfiguration])
+			} catch {
+				fatalError(&quot;Could not create ModelContainer: \\(error)&quot;)
+			}
+		}()
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+        }
+        .modelContainer(container)
+    }
+}</pre>
+</div></div><p local-id="56fe1842-d427-3f6a-a7d2-40871864f4a6">After configuring our stack, we move on to our <code>ContentView</code>. Since we added the container to the scene using a modifier, we can now access <code>modelContext</code>—the connection between the view and the model container that we set up earlier— through the <code>@Environment</code> property wrapper.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="006554fb-a4bd-30b9-83b1-65d6e283fcf4"><code>@Environment</code> allows you to access environment values from a view.</p>
+</div></div><p local-id="0d9fdc2e-f3ab-30b8-8d9d-da2e23143b6d">The code will look like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    @Environment(\\.modelContext) var modelContext
+    @Query var notes: [Note] = []
+
+    var body: some View {
+        ForEach(notes) { note in
+            List {
+                Text(note.title)
+            }
+        }
+    }
+}</pre>
+</div></div><p local-id="3ad6726b-1ab2-3154-8df5-803df3022f2e">From here, we will add, access, and display our notes. This can be done simply by using the <code>@Query</code> macro, which makes reading data from our model easier. When used, it fetches all instances of the specified model type. In addition, it allows you to quickly sort and filter using parameters such as <em>sort</em> and <em>filter</em>, respectively.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="0c8a25c6-de15-365b-bc56-fd289052e8e3">When using filter, you can pass a predicate (a logical condition used to test a set of inputs for searches or filters).</p>
+</div></div><p local-id="dd50fa4d-7876-30b2-8e65-7c6060b3f1a7">This customization can be done in different ways: either by providing a filter using <code>#Predicate</code> to select a subset of objects or by controlling the sort order with simple or multiple criteria.</p><div class="panel" style="background-color: #FFFAE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFFAE6;">
+<p local-id="1941caab-246c-347d-913f-034981a92b9d"><code>@Query</code> works only within SwiftUI views; adding it in other parts of your code will not work!</p>
+</div></div><p local-id="ff7c4665-f8ce-3ef1-afb8-98a9db0b7387">Adding data to our database is also simple: just call the context and use the <code>.insert</code> method by passing an object of <code>Note</code>type.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="6bbbddc3-c69c-3b87-9aea-aaf4db5af4b3">The context functions as a draft for your operations, which will later be saved to the database.</p>
+</div></div><p local-id="2fb01c7f-0af8-38f6-b299-b70457a561b0">For now, the code only lists the titles stored in <code>notes</code>, but we haven’t stored anything yet. The next step is to create a function to add a new note. First, we create a <code>addNote()</code> function where a new note is created and inserted into the context, and a <code>deleteNote()</code> function that remove notes from the context. We add the note creation function to a button in our toolbar and the note deletion function to the <code>.onDelete</code> modifier.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="374" src="attachments/att1109065743_Captura%20de%20Tela%202025-02-17%20a_s%2016.56.04.png"></span><p local-id="044fe907-ff41-3f57-bbe0-20ea8ba26aa9">Now, you can add and remove items.</p><p local-id="5b78d812-177c-3d72-bb6d-ad3e2ecc3b6c">The code is as follows:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    @Environment(\\.modelContext) var modelContext
+    @Query var notes: [Note]
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(notes) { note in
+                    Text(note.title)
+                }
+                .onDelete(perform: deleteNote)
+            }
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: addNote) {
+                        Label(&quot;New note&quot;, systemImage: &quot;plus&quot;)
+                    }
+                }
+            }
+        }
+    }
+
+    private func addNote() {
+        let newNote = Note(title: &quot;My first note&quot;, content: &quot;This is the note&#39;s content!&quot;)
+        modelContext.insert(newNote)
+    }
+
+    private func deleteNote(at offsets: IndexSet) {
+        for index in offsets {
+            modelContext.delete(notes[index])
+        }
+    }
+}</pre>
+</div></div><p local-id="7b458f6d-d9a5-3843-aec4-4df1a1993361">When we use the <code>@Attribute</code> notation, we are specifying a custom behavior that SwiftData applies to the property of the class it manages. This simplifies data persistence without needing extra code to manage storage. The <code>@Attribute</code> offers various storage options, allowing you to designate unique attributes using <code>.unique</code> or enable features like encryption and iCloud storage via <code>.allowsCloudEncryption</code>.</p><p local-id="1847646d-1c60-31e0-a8d3-c96c6e0521fb">If certain properties shouldn’t be persisted, we use <code>@Transient</code>. This annotation marks properties that are only needed temporarily during runtime. For example, we can use a <code>@Transient</code> variable to track the word count for our note:</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="32a4648a-49f0-302a-9b24-50bafb0724d5"><strong>SwiftData</strong> by default considers computed properties <code>transient</code>. It is not necessary to explicitly annotate these properties.</p>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+class Note {
+    var title: String
+    var content: String
+
+    @Transient
+    var wordCount: Int {
+        title.split(separator:&quot; &quot;).count
+    }
+
+    init(title: String, content: String) {
+        self.title = title
+        self.content = content
+    }
+}</pre>
+</div></div><div class="panel" style="background-color: #FFFAE6;border-width: 1px;"><div class="panelContent" style="background-color: #FFFAE6;">
+<p local-id="a722f776-a613-381e-af5e-a35bc78d1445">Properties marked with <code>@Transient</code> must always have a default value, except for optional variables. This is necessary so that when a new object is created or when an existing object is loaded from disk, it always has a value and no runtime error occurs.</p>
+</div></div><h3 local-id="7afd0c45-6960-30ff-b31a-472a3c158172" id="SwiftDataBasic-DefiningRelationshipswith@Relationship">Defining Relationships with @Relationship</h3><p local-id="9c3e67bc-6316-3719-9a6e-6d723aa0901f">Building on these concepts, SwiftData also allows you to define logical connections between models using the <code>@Relationship</code>  annotation. This is especially useful when you need to associate related pieces of data—such as categorizing notes by assigning them a tag.</p><p local-id="e92526b4-f5ae-3356-b4af-94641feeb88b">Consider this scenario: You want to introduce a <code>Tag</code> model that represents a category or label. You can establish a one-to-many relationship between <code>Tag</code> and <code>Note</code> so that each tag can be linked to multiple notes, while each note can optionally be assigned a tag. The following example demonstrates this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Model
+class Tag {
+    var name: String
+
+    // One-to-many relationship: a tag can have many notes.
+    @Relationship(deleteRule: .nullify)
+    var notes: [Note]
+
+    init(name: String) {
+        self.name = name
+        self.notes = []
+    }
+}
+
+@Model
+class Note {
+    var title: String
+    var content: String
+
+    // Many-to-one relationship: a note may be associated with a tag.
+    @Relationship(deleteRule: .nullify)
+    var tag: Tag?
+
+    @Transient
+    var wordCount: Int {
+        title.split(separator: &quot; &quot;).count
+    }
+
+    init(title: String, content: String, tag: Tag? = nil) {
+        self.title = title
+        self.content = content
+        self.tag = tag
+    }
+}</pre>
+</div></div><p local-id="72a97349-d163-3f53-9b97-0846fddde297">In this enhanced model:</p><ul local-id="ee8ab3ae-8a56-3de5-b2e7-30d7859c8396"><li local-id="dafa7dd8-1118-30fe-be24-164e125586f1"><p local-id="add5e56f-0255-3e81-a983-36b9bc996d55">The <code>Tag</code> class holds a list of associated <code>Note</code> objects.</p></li><li local-id="5dbdc97e-bdb2-3166-8362-2efb79e67bb3"><p local-id="dd6e9ea8-5511-3fc2-af62-18f7666a81ce">The <code>Note</code> class includes an optional <code>tag</code> property that links to a <code>Tag</code>.</p></li><li local-id="012a3850-e7af-39df-bd49-4150f920b7e9"><p local-id="f748349d-580b-317a-b3a3-7aa721d46997">The delete rule <code>.nullify</code> ensures that if a tag is removed, any associated note simply clears its tag reference rather than being deleted.</p></li></ul><p local-id="db6be171-ba3d-3e18-831d-dcc49109ce6e">This approach not only organizes your data more logically but also simplifies complex data interactions, reducing boilerplate code and manual configuration. By combining  <code>@Attribute</code>, <code>@Transient</code>, and <code>@Relationship</code>, SwiftData provides a comprehensive, efficient framework for managing both simple and interrelated data models in your app.</p><p local-id="d170afd1-9b3c-3ae8-99c6-1b6cb4d1b515">Now, we can improve our interface by adding <code>Tag</code>s as follows:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="376" src="attachments/att1109065740_Captura%20de%20Tela%202025-02-27%20a_s%2014.21.14.png"></span><p local-id="9ec55296-1ff9-384e-8a05-a0d3942a3e7e" /><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    @Environment(\\.modelContext) var modelContext
+    // Query all Note objects, sorted by title.
+    @Query var notes: [Note]
+    // Query all Tag objects, which can be used to assign to notes.
+    @Query var tags: [Tag]
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(notes) { note in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(note.title)
+                            .font(.headline)
+                        if let tag = note.tag {
+                            Text(&quot;Tag: \\(tag.name)&quot;)
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+                .onDelete(perform: deleteNote)
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: addNote) {
+                        Label(&quot;New note&quot;, systemImage: &quot;plus&quot;)
+                    }
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: addTag) {
+                        Label(&quot;New tag&quot;, systemImage: &quot;plus&quot;)
+                    }
+                }
+            }
+            .navigationTitle(&quot;Notes&quot;)
+        }
+    }
+    
+    private func addTag() {
+        let newTag = Tag(name: &quot;New tag \\(Int.random(in: 100..&lt;1000))&quot;)
+        modelContext.insert(newTag)
+    }
+
+    private func addNote() {
+        // For demonstration, assign the first available tag (if any) to the new note.
+        let selectedTag = tags.first
+        let newNote = Note(title: &quot;My first note&quot;, content: &quot;This is the note&#39;s content!&quot;, tag: selectedTag)
+        modelContext.insert(newNote)
+    }
+
+    private func deleteNote(at offsets: IndexSet) {
+        for index in offsets {
+            modelContext.delete(notes[index])
+        }
+    }
+}</pre>
+</div></div><ul local-id="6cb12249-7d37-3d79-bf0d-35304290c50f"><li local-id="c7847385-a78d-3d9b-b34a-d98c37b02e76"><p local-id="311beea5-4d0e-3b3a-8d32-2c6c41c73cf4"><code>addTag</code> has the same effect as the <code>addNote</code>, but for <code>Tag</code>s specifically.</p></li></ul><p local-id="236c5f9b-7e1f-321a-8a84-f74e3a2ca9b1">This example demonstrates the seamless integration of SwiftData’s powerful relationship handling into SwiftUI views. By leveraging <code>@Relationship</code> alongside <code>@Attribute</code>and <code>@Transient</code>, you can build dynamic interfaces that reflect the underlying data relationships. As the development of the app goes on, consider further enhancements such as filtering notes by tag or even allowing multiple tags per note. With SwiftData, managing and visualizing complex data interactions becomes straightforward and efficient, paving the way for richer, more intuitive user experiences.</p><h2 local-id="e14cdcc7-69c1-3057-8424-c94981f4264b" id="SwiftDataBasic-BasicQuerying">Basic Querying</h2><p local-id="496ab75a-b2a9-3728-a790-edfb72ed662f">Now let’s dive into the basics of the <code>@Query</code> and its functionalities, which make SwiftData smooth and synergistic with SwiftUI. To understand this better, let’s take a quick look at Descriptors and Predicates.</p><h2 local-id="6863b1d8-e4fe-30d0-b104-f7fce8626d57" id="SwiftDataBasic-SortingwithDescriptors">Sorting with Descriptors</h2><p local-id="9cf6f790-9794-3b55-a522-3a86ec57b522">Descriptors are the best way we have to sort queries efficiently in SwiftData. They take a block that defines how to sort the incoming query.</p><h3 local-id="7d225eb5-a72f-3e1b-a443-e9b9f9c18c55" id="SwiftDataBasic-SingleandMulti-CriteriaSorting">Single and Multi-Criteria Sorting</h3><p local-id="c4f66d63-f71a-3f30-bc5d-9459ceb41a9c">We can begin by organizing our notes alphabetically using <code>\\Note.title</code> in the sort parameter of our <code>@Query</code>, and then display these notes in our view. For simple cases such as this, sorting by a single property is the most straightforward option.</p><p local-id="c7d25de3-8607-31b6-80f4-92236596b0d4">Sorting notes alphabetically by title is as simple as:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Query(sort: \\Note.title, animation: .easeIn) var notes: [Note]
+</pre>
+</div></div><p local-id="8b97d40d-5b31-3f4a-b0f3-cb5dfaa1135e">However, real-world applications often require multi-criteria sorting. Suppose you want to sort notes by their creation date (newest first) and then alphabetically by title. This multi-level sorting ensures a consistent order even when multiple notes share the same creation date.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Query(sort: [
+    SortDescriptor(\\Note.creationDate, order: .reverse),
+    SortDescriptor(\\Note.title)
+], animation: .easeIn) var filteredNotes: [Note]
+</pre>
+</div></div><p local-id="91b0d22a-e661-386b-95ea-d9396e2113ed">This query first sorts the notes by creation date in descending order, and if there is a tie, it sorts them by title.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="c1bb9c4d-cbad-3b10-a9f5-4753ccca4816">If you plan to add new properties to your model in the future (e.g., a priority level), consider how they might fit into your sorting logic to further refine the order.</p>
+</div></div><h2 local-id="e353bf25-3c18-303a-87f8-16c62f64f8df" id="SwiftDataBasic-FilteringwithPredicates">Filtering with Predicates</h2><p local-id="a6a5abd0-b1f0-386b-99f8-40915351bbf5">Predicates in SwiftData let you filter data based on specific conditions. They allow you to precisely extract the information you need from your data store, similar to how you might search for a particular book in a library.</p><h3 local-id="1ec4808a-2465-3045-b409-a5ef7f1944bb" id="SwiftDataBasic-UnderstandingandBuildingPredicates">Understanding and Building Predicates</h3><p local-id="3b04a17f-bddf-3315-9e6e-9402609e2dcc">A predicate is a logical condition that evaluates to a Boolean value (true or false). You can use predicates for operations like filtering a collection or searching for matching elements.</p><p local-id="60f8b619-9cf2-3be8-8e4d-edbd7d2bb95d">To create a predicate, use the <code>Predicate(_:)</code> macro. For example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let randomPredicate = #Predicate&lt;RandomType&gt; { random in
+    random.length &lt; 100 &amp;&amp; random.sender == &quot;Tobias&quot;
+}</pre>
+</div></div><p local-id="3d080c4d-4e9a-3f29-93f5-165fc0206d36">In the example above, the closure that contains the predicate’s conditions takes one argument—the value being tested. Even though the predicate is written using a closure, the macro transforms that closure into a predicate when you compile. The code in the closure isn’t run as part of the program.</p><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="72355789-964d-37fc-a088-82f65eb773da">A predicate can’t contain any nested declarations, use any flow control such as <code>for</code> loops, or modify variables from its enclosing scope. However, it can refer to constants that are in scope.</p></div></div><p local-id="5601315b-641c-3abe-a042-782dda343bdf">Let’s build a predicate to filter <code>Note</code> objects where the tag contains a certain name.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Query(filter: #Predicate { (note: Note) in
+        note.tag?.name == &quot;Tag 1&quot;
+},sort: \\Note.title, animation: .easeIn) var notes: [Note]</pre>
+</div></div><p local-id="dcb78aef-765d-3f38-953c-f1e460d0bdc5">Now, if you try to run the code, the list will probably be empty, unless you change the code to create a <code>Tag</code> named &quot;Tag 1”. You can achieve a randomized creation by changing the <code>addNote</code> and <code>Tag</code> functions to something like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">private func addTag() {
+        let newTag = Tag(name: &quot;Tag \\(Int.random(in: 1..&lt;3))&quot;)
+        modelContext.insert(newTag)
+}
+
+private func addNote() {
+        let selectedTag = tags.randomElement()
+        let newNote = Note(title: &quot;My first note&quot;, content: &quot;This is the note&#39;s content!&quot;, tag: selectedTag)
+        modelContext.insert(newNote)
+}</pre>
+</div></div><p local-id="7f49d863-a9c2-3323-a0a7-8323de6f455f">Currently, predicates are limited to small scope checks, and to be able to make great filtering some experience is necessary. However, it’s possible to increase predicate capabilities with advanced querying.</p><div class="panel" style="background-color: #DEEBFF;border-width: 1px;"><div class="panelContent" style="background-color: #DEEBFF;">
+<p local-id="b7987562-7eb2-32e8-a6f1-ceba85b034e6">Advanced Query will be covered in the SwiftData Advanced Article, so if you are interested in querying and want to master this topic, you should check it out!</p>
+</div></div><h1 local-id="f01dac1f-f3b5-31c6-ba96-5856b46c21dc" id="SwiftDataBasic-Challenge">Challenge</h1><ol start="1" local-id="abe8a698-f902-3364-98d2-c1d52b71344b"><li local-id="ee5611a9-2123-371b-9971-9f0ba514abcc"><p local-id="ba8f20ab-3c13-3a92-ac7f-d48ab5a60f29"><strong>Querying:</strong></p><p local-id="bf73c8a2-7d7b-33cb-8e8e-a68f5e3c25bb">Update your ContentView to allow filtering of notes based on their associated tags. Use <code>#Predicate</code> to implement a filtering mechanism that enables users to search for notes by tags that begin with vowels (a, e, i, o, u).</p></li><li local-id="0431ca8f-bb13-31b3-83c2-a9dcfcfa2873"><p local-id="dcc8ed60-282a-3dca-9430-9869d599999e"><strong>User Interaction:</strong></p><p local-id="313e1b41-61a1-3599-ad7e-15ebee40d8ef">Add UI elements that let users create, assign, and remove tags from notes. Consider how this affects your data flow and the integration with <code>ModelContainer</code> and <code>ModelContext</code>.</p></li></ol><h1 local-id="1266d98e-5def-38e5-9a7f-c5f3912f9e80" id="SwiftDataBasic-Recap">Recap</h1><p local-id="c0680e43-9b23-32b7-b8fd-b595a31486c5">This chapter highlights Apple's latest approach to data management, which reduces boilerplate code and makes CoreData’s traditionally steep learning curve more manageable.</p><p local-id="b84d2d76-859f-30f8-a505-918671f957da"><strong>Key Components and Their Roles</strong></p><ul local-id="8cbf9cbf-f079-31a6-a8f2-717eb9634e33"><li local-id="909bbbf5-c9e6-341e-8a93-6d7ffaa81775"><p local-id="4b39fa2c-2b36-30c8-ad97-21f87a0e1b08"><strong>@Model:</strong> This macro marks a class as a data model managed by SwiftData. It integrates naturally into your Swift code, ensuring that the framework knows which classes to persist.</p></li><li local-id="3a14b3cf-62a2-3514-8f19-1c8bfcf6e81d"><p local-id="56e1079e-6389-32cb-85df-8c0072fde639"><strong>ModelContainer:</strong> Serving as the central hub of SwiftData, <code>ModelContainer</code> abstracts the complexities of configuring and managing your database. It sets up the persistence layer (often using SQLite under the hood) and can even manage configurations like in-memory storage or iCloud synchronization.</p></li><li local-id="80093976-8596-3573-b6a3-9a446966e263"><p local-id="5e868361-ef64-3549-803f-54f3e7a1dafe"><strong>ModelContext:</strong> Functioning as the workspace for your data, <code>ModelContext</code> tracks changes and orchestrates the create, read, update, and delete (CRUD) operations. This connection between your SwiftUI views and the underlying data model ensures that your UI remains in sync with your data.</p></li></ul><p local-id="073a07cb-56d9-307f-bc35-5f00738f0994"><strong>Annotations and Their Impact</strong></p><ul local-id="fa28c16b-7e20-368f-bce2-990f809f0447"><li local-id="b2914eef-f9fd-30b0-9d2b-fa2973bc8845"><p local-id="4761cb23-46e7-3600-b313-a6ad79737028"><strong>@Attribute:</strong> Offers granular control over how each property is stored, giving you the ability to fine-tune persistence behaviors.</p></li><li local-id="cf4b7760-8d10-3d14-b37d-8bf693ba6032"><p local-id="951b937a-c2c1-31b8-8bbb-e24944a1bc27"><strong>@Relationship:</strong> When data models have logical connections—such as an <code>Order</code> linked to multiple <code>OrderItems</code> or a <code>Note</code> connected to various <code>Tag</code>s—this annotation helps you define these relationships directly in code.</p></li><li local-id="0d77d6a4-c3b2-3817-9488-f4bb65355ede"><p local-id="18535fcf-3f25-3088-891c-a5725825f6c9"><strong>@Transient:</strong> Marks properties that are only needed temporarily in memory. This is especially useful for computed properties, like a word count based on a note’s title. SwiftData treats computed properties as transient by default, but explicitly marking them with <code>@Transient</code> serves as a reminder to provide default values for non-optional properties, helping you avoid runtime errors.</p></li></ul><p local-id="d7e09858-a6f9-3b5f-a3a7-d286a33eed35"><strong>Integration with SwiftUI</strong></p><p local-id="08c00d0e-0a40-390c-90e8-4d1752f1e5a1">SwiftData is designed to work seamlessly with SwiftUI. By injecting the ModelContainer into your scene’s environment (using the <code>.modelContainer(container)</code> modifier), and accessing <code>ModelContext</code> via the <code>@Environment</code> property wrapper, your views can automatically react to data changes. The <code>@Query</code> macro further simplifies fetching and updating data, providing an efficient and declarative way to manage your UI’s data needs.</p><p local-id="6fde4976-5963-34e6-83c7-2bb0eb3ad766"><strong>Enhanced Querying Capabilities</strong></p><p local-id="3b1f029e-24ae-34f9-8cdd-88f0d585371c">SwiftData’s Querying system transforms how data is integrated within SwiftUI, making fetching, sorting, and filtering as seamless as possible. By leveraging this system, you can achieve a more reactive and intuitive UI with minimal boilerplate code. Key enhancements include:</p><ul local-id="b603156c-e65a-33bc-bce1-314e7a42090f"><li local-id="1e76c39f-6719-38f4-96c1-de9027b3b4f4"><p local-id="f0d6a44c-1bca-39a9-8363-47edf4195792"><strong>Declarative Data Fetching with @Query:</strong></p><p local-id="7c0a7987-c1ce-324a-a277-00f368170cce">The <code>@Query</code> macro directly binds SwiftData models to your SwiftUI views. This declarative approach ensures that any changes in the underlying data are automatically reflected in your interface, promoting a dynamic and consistent user experience.</p></li><li local-id="1a6bcd6b-088b-3ea4-b584-7fda12e69314"><p local-id="0b41de5e-eb2b-3ae7-bd78-8bde43a704eb"><strong>Dynamic Sorting with Descriptors:</strong></p><p local-id="849f510f-622c-3952-922d-9035bd5149b6">SwiftData allows you to include sort descriptors in your queries, enabling effortless organization of fetched data. Whether you require ascending or descending order—or even multi-level sorting—the descriptors provide a flexible way to structure your data precisely as needed.</p></li><li local-id="df31432e-b8ca-30cd-941b-8cd661d28e96"><p local-id="6403747c-a2f0-3c18-baaf-4ae452f3e86d"><strong>Flexible Filtering with Predicates:</strong></p><p local-id="de83ad56-4c55-38dd-9042-7503355ba65f">Integrated predicates enable real-time filtering based on complex conditions. This means your UI can display a tailored subset of data that adapts fluidly to user interactions or changes in context, ensuring that only the most relevant information is presented.</p></li></ul><p local-id="86327b4e-d874-3455-93a8-15cae84d4be6">By unifying these querying features within SwiftData, developers not only reduce the steep learning curve traditionally associated with data management frameworks but also create a robust bridge between the data layer and the UI. This approach streamlines CRUD operations and helps maintain a highly reactive and efficient SwiftUI application.</p><h2>Attachments</h2><ul><li><a href="attachments/att1109065740_Captura%20de%20Tela%202025-02-27%20a_s%2014.21.14.png">Captura de Tela 2025-02-27 às 14.21.14.png</a></li><li><a href="attachments/att1109065743_Captura%20de%20Tela%202025-02-17%20a_s%2016.56.04.png">Captura de Tela 2025-02-17 às 16.56.04.png</a></li><li><a href="attachments/att1109065746_Untitled.png">Untitled.png</a></li><li><a href="attachments/att1109065749_frame.png">frame.png</a></li></ul>

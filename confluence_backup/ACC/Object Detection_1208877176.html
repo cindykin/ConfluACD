@@ -1,0 +1,84 @@
+<meta charset="utf-8"><h1>Object Detection</h1>
+<h2 local-id="a404365c-519e-3c3b-94dd-de7cfda842dc" id="ObjectDetection-Introduction"><strong>Introduction</strong></h2><p local-id="e4210d50-d23b-3c97-ad95-f990461fcb36">Object detection is one of the most exciting areas of artificial intelligence, allowing systems to identify and locate specific objects in images. When it comes to application development, using frameworks like <em>Core ML</em> and <em>Vision</em> in Swift makes this task more accessible. These frameworks offer tools for implementing computer vision solutions, making it easier to integrate trained machine learning models directly into iOS devices.</p><h3 local-id="f7a3f21c-938c-3072-925c-ba0971f13bb3" id="ObjectDetection-WhatisObjectDetection?">What is Object Detection?</h3><p local-id="47e17137-ac97-3d17-9dee-ea998b89c48f">Object detection is a computer vision task that involves identifying objects in images or videos.</p><p local-id="937356d7-4cf2-30b1-aaf2-f35ac0db76de">It analyzes images to extract characteristics like color, shape, and texture, and then uses machine learning to classify the objects.</p><h3 local-id="05fe3c34-535e-3271-94fc-e56b2338f2f4" id="ObjectDetection-StepsinObjectDetection">Steps in Object Detection</h3><ol start="1" local-id="2652226d-6686-3e4f-8864-0c23e09d37c3"><li local-id="ef1cffb5-91af-3160-ae95-beda96837bbb"><p local-id="d8e63f3d-26ca-32f3-8dba-60b4f589fbdc"><strong>Image acquisition:</strong> Using a camera or another imaging device to capture images or videos.</p></li><li local-id="bdbcf56e-dfb4-33ae-8b25-c0965077e8b2"><p local-id="9eaee3db-53cf-3dde-99d3-d9231d2f461c"><strong>Classification:</strong> Using machine learning algorithms to classify the objects.</p></li><li local-id="7aed11a4-933d-348e-9075-573d3ba2d1f1"><p local-id="575a781d-e9f4-3341-9d29-ee50356e6b7e"><strong>Post-processing:</strong> Refining the results, eliminating false positives, and improving accuracy.</p></li></ol><p local-id="8f9e317b-bd8e-3308-b4a1-f7b8901a2a9f">A lot of the progress in object detection tech is a result of the evolution of deep learning algorithms, which are specialized forms of machine learning based on learning information at multiple stages.</p><p local-id="3dcc0996-5462-38eb-93ec-aac739a42ce6">While traditional machine learning algorithms improve their performance with more available data, deep learning improves through layered processing, making it more scalable for both supervised and unsupervised learning.</p><p local-id="189325c9-cbe4-31f8-8da3-a655c44b40eb">For our example, we’ll use a pre-trained model to make it easier to demonstrate and replicate. You can get the model from Apple’s website: <a class="external-link" data-card-appearance="inline" href="https://developer.apple.com/machine-learning/models/" rel="nofollow">https://developer.apple.com/machine-learning/models/</a> </p><h3 local-id="96db3d3c-32cb-31d2-9588-48e36a91273d" id="ObjectDetection-ImplementinganObjectDetector">Implementing an Object Detector</h3><p local-id="8af11050-4b85-321f-b818-3c95f53cae01">To implement an object detector, the first step is asking for camera permission, so we can use it with our detector.</p><p local-id="b83fd190-5292-3387-872a-5a600d50f546">To allow the app to use the camera, it’s necessary to add a privacy setting in the application's target configuration.</p><ol start="1" local-id="947410d6-1f5a-3000-a969-8d1abc6f298b"><li local-id="041d88b1-ed99-3a29-9c0d-8646ba54000f"><p local-id="fa0eb6ee-a7d2-3b26-95ac-defe94abbea9">In Xcode, click on the application.</p></li><li local-id="025b3b6b-694a-377d-9811-5f0b4a964df5"><p local-id="319994c0-0ca7-3ec6-a28a-13bd90068443">Next, click on the target and then go to Info.</p></li><li local-id="efb648b5-f885-3d48-b9aa-7f2a99b070ce"><p local-id="0afd52e2-723a-3a8e-bf7f-93516c6d5eb7">Then, in the last option, add the field &quot;Privacy - Camera Usage Description” and next to it, write the message that’ll be shown when asking for permission.</p></li></ol><p local-id="1993a69b-f2cb-30c5-925b-513575539737">To get started with the implementation, we’ll create a detector and import our pre-trained model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func setupDetector() {
+    let modelURL = Bundle.main.url(forResource: &quot;YOLOv3Int8LUT&quot;, withExtension: &quot;mlmodelc&quot;)
+
+    do {
+        let visionModel = try VNCoreMLModel(for: MLModel(contentsOf: modelURL!))
+        let recognitions = VNCoreMLRequest(model: visionModel, completionHandler: detectionDidComplete)
+        self.requests = [recognitions]
+    } catch let error {
+        print(error)
+    }
+}
+
+func detectionDidComplete(request: VNRequest, error: Error?) {
+    DispatchQueue.main.async(execute: {
+        if let results = request.results {
+            self.extractDetections(results)
+        }
+    })
+}</pre>
+</div></div><p local-id="f0781c7b-5f9d-309e-b0ea-8596efeee7da">With it, we’ll extract the detections captured through the camera and create boxes to represent the detected objects:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func extractDetections(_ results: [VNObservation]) {
+    detectionLayer.sublayers = nil
+    
+    for observation in results where observation is VNRecognizedObjectObservation {
+        guard let objectObservation = observation as? VNRecognizedObjectObservation else { continue }
+        
+        let objectBounds = VNImageRectForNormalizedRect(objectObservation.boundingBox, Int(screenRect.size.width), Int(screenRect.size.height))
+        let transformedBounds = CGRect(x: objectBounds.minX, y: screenRect.size.height - objectBounds.maxY, width: objectBounds.maxX - objectBounds.minX, height: objectBounds.maxY - objectBounds.minY)
+        
+        let boxLayer = self.drawBoundingBox(transformedBounds)
+
+        detectionLayer.addSublayer(boxLayer)
+    }
+}</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func setupLayers() {
+    detectionLayer = CALayer()
+    detectionLayer.frame = CGRect(x: 0, y: 0, width: screenRect.size.width, height: screenRect.size.height)
+    self.view.layer.addSublayer(detectionLayer)
+}
+    
+func updateLayers() {
+    detectionLayer?.frame = CGRect(x: 0, y: 0, width: screenRect.size.width, height: screenRect.size.height)
+}
+    
+func drawBoundingBox(_ bounds: CGRect) -&gt; CALayer {
+    let boxLayer = CALayer()
+    boxLayer.frame = bounds
+    boxLayer.borderWidth = 3.0
+    boxLayer.borderColor = CGColor.init(red: 0.0, green: 0.0, blue: 0.0, alpha: 1.0)
+    boxLayer.cornerRadius = 4
+    return boxLayer
+}</pre>
+</div></div><p local-id="29b89bb2-edf7-3503-a232-0428c9ae2ebc">After that, all that’s left is to display the results in a view. Since we’re adding sublayers based on what’s detected, with every new input during display, the view gets updated with the borders of the new detections using the following function:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func setupCaptureSession() {
+    // Camera input
+    guard let videoDevice = AVCaptureDevice.default(.builtInDualWideCamera,for: .video, position: .back) else { return }
+    guard let videoDeviceInput = try? AVCaptureDeviceInput(device: videoDevice) else { return }
+      
+    guard captureSession.canAddInput(videoDeviceInput) else { return }
+    captureSession.addInput(videoDeviceInput)
+                    
+    // Preview layer
+    screenRect = UIScreen.main.bounds
+    
+    previewLayer = AVCaptureVideoPreviewLayer(session: captureSession)
+    previewLayer.frame = CGRect(x: 0, y: 0, width: screenRect.size.width, height: screenRect.size.height)
+    previewLayer.videoGravity = AVLayerVideoGravity.resizeAspectFill // Fill screen
+    previewLayer.connection?.videoRotationAngle = 90
+    
+    // Detector
+    videoOutput.setSampleBufferDelegate(self, queue: DispatchQueue(label: &quot;sampleBufferQueue&quot;))
+    captureSession.addOutput(videoOutput)
+    
+    videoOutput.connection(with: .video)?.videoRotationAngle = 90
+    
+    // Updates to UI must be on main queue
+    DispatchQueue.main.async { [weak self] in
+        self!.view.layer.addSublayer(self!.previewLayer)
+    }
+}</pre>
+</div></div><h2 local-id="a3a41ab9-d6dd-3159-89c0-721af0553a85" id="ObjectDetection-Conclusion"><strong>Conclusion</strong></h2><p local-id="1ab6b489-dcd4-39dc-baf8-72d3c04cce8c">Using Swift along with the <em>Core ML</em> and <em>Vision</em> frameworks allows developers to build smart, fast apps that take advantage of machine learning directly on iOS devices. With these technologies constantly evolving, the future of object detection in mobile apps looks bright, opening up more and more opportunities for innovation across different areas.</p>

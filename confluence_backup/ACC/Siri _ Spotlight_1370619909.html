@@ -1,0 +1,161 @@
+<meta charset="utf-8"><h1>Siri &amp; Spotlight</h1>
+<h2 local-id="4ee2d2e8-6885-3d90-8b13-f6ac00518bc1" id="Siri&amp;Spotlight-Siri,AppleIntelligence,andSpotlight">Siri, Apple Intelligence, and Spotlight</h2><p local-id="ce82c1b8-a6a7-339b-ac16-d630eb93b547">In this chapter, you'll learn how iOS apps can integrate with Siri, tap into Apple Intelligence, and surface content in Spotlight. We'll build a minimal intent, refine the voice experience, explain the <code>@AssistantIntent</code> attribute, and leverage <code>NSUserActivity</code> for context-aware deep links.</p><h2 local-id="af3c63ef-08bd-353c-93c9-565f484db193" id="Siri&amp;Spotlight-RoleofSiri">Role of Siri</h2><p local-id="309ef50d-d708-31d4-b38c-a60708e92e96">Siri has evolved significantly, moving beyond simple voice commands to proactively providing relevant information to users based on context, usage patterns, and preferences. Apple Intelligence aggregates this data, intelligently predicting user needs, and Spotlight acts as a bridge, connecting users directly to your app’s functionalities or content.</p><h3 local-id="7e0aaad6-617c-3a6a-b42d-6d7820267efc" id="Siri&amp;Spotlight-AppIntentsin15Minutes">App Intents in 15 Minutes</h3><p local-id="d3b70ada-9ca9-3122-a8a5-fe6c06ae3698">App Intents provide the connective tissue that lets Siri, Spotlight, and other system surfaces talk to your code. In this section we build a minimal intent that creates a task. The pieces fit together like this:</p><ol start="1" local-id="10c911dd-7295-3cfc-a28d-f8792b963593"><li local-id="5ce61a94-f1b9-3450-93c0-3c02eaa48648"><p local-id="02f21fef-2f7c-337a-948b-e3a615298808"><strong>Define an entity.</strong> <code>TaskEntity</code> identifies a piece of data Siri can reference. It conforms to <code>AppEntity</code>, supplies a <code>displayRepresentation</code>, and tracks whether the task is <code>.inProgress</code> or <code>.completed</code>.</p></li><li local-id="9ecfa027-46f3-3b78-a382-22ecc4915939"><p local-id="6006c8e7-26f4-34fe-ba91-f06124ae8d85"><strong>Query for entities.</strong> <code>TaskQuery</code> searches the observable <code>TaskStore</code> so the intent can resolve identifiers and offer suggestions.</p></li><li local-id="2dcd743c-4a30-37a3-87bb-2f7840cd5c3a"><p local-id="a44067c9-4488-3335-bf49-68f6e5ee4e40"><strong>Author an intent.</strong> <code>CreateTaskIntent</code> exposes a single parameter for the task title, stores the new task, and returns it.</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// CreateTaskIntent.swift
+struct CreateTaskIntent: AppIntent {
+    static var title: LocalizedStringResource = &quot;Create Task&quot;
+
+    @Parameter(title: &quot;Title&quot;)
+    var title: String
+
+    static var parameterSummary: some ParameterSummary {
+        Summary(&quot;Create task named \(\.$title)&quot;)
+    }
+
+    func perform() async throws -&gt; some IntentResult &amp; ReturnsValue&lt;TaskEntity&gt; {
+        let task = TaskEntity(id: UUID(), title: title, status: .inProgress)
+        await TaskStore.shared.add(task)
+        return .result(value: task)
+    }
+}</pre>
+</div></div><p local-id="8edea972-411f-33f2-9a27-6858a24d9858">The app's interface reads from this store and separates tasks into <strong>In Progress</strong> and <strong>Completed</strong> tabs. Selecting a task opens a detail view with a button to finish it, moving it from the first tab to the second.</p><p local-id="dd9369d9-1a5c-3a54-a6c2-a9c723026cce">With these three files in place, run the project on an iOS 17 simulator. In the debugger console or via Siri, invoke &quot;Create a task called &lt;name&gt;&quot;. The intent constructs a new <code>TaskEntity</code>, stores it, and returns a representation that Siri can announce. This small example demonstrates the core concepts you will use throughout the rest of the book.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="attachments/att1370619928_Captura%20de%20Tela%202025-08-26%20a_s%2009.46.51.png"></span><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="890008c2-a1c5-394f-ba15-9ab587303543">Remember to call your AppShortcuts if you want to be able to see this.</p></div></div><h3 local-id="cb8f88ec-dc44-3d96-8be5-601f0a94891b" id="Siri&amp;Spotlight-Siri:VoiceInvocation,Disambiguation,Confirmation">Siri: Voice Invocation, Disambiguation, Confirmation</h3><p local-id="a13fcfbe-fd21-3be4-842c-6b96a7894cdd">With a working intent, the next step is to make it pleasant to speak. Siri interprets the intent's title and parameter names as the core invocation phrases, but you can refine the experience by providing prompts and spoken responses.</p><ol start="1" local-id="1bd96773-4e9e-3c6d-a492-62a7b005f031"><li local-id="7d8a5238-aee3-3743-a104-0116580e0638"><p local-id="23ae17ff-9c55-3771-a317-d41d02d54608"><strong>Invocation phrases.</strong> Keep titles short and action‑oriented. <code>DisambiguationDemoIntent</code> uses the title &quot;Complete Task&quot;, so saying &quot;Hey Siri, complete my 'Buy milk' task&quot; maps directly to the intent.</p></li><li local-id="725ce874-0cb0-339f-9866-6dffb799abfa"><p local-id="c1596f76-face-37b2-b446-21db73a9f710"><strong>Disambiguation.</strong> When a phrase matches multiple entities, Siri asks the user to choose. The <code>requestValueDialog</code> on the <code>task</code> parameter customizes that prompt.</p></li><li local-id="585b800e-2fa2-3c48-adb8-f8de5fa827c5"><p local-id="43176290-27cd-3737-92d3-a5be935436e0"><strong>Confirmation.</strong> By returning a dialog string, the intent controls what Siri says after performing the action.</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// DisambiguationDemoIntent.swift
+struct DisambiguationDemoIntent: AppIntent {
+    static var title: LocalizedStringResource = &quot;Complete Task&quot;
+
+    @Parameter(
+        title: &quot;Task&quot;,
+        requestValueDialog: IntentDialog(&quot;Which task do you want to complete?&quot;)
+    )
+    var task: TaskEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary(&quot;Complete \(\.$task)&quot;)
+    }
+
+    func perform() async throws -&gt; some IntentResult &amp; ReturnsValue&lt;TaskEntity&gt; &amp; ProvidesDialog {
+        if await TaskStore.shared.markCompleted(task) {
+            return .result(value: task, dialog: &quot;Marked \\(task.title) complete.&quot;)
+        } else {
+            throw IntentError(&quot;That task no longer exists.&quot;)
+        }
+    }
+}</pre>
+</div></div><p local-id="65c5506e-ee80-32ce-a650-84350f47f4ed">Run the project, create two tasks with similar names, and ask:</p><blockquote local-id="0ae9a9d8-244d-392b-8614-290c963f7bf5"><p local-id="517ffdf2-2cd2-3548-886c-17a986e01560">&quot;Complete my Pay taxes task.&quot;</p></blockquote><p local-id="5a1be475-6e1b-3769-b2c0-2672f3435067">Siri will present the matching tasks, let you pick one, and then confirm the completion. Try phrases like &quot;Create a task called Pay taxes for business&quot; or &quot;Complete my Walk the dog task&quot; to explore disambiguation and confirmation flows.</p><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="f9774162-00c0-3c19-9665-fcc6a5d4a4a1">When completing all this Article you will be able to complete task like this video below:</p></div></div><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="attachments/att1370619934_Gravac_a_o%20de%20Tela%202025-08-26%20a_s%2009.35.29.mov"></span><h3 local-id="6d6e129e-31a1-3e79-b876-d73cbaa87a8c" id="Siri&amp;Spotlight-The@AssistantIntentAttribute">The <code>@AssistantIntent</code> Attribute</h3><p local-id="1367723b-c812-3f24-a3dd-629c85665ed8">Intents that should participate in Apple Intelligence need the <code>@AssistantIntent</code> annotation. The macro opts your intent into system surfaces and lets you supply categories and example phrases.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@AssistantIntent
+struct CreateTaskIntent: AppIntent {
+    // existing implementation
+}</pre>
+</div></div><p local-id="2d56d387-9d99-3598-a4de-7fa611ba4e31">Without this annotation, an intent still works in Shortcuts but remains invisible to proactive suggestions.</p><h3 local-id="228db766-c072-3068-abaa-598884ffee03" id="Siri&amp;Spotlight-AppleIntelligence:Assistant-FriendlyIntents&amp;On-ScreenContext">Apple Intelligence: Assistant-Friendly Intents &amp; On-Screen Context</h3><p local-id="238537ee-bd08-38a1-a672-032bdb73161a">Apple Intelligence can reuse your intents across surfaces when you provide clear wording and on-screen clues. Two pieces make this work:</p><ol start="1" local-id="e4e6bd46-e4c9-3970-b0fe-0cb245018384"><li local-id="39906a68-c2d5-324e-9161-5b2a01b592b3"><p local-id="2e30380c-408c-30ee-84fe-71521908b46a"><strong>Synonyms and localization hooks.</strong> By supplying alternate phrases, the assistant understands user vocabulary. The <code>IntentSynonyms.json</code> file maps &quot;task&quot; to common synonyms like &quot;todo&quot; or &quot;reminder&quot;.</p></li><li local-id="a8b6476f-9249-38eb-a906-bf14a928feda"><p local-id="8ff883c7-775d-37b5-827b-70425c0b13bf"><code>NSUserActivity</code> for context. When a user views a task, publish an activity with a title and deep-link identifier.</p></li></ol><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// UserActivitySamples.swift
+struct TaskDetailView: View {
+    @EnvironmentObject var taskStore: TaskStore
+    var task: TaskEntity
+
+    var body: some View {
+        VStack {
+            Text(task.title)
+            if task.status == .inProgress {
+                Button(&quot;Mark Complete&quot;) {
+                    taskStore.markCompleted(task)
+                }
+            }
+        }
+        .userActivity(&quot;com.example.task.detail&quot;, isActive: true) { activity in
+            activity.title = task.title
+            activity.userInfo = [&quot;id&quot;: task.id.uuidString]
+        }
+    }
+}</pre>
+</div></div><p local-id="2bc7334c-7d9f-3fd1-8659-e9f722298e0f">Run the app, navigate to a task, and say &quot;remind me tomorrow&quot;. The assistant uses the activity to resolve the current task and can schedule a follow-up without extra prompting.</p><h3 local-id="aeefda54-2121-30bc-b59c-5f03f03880d2" id="Siri&amp;Spotlight-Spotlight:Index,Reindex,DeepLink">Spotlight: Index, Reindex, Deep Link</h3><p local-id="d7bd29ac-dd29-3d99-be8e-73430412dd35">Spotlight lets users search your app's content system-wide and jump<br/>straight into the right screen. Indexing a record is as simple as creating<br/>a <code>CSSearchableItem</code> for each task.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// SpotlightIndexer.swift
+import CoreSpotlight
+import UniformTypeIdentifiers
+
+enum SpotlightIndexer {
+    static func reindexAll() {
+        let items = TaskStore.shared.tasks.map { task -&gt; CSSearchableItem in
+            let attributes = CSSearchableItemAttributeSet(contentType: .text)
+            attributes.title = task.title
+            return CSSearchableItem(
+                uniqueIdentifier: task.id.uuidString,
+                domainIdentifier: &quot;tasks&quot;,
+                attributeSet: attributes
+            )
+        }
+
+        let index = CSSearchableIndex.default()
+        index.deleteAllSearchableItems()
+        index.indexSearchableItems(items) { error in
+            if let error { print(&quot;Index error: \(error.localizedDescription)&quot;) }
+        }
+    }
+}</pre>
+</div></div><p local-id="b44efb62-d4f7-3264-a184-e38393189770">Call <code>SpotlightIndexer.reindexAll()</code> after launch to register sample tasks.<br/>Pull down system search, type a task name, and tap the result. The app must<br/>handle the incoming <code>NSUserActivity</code> to route to the detail view:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// Routing.swift
+import CoreSpotlight
+import SwiftUI
+
+enum Router {
+    static func task(from activity: NSUserActivity) -&gt; TaskEntity? {
+        if activity.activityType == CSSearchableItemActionType,
+           let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
+           let uuid = UUID(uuidString: id) {
+            return TaskStore.shared.tasks.first { $0.id == uuid }
+        }
+
+        if activity.activityType == &quot;com.example.task.detail&quot;,
+           let id = activity.userInfo?[&quot;id&quot;] as? String,
+           let uuid = UUID(uuidString: id) {
+            return TaskStore.shared.tasks.first { $0.id == uuid }
+        }
+        return nil
+    }
+}</pre>
+</div></div><p local-id="4c44f1fa-f22c-37cb-899f-d25cf0aee8c7"><code>SiriSpotlightApp</code> wires this up using <code>onContinueUserActivity</code>, navigating<br/>to <code>TaskDetailView</code> when a match is found. The combination of stable<br/>identifiers and a single router keeps deep links working even after cold<br/>launches or data refreshes.</p><h3 local-id="2ccc0f9b-cac8-3606-a902-16b7d5a17187" id="Siri&amp;Spotlight-CheckingYourIntentsinShortcutsandSpotlight">Checking Your Intents in Shortcuts and Spotlight</h3><p local-id="f43015c2-a4da-3a97-915c-5abb602d7a59">Before moving on, confirm that the system has registered your intents.</p><ol start="1" local-id="82cb0d34-761a-31f4-b6ae-5c88ff1d25de"><li local-id="fcb75e57-b07e-362b-b197-101990d8e376"><p local-id="69c3d608-330f-3709-b728-28437e757838"><strong>Shortcuts</strong> – On the simulator or device, open the Shortcuts app. In the App Shortcuts tab find <em>Tiny Tasks</em> and make sure actions like <strong>Create Task</strong> or <strong>Complete Task</strong> appear. If nothing shows up, verify your app calls <code>MyAppShortcuts.updateAppShortcutParameters()</code> at launch, run the app once, and then reopen Shortcuts.</p></li></ol><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="attachments/att1370619919_Captura%20de%20Tela%202025-08-26%20a_s%2009.52.10.png"></span><ol start="2" local-id="cdf8d2bb-ca60-335f-b65c-25927013994e"><li local-id="1f7bbb19-28fd-3c4e-97fc-8db9f76af9f6"><p local-id="0891f87b-5d1e-33b6-be18-9ab6df83a708"><strong>Spotlight</strong> – With the app running, call <code>SpotlightIndexer.reindexAll()</code> and then pull down system search. Look for one of the task titles you added. If no result is returned, check the Xcode console for indexing errors or reset the simulator's Spotlight index.</p></li></ol><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="attachments/att1370619925_Gravac_a_o%20de%20Tela%202025-08-26%20a_s%2009.49.03.mov"></span><p local-id="84d5fc0a-d76b-356a-8191-4ea9ecfd9f40">These quick checks help verify that your intents are discoverable before shipping.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="404" src="attachments/att1370619922_Captura%20de%20Tela%202025-08-26%20a_s%2009.51.25.png"></span><p local-id="4388c2b6-0c7a-31f9-a0ba-7ee9c2bf33fd" /><h3 local-id="b45c0c16-d0da-3e39-8c8a-8729dbfdd4ae" id="Siri&amp;Spotlight-End-to-EndWalkthrough:TheTinyTasksApp">End-to-End Walkthrough: The Tiny Tasks App</h3><p local-id="484e6172-f709-300d-9ffa-a0ef7fd6bac2">With the core pieces in place, glue them together in a tiny demo that<br/>exercises voice, context, and search in one flow. The app's entry point<br/><code>SiriSpotlightApp</code> wires the existing intent, activity, and Spotlight<br/>helpers into a single scene:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// SiriSpotlight/SiriSpotlight/SiriSpotlightApp.swift
+@main
+struct SiriSpotlightApp: App {
+    @State private var routedTask: TaskEntity?
+
+    init() {
+        MyAppShortcuts.updateAppShortcutParameters()
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            NavigationStack {
+                ContentView()
+                    .navigationDestination(item: $routedTask) { task in
+                        TaskDetailView(task: task)
+                    }
+            }
+            .onContinueUserActivity(CSSearchableItemActionType, perform: handle)
+            .onContinueUserActivity(&quot;com.example.task.detail&quot;, perform: handle)
+            .task { SpotlightIndexer.reindexAll() }
+        }
+    }
+
+    private func handle(_ activity: NSUserActivity) {
+        routedTask = Router.task(from: activity)
+    }
+}</pre>
+</div></div><p local-id="ffe7a3a9-da3c-3f26-aeec-bdbef4959aaf">Running the app and invoking &quot;Create a task called Walk dog&quot; adds a new<br/>entry through <code>CreateTaskIntent</code>. Searching &quot;Walk dog&quot; in Spotlight jumps<br/>back into the detail screen thanks to the shared <code>Router</code>. On that screen,<br/>asking &quot;remind me tomorrow&quot; lets the assistant act on the current task<br/>using the published <code>NSUserActivity</code>.</p><p local-id="f67e38d6-84bc-3c18-bcf1-0a242117b702">Two lightweight tests exercise these flows. <code>SiriFlowTests</code> verifies that<br/>the intent adds a task, while <code>DeepLinkTests</code> ensures an activity resolves<br/>to the correct entity:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">// SiriSpotlightTests/SiriFlowTests.swift
+func testVoiceCreatesTask() async throws {
+    TaskStore.shared.tasks = []
+    let intent = CreateTaskIntent(title: &quot;Walk dog&quot;)
+    _ = try await intent.perform()
+    XCTAssertEqual(TaskStore.shared.tasks.first?.title, &quot;Walk dog&quot;)
+}
+
+// SiriSpotlightTests/DeepLinkTests.swift
+func testActivityRoutesToTask() {
+    let task = TaskEntity(id: UUID(), title: &quot;Pay bills&quot;, status: .inProgress)
+    TaskStore.shared.tasks = [task]
+    let activity = NSUserActivity(activityType: &quot;com.example.task.detail&quot;)
+    activity.userInfo = [&quot;id&quot;: task.id.uuidString]
+    XCTAssertEqual(Router.task(from: activity)?.id, task.id)
+}</pre>
+</div></div><p local-id="863f4f1a-fe06-37ca-b921-563a42752f7e">By combining runtime behavior with repeatable tests, you now have a<br/>complete picture of how App Intents surface across Siri, Apple<br/>Intelligence, and Spotlight.</p><div class="panel" style="background-color: #EAE6FF;border-color: #998DD9;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="dd453145-b435-3b13-ba8c-e04abaa30754">All the code in this Article can be gathered on my personal GitHub, <a class="external-link" href="https://github.com/MagnoCarta/SiriSpotlightCode" rel="nofollow">check this link</a></p>
+</div></div><h1 local-id="08779e6e-5dcd-3f63-a33f-18bfa4d04b62" id="Siri&amp;Spotlight-Challenge">Challenge</h1><p local-id="44735035-1066-3107-8c26-da7f064516da">Add a priority field to <code>TaskEntity</code> and expose it in <code>CreateTaskIntent</code>. Index the priority in Spotlight and include it in the published <code>NSUserActivity</code> so searches and on-screen context can surface urgent tasks. This way in case your App has many items, it can be easier to know the most important ones first to complete.</p><h1 local-id="69b9fc70-f62e-31b8-9241-ee2fa71d3b44" id="Siri&amp;Spotlight-Recap">Recap</h1><p local-id="8f07228f-98a7-3c3b-a049-f9760ad37947">In this chapter, you learned how to integrate your app with Siri and Apple Intelligence using <strong>App Intents</strong> and <strong>NSUserActivity</strong>, empowering your app to be more discoverable, useful, and proactive. </p><p local-id="1b259e1c-40a0-3cad-871f-e7948505a3ce">You connected Siri, Apple Intelligence, and Spotlight to your app using App Intents and NSUserActivity—making features voice-ready, context-aware, and searchable. Concretely, you built a minimal intent, refined the voice UX (invocation, disambiguation, confirmation), published on-screen context via user activities, indexed content for Spotlight, wired deep links through a shared router, and validated everything with lightweight tests.</p><p local-id="80116fac-168e-357a-9cb6-12ce4c631b94"><strong>Key takeaways</strong></p><ul local-id="579f287b-7abc-3d97-b131-99e1dfc8885e"><li local-id="518da7b8-7bbc-3771-9108-501f3a6f62b1"><p local-id="d6c4c9a8-6905-3aa3-9c84-73bc51cfd2f1"><strong>App Intents are the bridge:</strong> They expose your features to Siri, Apple Intelligence, Shortcuts, and Spotlight.</p></li><li local-id="1696ce8b-3fb9-335a-b675-682fd1b8cb2f"><p local-id="3659dc82-72cb-3717-b57b-d76221a4da8e"><strong>@AssistantIntent opts in to intelligence:</strong> Mark high-value intents so they can appear in proactive suggestions and respond to natural voice commands.</p></li><li local-id="d2f89acc-dba2-3200-a829-324708721227"><p local-id="cf9277d1-a386-3087-b5fe-59421591baf8"><strong>Design for voice:</strong> Use short, action-oriented titles; add prompts for disambiguation; return confirmations that read well aloud.</p></li><li local-id="d8b1a7e9-65ff-32fb-9b0a-f52d03074d74"><p local-id="41b7937a-7174-3bff-96d6-6b6fce02cc8c"><strong>Carry context with NSUserActivity:</strong> Publish the current screen’s identity and metadata so the assistant and Spotlight can act on “what the user is looking at.”</p></li><li local-id="54024809-5832-36b6-9af9-7fb9b300e0fa"><p local-id="21691235-8998-356f-85b4-48a4314b5517"><strong>Index for discovery:</strong> Use Core Spotlight with stable identifiers and a single router to keep deep links reliable across cold launches.</p></li><li local-id="22c03517-0b5a-3d47-8275-5e7b178f8287"><p local-id="34a31fc8-c0aa-3509-9dbf-ff2b38aa57c1"><strong>Test the flow:</strong> Unit tests for intent execution and activity routing catch regressions early.</p></li></ul><p local-id="fc7b0b9d-57ce-3ed5-b0d1-d7452d46973c"><strong>Best practices</strong></p><ul local-id="8a2fd03f-92a1-3a9b-ae12-8a9cc040517c"><li local-id="2012fc37-b8e2-33fd-913e-9432206b5b02"><p local-id="976f9664-b37b-375a-b0d7-eab7b0d35cfb">Mark only <strong>quick, high-value actions</strong> with <code>@AssistantIntent</code> to avoid clutter.</p></li><li local-id="1b73b924-75a6-3e15-a55b-ef90e2aa8b66"><p local-id="282c2291-ba86-311c-98c1-134d909d8f17">Keep <strong>phrases concise</strong> and localized; consider synonyms so users’ vocabulary maps to your model.</p></li><li local-id="5cc8d6c1-5d67-3759-b496-3bbdc964a713"><p local-id="ab01ad45-9c48-3f51-aa7d-7f4309af1e8f"><strong>Validate and sanitize</strong> activity data before routing.</p></li><li local-id="6122e8dc-b525-3daf-83f1-368f6e1ff9e6"><p local-id="5b413e61-d947-34ea-8ef5-59de05fcc5c1"><strong>Index selectively</strong>—don’t flood Spotlight with low-relevance items.</p></li><li local-id="4a1fe377-bcc6-31b3-b601-074fc15cef89"><p local-id="65af8c7a-f8e4-32f4-b509-2bb68c8d8ce2">After app launch, <strong>update app shortcuts</strong> and <strong>(re)index</strong> so Shortcuts and Spotlight reflect the latest schema before you test.</p></li></ul><p local-id="174eb38f-e997-3107-8e75-9ac4f3c85585">Together, these tools let your app <strong>anticipate user needs</strong>, <strong>integrate with voice</strong>, and <strong>surface your features intelligently</strong>—unlocking the full power of Apple Intelligence and the Siri ecosystem.</p><p local-id="4c94cfc0-d604-31fa-95dd-b6a4a9797bec" /><h2>Attachments</h2><ul><li><a href="attachments/att1370619919_Captura%20de%20Tela%202025-08-26%20a_s%2009.52.10.png">Captura de Tela 2025-08-26 às 09.52.10.png</a></li><li><a href="attachments/att1370619922_Captura%20de%20Tela%202025-08-26%20a_s%2009.51.25.png">Captura de Tela 2025-08-26 às 09.51.25.png</a></li><li><a href="attachments/att1370619925_Gravac_a_o%20de%20Tela%202025-08-26%20a_s%2009.49.03.mov">Gravação de Tela 2025-08-26 às 09.49.03.mov</a></li><li><a href="attachments/att1370619928_Captura%20de%20Tela%202025-08-26%20a_s%2009.46.51.png">Captura de Tela 2025-08-26 às 09.46.51.png</a></li><li><a href="attachments/att1370619931_Captura%20de%20Tela%202025-08-26%20a_s%2009.46.37.png">Captura de Tela 2025-08-26 às 09.46.37.png</a></li><li><a href="attachments/att1370619934_Gravac_a_o%20de%20Tela%202025-08-26%20a_s%2009.35.29.mov">Gravação de Tela 2025-08-26 às 09.35.29.mov</a></li><li><a href="attachments/att1370619937_Captura%20de%20Tela%202025-08-26%20a_s%2008.56.40.png">Captura de Tela 2025-08-26 às 08.56.40.png</a></li><li><a href="attachments/att1370619940_Captura%20de%20Tela%202025-08-26%20a_s%2008.54.38.png">Captura de Tela 2025-08-26 às 08.54.38.png</a></li></ul>

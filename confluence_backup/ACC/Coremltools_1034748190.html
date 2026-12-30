@@ -1,0 +1,264 @@
+<meta charset="utf-8"><h1>Coremltools</h1>
+<h1 local-id="8332ef0b-3ab6-357a-b84e-d07e92981550" id="Coremltools-Introduction">Introduction</h1><p local-id="cff3e88c-9d23-3ad4-b0c3-47590da3611e">Coremltools, a Python package, is the primary tool for converting third-party models to Core ML. Core ML is Apple's framework for integrating machine learning models into apps. Through its Unified Conversion API, coremltools generates Core ML models for all Apple platforms.</p><h2 local-id="2f8212dd-5763-3fb7-9b5a-ca4d03db5bd6" id="Coremltools-Mainuses"><strong>Main uses</strong></h2><p local-id="625d114a-1437-3399-8505-aff248537ad2">coremltools is widely used across the Apple ecosystem. Some of its main applications include:</p><ul local-id="02155f0e-74dd-34c6-84a1-ed600bbcf121"><li local-id="705eedd3-383c-3751-9149-0e60da3c7a40"><p local-id="1c6d87b1-a879-3a8c-9fe2-bd67a03a6450">Converting trained models from libraries and frameworks like TensorFlow and PyTorch into the Core ML model package format.</p></li><li local-id="5fcac866-7bbc-32e3-96c0-2ba91d6fb828"><p local-id="24268860-774a-31e2-8bd0-9c73671745fa">Reading, writing, and optimizing Core ML models to use less storage space, reduce power consumption, and lower latency during inference.</p></li><li local-id="f7254376-f9c4-3b35-9fd7-56d6cab9118f"><p local-id="651b1a0e-1175-3640-a281-2fb091522597">Verifying model creation and conversion by making predictions using Core ML on macOS.</p></li><li local-id="7da93381-d202-353f-af2f-6621304bb337"><p local-id="2538f6fc-067d-38db-a4c5-b3b3cecf5da2">Integrating with Xcode and Swift: Converted models can be easily integrated into apps built with Swift and Xcode, making it simpler to implement smart features.</p></li></ul><h2 local-id="97f1ccb7-554f-3cf4-b45a-711721709337" id="Coremltools-PyTorchModel">PyTorch Model</h2><p local-id="d6fddff4-3c7d-32b0-abeb-58b986c4c0fe">To convert a PyTorch model to Core ML, just follow these steps:</p><ol start="1" local-id="69619f14-fe5c-3607-8fe4-1ee0442d1f36"><li local-id="8d78cf51-dce6-3fd4-8f19-c679cb08e917"><p local-id="22ede278-31f8-3cd1-b127-dfd4dd4f5d82">Capture the original PyTorch model graph using torch.jit.trace or torch.export.export.</p></li><li local-id="54344291-ba62-3a30-bf2a-a42886c7f232"><p local-id="ca5176fe-a18c-34ae-aab1-c1156371e073">Convert the PyTorch model graph to Core ML using the Unified Conversion API from coremltools.</p></li></ol><p local-id="b098ffce-49c6-399d-9179-ed729d1adcce"><strong>Step One:</strong></p><p local-id="bd47239d-f26b-3e49-a4bc-0202c62b7ed6">To begin, get the original PyTorch model, as shown in the example below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+import torchvision
+
+# Load a pre-trained version of MobileNetV2
+torch_model = torchvision.models.mobilenet_v2(pretrained=True)
+# Set the model in evaluation mode.
+torch_model.eval()</pre>
+</div></div><p local-id="c1cd5a54-72d8-3322-973a-f124c74e9193">Once you have the model, capture the PyTorch graph using TorchScript to generate a representation from the PyTorch code. We'll use torch.jit.trace to trace the model, as shown below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Trace the model with random data.
+example_input = torch.rand(1, 3, 224, 224) 
+traced_model = torch.jit.trace(torch_model, example_input)</pre>
+</div></div><p local-id="5ef0a0db-3c17-3af4-99a8-aa36b467964c">In this process, an example input is used to trace the model's flow. In our example above, we’re using random code, but if your model relies on a data-dependent control flow, like a loop or a conditional statement, you should use torch.jit.script to accurately capture the graph instead of generalizing the input data.</p><p local-id="02fccf1e-8876-396d-ba76-a5d6896628a0">For programs exported using PyTorch 2’s ExportedProgram, you can generate a representation of the PyTorch code using torch.export.export, as shown in the following example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Export the model with random data.
+example_inputs = (torch.rand(1, 3, 224, 224),)
+exported_program = torch.export.export(torch_model, example_inputs)</pre>
+</div></div><p local-id="277bf9c9-950e-38c0-b123-56558a3d4cb3"><strong>Step two</strong>:</p><p local-id="5aab3fff-29be-325d-a647-facbfb4f6425">Finally, we'll convert the traced/exported model to Core ML using the convert() method from the Unified Conversion API. For input parameters, you can use TensorType or ImageType. In our case, we'll use TensorType, since it was traced as shown below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import coremltools as ct
+
+# Convert to Core ML program using the Unified Conversion API.
+model_from_trace = ct.convert(
+    traced_model,
+    inputs=[ct.TensorType(shape=example_input.shape)],
+)
+model_from_export = ct.convert(exported_program)</pre>
+</div></div><p local-id="c70e6385-83d3-31ad-9714-11bd51fda312">Once the ML model is in memory, all that's left is to save it as a 'Core ML model package':</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Save the converted model.
+model_from_trace.save(&quot;newmodel_from_trace.mlpackage&quot;)
+model_from_export.save(&quot;newmodel_from_export.mlpackage&quot;)</pre>
+</div></div><h2 local-id="d32fbc70-0a1f-36b2-84e3-3fb7d3653f04" id="Coremltools-TensorFlow1Model"><strong>TensorFlow 1 Model</strong></h2><p local-id="2740ca37-ab6a-3b8d-82a2-84482bde121e">To convert a TensorFlow 1 model to Core ML, just follow these steps:</p><ol start="1" local-id="46cdb43e-755a-3a92-9138-af856a044174"><li local-id="ebcc0e2e-2855-3e55-bd41-93ca11a5cd72"><p local-id="421ee57f-715c-384e-b626-6bc68b70c64a">Export the model as a frozen graph.</p></li><li local-id="fd5e5535-35e8-3e78-9598-5938bf145c7f"><p local-id="4d90bf9a-66ce-36e4-b9b5-eb4b4741bb1e">Convert the model using the convert() method from coremltools.</p></li></ol><p local-id="7068cb52-9e68-3077-8d96-e229982e5488"><strong>Step One</strong>:</p><p local-id="8f20822a-0495-3e1c-89ee-c95228314339">Define a simple model with random weights, as shown in the example below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import tensorflow as tf
+
+graph = tf.Graph()
+with graph.as_default():
+  x = tf.placeholder(tf.float32, shape=[None, 20], name=&quot;input&quot;)
+  W = tf.Variable(tf.truncated_normal([20, 10], stddev=0.1))
+  b = tf.Variable(tf.ones([10]))
+  y = tf.matmul(x, W) + b
+  output_names = [y.op.name]</pre>
+</div></div><p local-id="0abd9f6f-b437-312f-a77a-c05ad2f5dd79">Then, export the graph as a frozen graph:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import tempfile
+import os 
+from tensorflow.python.tools.freeze_graph import freeze_graph
+
+model_dir = tempfile.mkdtemp()
+graph_def_file = os.path.join(model_dir, &#39;tf_graph.pb&#39;)
+checkpoint_file = os.path.join(model_dir, &#39;tf_model.ckpt&#39;)
+frozen_graph_file = os.path.join(model_dir, &#39;tf_frozen.pb&#39;)
+
+with tf.Session(graph=graph) as sess:
+  # initialize variables
+  sess.run(tf.global_variables_initializer())
+  # save graph definition somewhere
+  tf.train.write_graph(sess.graph, model_dir, graph_def_file, as_text=False)
+  # save the weights
+  saver = tf.train.Saver()
+  saver.save(sess, checkpoint_file)
+
+  # take the graph definition and weights 
+  # and freeze into a single .pb frozen graph file
+  freeze_graph(input_graph=graph_def_file,
+               input_saver=&quot;&quot;,
+               input_binary=True,
+               input_checkpoint=checkpoint_file,
+               output_node_names=&quot;,&quot;.join(output_names),
+               restore_op_name=&quot;save/restore_all&quot;,
+               filename_tensor_name=&quot;save/Const:0&quot;,
+               output_graph=frozen_graph_file,
+               clear_devices=True,
+               initializer_nodes=&quot;&quot;)
+  
+print(&quot;TensorFlow frozen graph saved at {}&quot;.format(frozen_graph_file))</pre>
+</div></div><p local-id="5b015880-9c9b-324a-b388-e06ff04cb1d6">Once you have the model as a frozen graph, convert it into an ML program and save it as a 'Core ML model package', as shown in the following example:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import coremltools as ct
+
+mlmodel = ct.convert(frozen_graph_file, convert_to=&quot;mlprogram&quot;)
+mlmodel.save(frozen_graph_file.replace(&quot;pb&quot;,&quot;mlpackage&quot;))</pre>
+</div></div><h2 local-id="d5bc191e-de96-39cf-a322-08235cbd6b9f" id="Coremltools-Pre-trainedModel">Pre-trained Model</h2><p local-id="bc80c471-2612-3bf9-aa2c-4ad5a0e16ec5">For cases where you're working with a pre-trained model, it’s necessary to load it as a tf.graph object first, and only then convert it and compare the predictions with Core ML. Here’s what you need to do:</p><ol start="1" local-id="2cf53585-99dc-3cc8-8896-b7fe28eb8f66"><li local-id="b4a512ee-5d89-3a96-a211-79b4e25ba549"><p local-id="1902e157-d3d6-37a5-8993-cce1339e6cf1">Download the float_v2_1.0_224_MobileNet_V2_model from the TensorFlow models listed in the coremltools docs.</p></li><li local-id="65f6f20b-46b2-34b7-b449-3aca83b45be0"><p local-id="22f01d44-ec12-3804-b445-19996b1393e7">Load the TensorFlow model as a tf.graph object.</p></li></ol><p local-id="4866bf21-4d98-3398-8312-694efb80248c">In the example below, this is done using the path of the downloaded file, and then it’s run with a random input to get a prediction.</p><ul local-id="112484f7-c09f-3fe7-b419-cd3f9c2833fe"><li local-id="3d7a70a1-90f8-302c-a2be-6e5de97bd4b4"><p local-id="331f393a-8137-332d-b630-5ad0fc84bc0b">Loading the model:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import tensorflow as tf
+
+path = &quot;~/Downloads/mobilenet_v2_1.0_224/mobilenet_v2_1.0_224_frozen.pb&quot;
+
+# Load the protobuf file from the disk and parse it to retrieve the
+# graph_def
+with tf.io.gfile.GFile(path, &quot;rb&quot;) as f:
+    graph_def = tf.compat.v1.GraphDef()
+    graph_def.ParseFromString(f.read())
+
+# Import the graph_def into a new Graph
+with tf.Graph().as_default() as graph:
+    tf.import_graph_def(graph_def, name=&quot;&quot;)</pre>
+</div></div><ul local-id="5451dcd7-04dc-32f3-a86e-dcb6bbd2de32"><li local-id="6e8f83d8-e2e0-3113-b0c7-e3d37ba4b76a"><p local-id="a95e4027-5b12-3b58-8d5a-184f1f060c9c">Running the graph:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">ops = graph.get_operations()
+N = len(ops)
+# print all the placeholder ops, these would be the inputs
+print(&quot;Inputs ops: &quot;)
+for op in ops:
+    if op.type == &quot;Placeholder&quot;:
+        print(&quot;op name: {}, output shape : {}&quot;.
+              format(op.name, op.outputs[0].get_shape()))
+
+# print all the tensors that are the first output of an op
+# and do not feed into any other op
+# these are prospective outputs
+print(&quot;\\nProspective output tensor(s): &quot;, )
+sink_ops = []
+input_tensors = set()
+for op in ops:
+    for x in op.inputs:
+        if x.name not in input_tensors:
+            input_tensors.add(x.name)
+for op in ops:
+    if len(op.outputs) &gt; 0:
+        x = op.outputs[0]
+        if x.name not in input_tensors:
+            print(&quot;tensor name: {}, tensor shape : {}, parent op type: {}&quot;
+                  .format(x.name, x.get_shape(), op.type))</pre>
+</div></div><p local-id="62d21a10-5a09-342a-9acb-5a037e2380f7">At this point, the code will display the results in the terminal, but it’s not receiving any inputs yet. To fix that, we’ll provide some values, as shown below:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import numpy as np
+
+x = np.random.rand(1, 224, 224, 3)
+
+with tf.Session(graph = graph) as sess:
+    tf_out = sess.run(&#39;MobilenetV2/Predictions/Reshape_1:0&#39;,
+                      feed_dict={&#39;input:0&#39;: x})</pre>
+</div></div><p local-id="17c8a6fc-ae32-3976-a888-d6d55af3b80d">After running it for the first time before converting, we can use convert() to turn the pre-trained model into a 'Core ML model'.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import coremltools as ct
+mlmodel = ct.convert(graph,
+                     inputs=[ct.TensorType(shape=x.shape)])
+
+# Core ML model prediction
+coreml_out_dict = mlmodel.predict({&quot;input&quot; : x}, useCPUOnly=True)
+coreml_out = list(coreml_out_dict.values())[0]
+np.testing.assert_allclose(tf_out, coreml_out, rtol=1e-3, atol=1e-2)</pre>
+</div></div><h2 local-id="75b16b25-69d7-3f5f-81f5-8dce15c6a798" id="Coremltools-TensorFlow2Model">TensorFlow 2 Model</h2><p local-id="8eda9de0-814e-3b99-9a54-8089bfc4d9c1">To convert a TensorFlow 2 model to Core ML, the model needs to be in one of these formats:</p><ol start="1" local-id="4740d390-60e2-3562-9054-9fd0ecb168cb"><li local-id="9fb8e470-1d68-36a6-8407-8e0ff9c00895"><p local-id="01b931e9-d86d-38c9-ac25-c00cb78d68ec">tf.keras.model</p></li><li local-id="12539cf3-9850-3c73-b41c-bb52616fde40"><p local-id="477060eb-caa0-3aab-bb44-bafde00a8838">HDF5 file path(.h5)</p></li><li local-id="17186100-8f81-3854-94f6-5715905df811"><p local-id="2649062e-5ee7-3347-8d42-176cd5626bf3">SavedModel directory path</p></li><li local-id="d404951d-c073-3837-ae69-f5622eb0ac8d"><p local-id="d3e579c7-d652-3056-a0c4-c252f53790de">Concrete function using tf.function</p></li></ol><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="a39da976-f593-3815-b46a-41e78db209f4">The easiest way to convert a TensorFlow 2 model is using an object in the tf.keras.Model format.</p>
+</div></div><p local-id="47a12a40-464c-3d41-9388-a21263fe1d10">There are two possible workflows:</p><ol start="1" local-id="53829ff7-baf1-3a02-af79-31c29cfae431"><li local-id="900319fa-f9c4-3cf0-bb43-d836d8b5f0fe"><p local-id="9b8c93e3-af7a-3745-ac5e-a9f3b57a7d09">Converting a pre-trained model.</p></li><li local-id="b9274fb1-245e-3ea3-bc74-cc9daa9d96c9"><p local-id="75a60243-f577-39e7-b2c5-0f522f64a44a">Converting a user-defined model.</p></li></ol><h3 local-id="2a0e2d48-3e02-373c-84cb-0955b9c4ffca" id="Coremltools-Pre-TrainedModel">Pre-Trained Model</h3><p local-id="8582385a-2f6c-3ba3-a31d-d02e695296de">For the pre-trained model, here’s an example using the HDF5 (.h5) format from tf.keras.applications:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import coremltools as ct 
+import tensorflow as tf
+
+# Load from .h5 file
+tf_model = tf.keras.applications.Xception(weights=&quot;imagenet&quot;, 
+                                          input_shape=(299, 299, 3))
+
+# Convert to Core ML
+model = ct.convert(tf_model)
+</pre>
+</div></div><p local-id="71fe7afb-91cb-3111-a54b-4342c03f8f6b">The next model uses SavedModel, which can be found on TensorFlow Hub and is downloaded directly from MobileNet:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Tested with TensorFlow 2.6.2
+import tensorflow as tf
+import tensorflow_hub as tf_hub
+import numpy as np
+
+model = tf.keras.Sequential([
+        tf.keras.layers.InputLayer(input_shape=(192, 192, 3)),
+        tf_hub.KerasLayer(
+          &quot;&lt;https://tfhub.dev/google/imagenet/mobilenet_v2_050_192/classification/4&gt;&quot;
+        )
+])
+
+model.build([1, 192, 192, 3])  # Batch input shape.
+</pre>
+</div></div><p local-id="f5af3e32-29b9-31ca-b2b6-bbb8865b9e0c">Next, just load the model as a Keras model and make sure it was loaded correctly by running a prediction:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># random input data to check that predict works
+x = np.random.rand(1, 192, 192, 3)
+tf_out = model.predict([x])
+</pre>
+</div></div><p local-id="1c0923d0-e741-3831-99e2-bf6c57f9165f">After making a prediction, convert the model into an ML program without specifying the input type to generate a multi-dimensional list:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import coremltools as ct
+
+# convert to Core ML and check predictions
+mlmodel = ct.convert(model, convert_to=&quot;mlprogram&quot;)
+</pre>
+</div></div><p local-id="20cb68f1-a26c-310b-9c33-35337230e36a">Since the model works with images, convert the input type to image before saving the model as a 'Core ML model package':</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">coreml_out_dict = mlmodel.predict({&quot;image&quot;:x})
+coreml_out = list(coreml_out_dict.values())[0]
+np.testing.assert_allclose(tf_out, coreml_out, rtol=1e-2, atol=1e-1)
+
+# convert to an image input Core ML model
+# mobilenet model expects images to be normalized in the interval [-1,1]
+# hence bias of -1 and scale of 1/127
+mlmodel = ct.convert(model, convert_to=&quot;mlprogram&quot;,
+                    inputs=[ct.ImageType(bias=[-1,-1,-1], scale=1/127)])
+
+mlmodel.save(&quot;mobilenet.mlpackage&quot;)
+</pre>
+</div></div><h3 local-id="ae442642-fc06-321e-a852-b024f39d1bfe" id="Coremltools-User-DefinedModel">User-Defined Model</h3><p local-id="1dd58ec4-9c68-3783-bfe5-d16ebe447d08">The most efficient way to convert a user-defined model is by using tf.keras.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="23ef9c25-ebf4-3a03-9673-87d61326e0b9">You can define the model as sequential, functional, or subclassing and then convert it to Core ML.</p>
+</div></div><p local-id="9efcedec-e381-380d-8dfe-45f29a7a4d27">When using Keras, one of its core abstractions is the use of layers. A layer encapsulates both state (which consists of the layer’s weights) and the transformation of inputs to outputs (which is a “call” that passes the result forward).</p><p local-id="79388329-923d-3da7-8b4b-b2fc5181cb6a">For <strong>sequential models</strong>, it’s best to use a simple list of layers, where each layer has exactly one input and one output. On the other hand, for <strong>subclassing models</strong>, you can create custom uses for layers. Finally, since <strong>functional models</strong> are more flexible than sequential ones, they allow nonlinear topologies, shared layers, and multiple input/output layers.</p><ul local-id="18f35237-b61e-35af-83c1-4e3d09d3e781"><li local-id="1ec51e6e-6216-3c16-ace0-df0e54444361"><p local-id="1883b7eb-62c8-3043-8b40-18d452195a39">Using a <strong>Sequential Model</strong>:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Tested with TensorFlow 2.6.2
+import tensorflow as tf
+import coremltools as ct
+
+tf_keras_model = tf.keras.Sequential(
+    [
+        tf.keras.layers.Flatten(input_shape=(28, 28)),
+        tf.keras.layers.Dense(128, activation=tf.nn.relu),
+        tf.keras.layers.Dense(10, activation=tf.nn.softmax),
+    ]
+)
+
+# Pass in `tf.keras.Model` to the Unified Conversion API
+mlmodel = ct.convert(tf_keras_model, convert_to=&quot;mlprogram&quot;)
+
+# or save the keras model in SavedModel directory format and then convert
+tf_keras_model.save(&#39;tf_keras_model&#39;)
+mlmodel = ct.convert(&#39;tf_keras_model&#39;, convert_to=&quot;mlprogram&quot;)
+
+# or load the model from a SavedModel and then convert
+tf_keras_model = tf.keras.models.load_model(&#39;tf_keras_model&#39;)
+mlmodel = ct.convert(tf_keras_model, convert_to=&quot;mlprogram&quot;)
+
+# or save the keras model in HDF5 format and then convert
+tf_keras_model.save(&#39;tf_keras_model.h5&#39;)
+mlmodel = ct.convert(&#39;tf_keras_model.h5&#39;, convert_to=&quot;mlprogram&quot;)</pre>
+</div></div><ul local-id="d815c86f-a661-3ba6-a677-ced432ef0fc6"><li local-id="31d92d55-64c3-3785-85d5-5ef101544d8c"><p local-id="10ade8fc-1381-32f0-9f2e-d9375d3247e0">Using a <strong>Subclassing Model</strong>:</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Tested with TensorFlow 2.6.2
+import coremltools as ct
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+class CustomDense(layers.Layer):
+    def __init__(self, units=32):
+        super(CustomDense, self).__init__()
+        self.units = units
+
+    def build(self, input_shape):
+        self.w = self.add_weight(
+            shape=(input_shape[-1], self.units),
+            initializer=&quot;random_normal&quot;,
+            trainable=True,
+        )
+        self.b = self.add_weight(
+            shape=(self.units,), initializer=&quot;random_normal&quot;, trainable=True
+        )
+
+    def call(self, inputs):
+        return tf.matmul(inputs, self.w) + self.b
+
+inputs = keras.Input((4,))
+outputs = CustomDense(10)(inputs)
+model = keras.Model(inputs, outputs)
+
+mlmodel = ct.convert(model, convert_to=&quot;mlprogram&quot;)</pre>
+</div></div><ul local-id="4fb03a4e-ef2c-3aa2-8e93-886d44f8a300"><li local-id="906dfa42-7f80-3649-8167-fe4fc32e4768"><p local-id="ab6f2c1c-5504-3cd3-a82a-3a622b32f2b2">Using a <strong>Concrete Function Model:</strong></p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># Tested with TensorFlow 2.6.2
+import coremltools as ct
+import tensorflow as tf
+import numpy as np
+
+# define a concrete TF function for approximate version of GeLU activation
+@tf.function(input_signature=[tf.TensorSpec(shape=(6,), dtype=tf.float32)])
+def gelu_tanh_activation(x):
+	a = (np.sqrt(2 / np.pi) * (x + 0.044715 * tf.pow(x, 3)))
+	y = 0.5 * (1.0 + tf.tanh(a))
+	return x * y
+
+conc_func = gelu_tanh_activation.get_concrete_function()
+
+# provide the concrete function as a list
+mlmodel = ct.convert([conc_func], convert_to=&quot;mlprogram&quot;)</pre>
+</div></div><p local-id="3a4f140c-c952-3600-a467-51297d5bc3e4">One of the modern applications that uses coremltools for machine learning integration is Ultralytics YOLO. It works as an object detection and image segmentation model that was first released in 2015, and quickly gained popularity thanks to its speed and accuracy. YOLO’s data can be converted and used for training and inference in Apple applications, thanks to the Core ML integration via coremltools.</p><h1 local-id="21454878-ae4e-37e3-a7bd-e3ce859f9c5c" id="Coremltools-Conclusion">Conclusion</h1><p local-id="4df2ec7e-34cc-3344-9d26-848a2193f5f2">coremltools plays a key role in implementing machine learning on Apple devices, providing efficient conversion, optimization, and integration of AI models. Its ability to adapt models to fully utilize Apple’s hardware makes it an essential tool for developers looking to build smart, responsive applications using models from other frameworks. As machine learning technology continues to evolve, coremltools will be a major driver of innovation within the Apple ecosystem, making user experiences smoother and more seamless.</p>

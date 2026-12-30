@@ -1,0 +1,146 @@
+<meta charset="utf-8"><h1>Image Classification</h1>
+<p local-id="62714416-78db-3d5e-9231-89b9d7660261">In this article, we're gonna build a small app in <strong>SwiftUI</strong> that allows users to pick an image from their gallery and classify it using the pre-trained <strong>MobileNetV2</strong> model. Let’s combine CoreML and <strong>Vision Framework.</strong></p><p local-id="6cd66590-7a9b-3b6a-a44f-ee9ec801a262">Here’s how the flow works:</p><ol start="1" local-id="42f4f733-dc6b-3dfa-882a-9583d169bafe"><li local-id="d9d9a14c-521d-39c2-b7d8-fdae922e7749"><p local-id="c09cab76-7571-3673-8ae6-2dde91f37ddf">A trained model (like MobileNetV2) is loaded. You can download MobileNetV2 on this <a class="external-link" href="https://developer.apple.com/machine-learning/models/" rel="nofollow">link</a>.</p></li><li local-id="4344f6fc-4071-353e-903d-62d4640838ae"><p local-id="bb1fcb5f-2dcc-32ef-b40c-122d42ce3e1b">The image is processed and converted into a format the model understands (<code>CIImage</code>).</p></li><li local-id="44e259d5-5788-3c5d-9ad8-a2382d2afd43"><p local-id="fa692e53-b5e6-365c-a087-a0b373acc6a9">The model runs using a <code>VNCoreMLRequest</code>, which returns a list of possible classifications.</p></li><li local-id="524aac2d-50f4-3dd1-a9de-43f5f167e36c"><p local-id="1eb4910f-3a30-3efb-811d-2ef4b2b8a24c">The app shows the most likely prediction to the user.</p></li></ol><p local-id="2566d083-c3ca-3bdb-bd52-9ecc949025b7">Let’s dive into the code!</p><p local-id="9b71bb15-5c98-3bba-bc64-77b1fa0de640">First, we start by importing the necessary libraries and setting up the interface variables:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import CoreML
+import Vision
+import PhotosUI
+
+@State private var image: UIImage?
+@State private var classificationLabel: String = &quot;Select an image to classify&quot;
+@State private var showImagePicker: Bool = false
+@State private var selectedItem: PhotosPickerItem? = nil</pre>
+</div></div><p local-id="9482d6a6-a3df-35d2-8a11-b089de7795ee">Now let’s create the interface for our app. We need:</p><ul local-id="87faa061-20f6-37ea-b78c-74c33ff14881"><li local-id="931bfc99-e1b9-3ed4-92b4-18d7ed3de841"><p local-id="e93ee943-56d6-30de-a994-e6cc05192101">An area to preview the image sent to classification.</p></li><li local-id="84a6a455-11a4-33c6-b39f-a1d2086c85d9"><p local-id="614601d2-8395-36c3-9042-e432219713f4">A text label to show what the model (MobileNetV2) concluded.</p></li><li local-id="9b61c669-6276-38d8-86b0-4e5bf4c9ef30"><p local-id="2f7ee58b-873b-33a1-b322-b278d60b99c9">A button to upload the image.</p></li></ul><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var body: some View {
+        VStack {
+            if let image = image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 300)
+            } else {
+                Rectangle()
+                    .fill(Color.secondary)
+                    .frame(height: 300)
+                    .overlay(
+                        Text(&quot;No image selected&quot;)
+                            .foregroundColor(.white)
+                    )
+            }
+
+            Text(classificationLabel)
+                .padding()
+
+            ...
+            ...
+            ...</pre>
+</div></div><p local-id="39a2f0ae-4477-3e68-9648-4f4f00b473fe">In this first part, a rectangle with the text “No image selected” is created in case the user hasn’t picked anything yet. If the user does choose an image, the rectangle will be replaced with it.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">var body: some View {
+        VStack {
+            ...
+            ...
+
+            Text(classificationLabel)
+                .padding()
+
+            PhotosPicker(selection: $selectedItem, matching: .images, photoLibrary: .shared()) {
+                Text(&quot;Choose Picture&quot;)
+            }
+            .onChange(of: selectedItem) {
+                Task {
+                    if let data = try? await selectedItem?.loadTransferable(type: Data.self),
+                       let uiImage = UIImage(data: data) {
+                        image = uiImage
+                        classifyImage(uiImage)
+                    }
+                }
+            }
+        }
+        .padding()
+    }</pre>
+</div></div><p local-id="c50201d5-6fe7-3829-a3eb-c68477c2b6dc">This second part adds the text label, which is the <code>classificationLabel</code> variable. If the user hasn’t picked any image, it’ll show “Select an image to classify.” If the user has selected an image, <code>classificationLabel</code> will change into whatever result MobileNetV2 returns. A <code>PhotosPicker</code>button is also created to let the user choose an image from the iPhone gallery. Once the photo is picked, the code turns it into a <code>UIImage</code>, updates the screen with that image, and calls the <code>classifyImage</code> function, which takes the image and runs the classification.</p><p local-id="9c84d9f6-fc64-3db3-a9de-dce4113efd9c">Once the UI is done, it should look like this:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Simulator Screenshot - iPhone 16 Pro - 2025-04-22 at 18.57.24.png" width="299" src="attachments/att1208877244_Simulator%20Screenshot%20-%20iPhone%2016%20Pro%20-%202025-04-22%20at%2018.57.24.png"></span><p local-id="3447776a-f659-3940-b696-c9757bdfd321">Finally, let’s make the <code>classifyImage</code> function. This function will be responsible for <strong>classifying the image</strong> using the <strong>MobileNetV2</strong> model. It grabs the image the user picked, processes it, runs the model, and <strong>returns a label</strong> with its classification (like <em>“cat”, “dog”, “car”</em>, etc.).</p><p local-id="d3c6bf6f-1ecf-3010-926c-dd05399992ab">The first part of the code receives the image in <strong>UIImage</strong> format and turns it into a <strong>CIImage</strong>, since that’s the format the Vision Framework works with.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func classifyImage(_ uiImage: UIImage) {
+    guard let ciImage = CIImage(image: uiImage) else {
+        classificationLabel = &quot;Couldn&#39;t create CIImage from UIImage.&quot;
+        return
+    }
+    
+    ...
+    ...</pre>
+</div></div><p local-id="6526353c-fec6-3295-af5c-ed59f63555e5">Now let’s set up the pieces that load the MobileNetV2 machine learning model.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func classifyImage(_ uiImage: UIImage) {
+		...
+		...
+		do {
+				let config = MLModelConfiguration()
+				let model = try MobileNetV2(configuration: config)
+				let visionModel = try VNCoreMLModel(for: model.model)</pre>
+</div></div><p local-id="aa27d2b4-f788-3d87-8a9f-10919ffd9afc"><code>MLModelConfiguration()</code> defines the model’s settings, like whether it should run on the CPU or GPU. <code>MobileNetV2()</code>loads the actual image classification model. <code>VNCoreMLModel</code> adapts the model so it works with the Vision Framework.</p><p local-id="c5a28759-dfc1-3623-b2fc-1df23896cd76">Now we create the request that will classify the image:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func classifyImage(_ uiImage: UIImage) {
+		...
+		...
+		let request = VNCoreMLRequest(model: visionModel) { request, error in
+		    DispatchQueue.main.async {
+		        if let results = request.results as? [VNClassificationObservation],
+		           let topResult = results.first {
+		            classificationLabel = &quot;\\(topResult.identifier) (\\(Int(topResult.confidence * 100))%)&quot;
+		        } else {
+		            classificationLabel = &quot;No classification found.&quot;
+		        }
+		    }
+		}</pre>
+</div></div><p local-id="71292dff-8905-3906-80ef-cf11c217c9ca"><code>VNCoreMLRequest</code> makes the request using the model we set up earlier (<strong>visionModel</strong>). Once the classification’s done, it runs the closure. The <strong>results</strong> list contains all possible classifications, and each one is a <code>VNClassificationObservation</code>type, which holds the name of the identified class and the confidence level (from 0.0 to 1.0). The code takes the most confident result and shows its name and confidence. If there are no results, it tells the user “No classification found.”</p><p local-id="de2aae2e-b2f3-3d37-bc37-3805d7f7fdd7">Finally, let’s run the classification using the image the user picked:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">				let handler = VNImageRequestHandler(ciImage: ciImage)
+
+				DispatchQueue.global(qos: .userInitiated).async {
+				    do {
+				        try handler.perform([request])
+				    } catch {
+				        DispatchQueue.main.async {
+				            classificationLabel = &quot;Error classifying image: \\(error.localizedDescription)&quot;
+				        }
+				    }
+				}
+		} catch {
+		      classificationLabel = &quot;Error setting up the model: \\(error.localizedDescription)&quot;
+    }
+  }
+}</pre>
+</div></div><p local-id="581806bc-bf19-3dbb-9fce-91a4799fd2b5"><code>VNImageRequestHandler</code> acts like an <strong>image loader for Vision</strong> — it takes the image and gets it ready for the model to analyze. <code>try handler.perform([request])</code> runs the request and waits for results. If anything goes wrong, the error is caught and shown to the user.</p><p local-id="b988164d-3fa6-3f60-a0ae-7b1ebd6e3d38">Here’s the full version of the <code>classifyImage</code> function:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">func classifyImage(_ uiImage: UIImage) {
+    guard let ciImage = CIImage(image: uiImage) else {
+        classificationLabel = &quot;Couldn&#39;t create CIImage from UIImage.&quot;
+        return
+    }
+
+    do {
+        let config = MLModelConfiguration()
+        let model = try MobileNetV2(configuration: config)
+        let visionModel = try VNCoreMLModel(for: model.model)
+        let request = VNCoreMLRequest(model: visionModel) { request, error in
+            DispatchQueue.main.async {
+                if let results = request.results as? [VNClassificationObservation],
+                   let topResult = results.first {
+                    classificationLabel = &quot;\\(topResult.identifier) (\\(Int(topResult.confidence * 100))%)&quot;
+                } else {
+                    classificationLabel = &quot;No classification found.&quot;
+                }
+            }
+        }
+
+        let handler = VNImageRequestHandler(ciImage: ciImage)
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try handler.perform([request])
+            } catch {
+                DispatchQueue.main.async {
+                    classificationLabel = &quot;Error classifying image: \\(error.localizedDescription)&quot;
+                }
+            }
+        }
+    } catch {
+        classificationLabel = &quot;Error setting up the model:\\(error.localizedDescription)&quot;
+    }
+}</pre>
+</div></div><p local-id="c45e69a7-55cf-31d3-a355-6e98fd17d194">After picking an image and running the app successfully, the screen should look something like this:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="Simulator Screenshot - iPhone 16 Pro - 2025-04-22 at 18.54.37.png" width="299" src="attachments/att1208877247_Simulator%20Screenshot%20-%20iPhone%2016%20Pro%20-%202025-04-22%20at%2018.54.37.png"></span><hr local-id="9ac4950a-b47e-3201-be3e-97416652bcce"/><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="2d34a920-5958-34e4-8a56-48a3623a865f">If you’d like to access the full source code, you can find it at this <a class="external-link" href="https://gist.github.com/vincenzofadda/da2da7f76a13d653e593ecfe76d67e7d" rel="nofollow">link</a></p>
+</div></div><h2 local-id="2d87bb72-b8b8-3c80-ab6f-afc0e1c34f17" id="ImageClassification-Conclusion">Conclusion</h2><p local-id="e83e3890-e0c5-3559-a06b-8b027bf999cf">Image classification is a very popular feature in the machine learning world. In Apple’s ecosystem, it gets even easier to use it thanks to the support from CoreML and Vision Framework. That way, developers can use these models in an efficient and optimized way.</p><p local-id="2743804b-e312-3fe4-81f2-8452bb84a9c6" /><h2>Attachments</h2><ul><li><a href="attachments/att1208877244_Simulator%20Screenshot%20-%20iPhone%2016%20Pro%20-%202025-04-22%20at%2018.57.24.png">Simulator Screenshot - iPhone 16 Pro - 2025-04-22 at 18.57.24.png</a></li><li><a href="attachments/att1208877247_Simulator%20Screenshot%20-%20iPhone%2016%20Pro%20-%202025-04-22%20at%2018.54.37.png">Simulator Screenshot - iPhone 16 Pro - 2025-04-22 at 18.54.37.png</a></li></ul>

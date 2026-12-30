@@ -1,0 +1,146 @@
+<meta charset="utf-8"><h1>Training a Text Classifier</h1>
+<p local-id="6d4d060b-3468-3cf6-adf1-5646e7eec8ee">Imagine trying to explain the difference between a happy message and a complaint to someone who’s never used a phone. You show them examples: messages full of emojis and cheerful language vs. messages filled with frustration or support requests. Over time, they begin to recognize the patterns, learning to categorize messages based on tone and vocabulary.</p><p local-id="e476b491-23f5-35e6-b396-7aacb99b8e52">This is the essence of training a <strong>text classifier</strong>.</p><p local-id="8d0fe09a-505d-3cca-a117-6d113f6b4ca6">In iOS, thanks to Apple’s powerful Natural Language tools and integration with Create ML, training a model to categorize text is not only possible, but also remarkably approachable for Swift developers.</p><p local-id="7c68ae45-a94c-396e-a965-58ccbeb824a4">Whether you want your app to detect toxic comments, classify reviews by sentiment, tag support tickets by urgency, or even categorize emails, building your own text classifier is the next step in making your apps smarter and more personalized.</p><hr local-id="318eded4-edb4-3250-afd3-bb962f207597"/><h2 local-id="904a0832-b16a-31a5-8659-a2a9bc4e879c" id="TrainingaTextClassifier-WhatisaTextClassifier?">What is a Text Classifier?</h2><p local-id="658a2f34-d285-302f-b0ec-ba99cde8718b">A text classifier is a machine learning model trained to recognize patterns in language and assign labels to text inputs based on those patterns. For example:</p><ul local-id="04c9889e-a581-3900-93e8-c3919221895f"><li local-id="8a6b76ac-291d-348e-8270-244115ffa8e2"><p local-id="f7491a35-5ca0-31f3-856b-0f339290cbb4"><code>&quot;I can’t find my invoice&quot;</code> → <code>Billing</code></p></li><li local-id="c34b7125-03bf-3539-baf0-16819c66eac0"><p local-id="599ead85-098f-344f-b5dd-129aa57d5597"><code>&quot;The app keeps crashing!&quot;</code> → <code>Technical Issue</code></p></li><li local-id="62643c94-1a0b-3773-a6e0-39b3d62e737e"><p local-id="0f5ca7f8-052d-3eeb-9c7b-ea8d3c25129b"><code>&quot;You guys rock ❤️&quot;</code> → <code>Compliment</code></p></li></ul><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="ttc1.png" width="760" src="attachments/att1208943094_ttc1.png"></span><p local-id="6599d25c-cdd0-3c65-ba2b-01cc28e71b87">Instead of writing dozens of if-else statements and regular expressions, you teach the model by giving it <strong>examples</strong>. From there, it generalizes the patterns and begins predicting labels for new, unseen messages, just like a trained human assistant.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="ttc2.png" width="760" src="attachments/att1208943091_ttc2.png"></span><hr local-id="2786c6a6-8f2e-3589-a728-649a634669f1"/><h2 local-id="779f012d-2c91-3ef3-a48c-86fcffdc7dd8" id="TrainingaTextClassifier-SupervisedLearning:TeachingbyExample">Supervised Learning: Teaching by Example</h2><p local-id="be2bca9c-7dbc-3f0c-a994-d0740535ad2e">In the world of machine learning, training a text classifier falls under the umbrella of <strong>supervised learning</strong>. This means the model learns from examples where the correct output (the label) is already known.</p><p local-id="d075e1b2-7d6a-3230-ad75-b68bde4c7156">You feed it data like:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Text: &quot;I can’t log in to my account.&quot; -&gt; Label: &quot;technical&quot;
+Text: &quot;Your app just saved my life!&quot; -&gt; Label: &quot;compliment&quot;
+Text: &quot;When will I be billed again?&quot; -&gt; Label: &quot;billing&quot;</pre>
+</div></div><p local-id="216bd649-b993-36f1-8faa-ace8317bd912">Over time, the model learns that certain patterns, like &quot;log in&quot; or &quot;account&quot;, often correlate with technical issues, while words like &quot;love&quot; or &quot;life-saver&quot; lean more toward compliments.</p><h2 local-id="4f0cb0c5-49cb-3898-8c61-1bb33e5d55ce" id="TrainingaTextClassifier-WhyTrainaTextClassifier?">Why Train a Text Classifier?</h2><p local-id="9e347797-66e0-346c-9e43-66313be1843b">Training a custom classifier gives your app the ability to:</p><ul local-id="ddd298c7-ec33-3e7a-a69a-5bef8aa903ff"><li local-id="64da00e2-2443-3488-b61c-4f00b88ce110"><p local-id="c3f7ece1-686e-3859-96f8-c76fd54fd734">Understand user input and route it intelligently.</p></li><li local-id="fc83e7b9-0581-30b9-9bc5-9a785f772422"><p local-id="9b41542e-29b9-3412-8687-a3ed0b450d0c">Run classification entirely offline with Core ML.</p></li><li local-id="00cef358-e343-3f7f-ad26-73a2f7a5eedc"><p local-id="b0253f44-1e96-31fd-a35c-cea99de4b812">Build unique features that match your domain, from email filters to helpdesk automation.</p></li></ul><p local-id="1660de36-7b6d-3077-8f95-2f1014ac67f8">And the best part? You own the model. It runs on-device. No API calls, no subscriptions. Just pure Swift and Machine Learning.</p><h2 local-id="03e88aec-fd46-35ca-93e9-2b41cd587052" id="TrainingaTextClassifier-WhenShouldYouTrainYourOwnClassifier?">When Should You Train Your Own Classifier?</h2><p local-id="124410a5-8afc-3879-8942-979de611f868">While Apple provides built-in models for tasks like sentiment analysis and language detection, training your own classifier is ideal when:</p><ul local-id="0872cfe3-aa38-371d-9e78-21a0939572d8"><li local-id="4ab96468-905c-38b4-a5d5-eaf62ade6b95"><p local-id="99a2deab-e25d-32d8-a6f0-64586788c076">Your categories are <strong>domain-specific</strong> (e.g. tagging support messages or internal logs).</p></li><li local-id="5997275f-89f3-33ea-bd0b-805f356d1674"><p local-id="63c0639a-950d-3624-bdf2-7e73da7fbf05">You want <strong>full control</strong> over the model’s behavior and data.</p></li><li local-id="c48357e1-48c9-365a-b10f-6376c3e07cbc"><p local-id="82463bc6-e641-36a0-9e4f-fcaadc03a078">You want the model to <strong>run offline</strong>, directly on the device. No server needed.</p></li></ul><p local-id="e859ff81-139c-351e-ba2e-ee3c2d98b57a">This is particularly relevant in apps where privacy matters and cloud inference is not desirable. And yes, it all runs locally, thanks to <strong>Core ML</strong>.</p><h2 local-id="57a8e0b3-0fa9-387f-b946-0d357985a469" id="TrainingaTextClassifier-GettingYourDataReady">Getting Your Data Ready</h2><p local-id="defeb702-0c21-306b-a6f9-ce0afb5ce4a7">To build a classifier, you first need <strong>labeled data:</strong> examples of the text you want to classify, along with their corresponding categories. You can store this data in:</p><ul local-id="92e45674-6bdd-3d5b-83eb-7ecd31f5404b"><li local-id="fd6ffb31-0876-3500-be1f-c1787f821adf"><p local-id="8f1baf4e-14e7-3e7f-a74b-5167b7c9680e">A <strong>CSV</strong> file (ideal for structured input)</p></li><li local-id="cc51a88d-b2d6-3c7e-8e35-ab9ae60049fd"><p local-id="bfd46584-3c27-3928-86a9-9e1a5ad8c6f4">A <strong>JSON</strong> array (for richer or nested content)</p></li><li local-id="87fc5dcf-8600-3f9f-aa52-d4f5827e2d14"><p local-id="c1df6aa1-c79b-3704-bdfa-f43be266b7d6">A <strong>folder of </strong><code>.txt</code><strong> files</strong>, organized into subfolders named after the category labels</p></li></ul><p local-id="cb445a9c-5a8d-3dc2-ad59-463bb1abdb31">For this tutorial, we’ll use a JSON file that simulates a productivity assistant classifying task descriptions:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">[
+  { &quot;text&quot;: &quot;I can&#39;t log into my account&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;How do I reset my password?&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;My username is not recognized&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;Please help me update my email&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;I want to delete my account&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;Why was my account suspended?&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;How can I change my profile picture?&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;I didn’t receive my verification email&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;Can I merge two accounts?&quot;, &quot;label&quot;: &quot;account&quot; },
+  { &quot;text&quot;: &quot;My account was hacked!&quot;, &quot;label&quot;: &quot;account&quot; },
+
+  { &quot;text&quot;: &quot;The app crashes when I open it&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;I see a blank screen after logging in&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;Notifications are not working&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;The submit button is unresponsive&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;I get an error 500 on the dashboard&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;Loading takes forever&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;My messages are not sending&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;Dark mode turns white randomly&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;Settings page won’t load&quot;, &quot;label&quot;: &quot;bug&quot; },
+  { &quot;text&quot;: &quot;App closes after uploading an image&quot;, &quot;label&quot;: &quot;bug&quot; },
+
+  { &quot;text&quot;: &quot;Can you add a dark mode?&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;It would be great to have two-factor authentication&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;Please add support for landscape mode&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;I&#39;d love a calendar integration&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;Add the ability to tag users in posts&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;Please allow exporting data to CSV&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;I want push notifications for updates&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;Could you add a search bar?&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;Can we customize themes?&quot;, &quot;label&quot;: &quot;feature&quot; },
+  { &quot;text&quot;: &quot;I&#39;d like to schedule posts&quot;, &quot;label&quot;: &quot;feature&quot; }
+]</pre>
+</div></div><p local-id="3f7c3d6d-53c7-3236-80c8-fe688534e2dd">Let’s load this file into Swift.</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="ttc3png.png" width="760" src="attachments/att1208943088_ttc3png.png"></span><hr local-id="4a0226bd-bb1d-3086-92f5-6a3c83352abe"/><h2 local-id="9cdfc304-96d6-3832-aaa3-f3bc3efc1edf" id="TrainingaTextClassifier-LoadingandSplittingtheDataset">Loading and Splitting the Dataset</h2><p local-id="c0f0ab97-b50b-3a80-90e6-c789e33343e2">Use the <code>TabularData</code> framework to work with structured datasets like CSV or JSON:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import TabularData
+
+let fileURL = Bundle.main.url(forResource: &quot;SupportTickets&quot;,
+                                      withExtension: &quot;json&quot;)!
+// Create a data source from CSVJSON
+let data = try DataFrame(contentsOfJSONFile: fileURL)
+</pre>
+</div></div><p local-id="576592ec-4507-348e-b92e-3e95fa470454">Once loaded, your data will contain two columns: <code>&quot;text&quot;</code> and <code>&quot;label&quot;</code>. Now, split your data into training and test sets to avoid overfitting:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let (trainingData, testingData) = data.stratifiedSplit(on: &quot;label&quot;, by: 0.8, randomSeed: 42)</pre>
+</div></div><p local-id="0ef0e9bb-c62f-3587-99d2-05ee56971c1d">This gives 80% of your samples to training, while keeping the remaining 20% reserved for evaluating accuracy.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="44226320-6398-3b4a-8714-5a641df7066b">All codes work together up to the model-saving section.</p>
+</div></div><hr local-id="add8ee36-4637-3ff4-8bf1-ffc50f663094"/><h2 local-id="d9bc2f7f-684b-3b1e-af9c-6d4cfbdd7be7" id="TrainingaTextClassifier-ChoosingtheRightTrainingAlgorithm">Choosing the Right Training Algorithm</h2><p local-id="87d8d397-7c58-34e7-a390-bc75f83610c8">Create ML supports multiple algorithms to suit your needs:</p><ul local-id="88de634d-8ec5-3b54-9dc9-da10b01e6b97"><li local-id="39a1e4d0-e8ed-3659-8509-27bf213cbb7b"><p local-id="497efb20-202e-3163-8191-78365372970d"><strong>MaxEnt (Maximum Entropy):</strong> Fast, effective for small to medium-sized datasets.</p></li><li local-id="01a9a6d3-6b89-3a11-9c5d-029684334855"><p local-id="ac16c4ab-d8d1-3dfd-bada-e1ecc5399d4d"><strong>CRF (Conditional Random Fields):</strong> Best for single-language text.</p></li><li local-id="dec4219d-13f2-351c-a0aa-d75c263f5ddb"><p local-id="341c1c88-9d06-332e-baf5-8f378fa003cb"><strong>Transfer Learning with BERT or ELMo embeddings</strong>: Uses pre-trained language models and offers better performance with complex or multilingual data.</p></li></ul><p local-id="0bf44ca1-905a-30b0-bf65-b69decb1dd4e">Let’s choose transfer learning with BERT for this case:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import CreateML
+
+let parameters = MLTextClassifier.ModelParameters(
+    validation: .split(strategy: .automatic),
+    algorithm: .transferLearning(.bertEmbedding, revision: 1),
+    language: .english
+)</pre>
+</div></div><p local-id="41c7191f-f578-3f31-ad1a-58dae3399cf3">This configuration tells Create ML to automatically reserve validation data during training and use the BERT language embedding optimized for English.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="f9e75f67-fd13-3fc7-8152-a337a8195b23">Custom text classifiers are lightweight and efficient, but their quality depends on your dataset. A well-balanced dataset with sufficient examples per class is essential for accurate results.</p>
+</div></div><hr local-id="6b51ea1e-be07-3e8e-be3a-0319549f2858"/><h2 local-id="8aba7565-b657-3eaf-87f7-5f9014521dd5" id="TrainingaTextClassifier-TrainingtheClassifier">Training the Classifier</h2><p local-id="b2b2f4de-16fa-3df1-bfaa-24bdc00fa735">With the training data and parameters ready, you can now create the model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let classifier = try MLTextClassifier(
+    trainingData: trainingData,
+    textColumn: &quot;text&quot;,
+    labelColumn: &quot;label&quot;,
+    parameters: parameters
+)</pre>
+</div></div><p local-id="8719a786-ff67-349e-b346-7286e84bae60">During this process, Create ML analyzes the structure of the sentences, builds feature representations, and optimizes weights to distinguish between classes.</p><div class="confluence-information-macro confluence-information-macro-note"><span class="aui-icon aui-icon-small aui-iconfont-warning confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="877ccd24-b434-3b75-95b4-62f8c4546d5f">This method should not be called on the main thread as it may lead to UI unresponsiveness. As we’re not using any UI, it won't affect us.</p></div></div><hr local-id="8bfdc865-eb44-32aa-97f5-67fcf3c1dbe9"/><h2 local-id="257fdb67-1bbb-37d7-83a2-2ea6d3d7542c" id="TrainingaTextClassifier-EvaluatingtheModel">Evaluating the Model</h2><p local-id="59602ba2-2041-38bc-822d-fba88022111e">Now let’s test how well your model generalizes by evaluating it on the testing dataset (unseen by the model):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let evaluation = classifier.evaluation(
+    on: testingData,
+    textColumn: &quot;text&quot;,
+    labelColumn: &quot;label&quot;
+)
+
+let evaluationAccuracy = (1.0 - evaluation.classificationError) * 100
+print(&quot;Evaluation Accuracy: \\(evaluationAccuracy)%&quot;)</pre>
+</div></div><p local-id="6b52e0e4-ea17-3cd7-98a5-cdb51c92a9ff">You’ll also get access to confusion matrices, precision, and recall metrics. These essential tools to understand where your model might be confused or biased.</p><h2 local-id="5e3543c8-6b89-37b2-b2e8-db2bf2428670" id="TrainingaTextClassifier-ModelPerformance">Model Performance</h2><p local-id="3bcf0567-e2c9-3e33-a102-e0bc14e8d1cd">While <code>evaluationAccuracy</code> gives a high-level view, deeper metrics like <strong>precision</strong>, <strong>recall</strong>, and <strong>confusion matrix</strong> tell you more about where your model is succeeding or failing.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="9177d121-1111-3c07-9020-10d722a014ce">Here you can learn more about your model’s performance:</p><p local-id="4dc2a2ac-1402-3e36-90b1-2a6ce5df97a6"><a class="external-link" href="https://developer.apple.com/documentation/createml/improving-your-model-s-accuracy" rel="nofollow">Improving Your Model's Accuracy</a></p>
+</div></div><p local-id="6a9223b4-4462-3985-9483-699443c5235d">These insights help you improve the dataset by identifying weak areas. For instance, if &quot;billing&quot; messages are often misclassified, you may need to add more examples, reduce overlap in vocabulary between categories, and clean your dataset.</p><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<ul local-id="5f45a938-2f2e-3393-b143-87c3ef4a1fbd"><li local-id="cbe8f7d0-55fe-3d72-b691-5767a44b9a9e"><p local-id="f7d55014-e15d-3555-b48b-9ce414374ffe"><strong>Balance your data</strong>: Ensure each label has a comparable number of examples.</p></li><li local-id="2c522338-9099-3623-9b03-83f725c04104"><p local-id="f7ab361d-26d4-3577-8770-8eb58307b20c"><strong>Clean your text</strong>: Remove duplicates, correct typos, and unify casing and punctuation.</p></li><li local-id="8284156a-1f57-346c-93da-e22e7a3ba969"><p local-id="1fb83317-1c73-34c8-a134-ba1ea94cd5ec"><strong>Avoid overlapping classes</strong>: Try not to mix examples that could belong to multiple categories unless you’re building a multilabel model.</p></li></ul>
+</div></div><hr local-id="070b3ffc-8ff0-388d-b5b2-0d61d05f00aa"/><h2 local-id="cbe825ea-6fca-3180-9c6d-b3fc4926b84f" id="TrainingaTextClassifier-SavingtheTrainedModel">Saving the Trained Model</h2><p local-id="36235871-e4c7-3423-b54d-69b8c3e7837b">Let’s keep going! Once your model performs well, save it as a <code>.mlmodel</code> file so it can be imported into your iOS project:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let metadata = MLModelMetadata(
+            author: &quot;Gilberto Magno&quot;,
+            shortDescription: &quot;A model to classify task-related messages into categories.&quot;,
+            version: &quot;1.0&quot;
+        )
+
+let docsURL = FileManager.default.urls(for: .documentDirectory,
+                                               in: .userDomainMask).first!
+let saveURL = docsURL.appendingPathComponent(&quot;TaskClassifier.mlmodel&quot;)
+
+try classifier.write(to: saveURL, metadata: metadata)
+
+print(&quot;✅ Model saved at: \\(saveURL.path)&quot;)</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="0a40aa7f-77ed-3cb2-9d42-69e342b05256">This saves your file into the app’s documents directory.</p>
+</div></div><p local-id="8a0645ff-cb31-3d0d-a108-c7fefe5499e7">You can now drag and drop this <code>.mlmodel</code> into Xcode and start using it!</p><hr local-id="d6c2d798-fe5c-3e5c-9c77-35086db438d0"/><h2 local-id="bf09032c-12ac-3076-9279-fde61ada5f66" id="TrainingaTextClassifier-UsingtheModel">Using the Model</h2><p local-id="c9f5fff1-fd91-32f3-91b0-6dfa52941676">Once imported into your project, Xcode automatically generates a class named <code>TaskClassifier</code>. You can use it with <code>NLModel</code> for simple prediction:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import NaturalLanguage
+import CoreML
+
+Task {
+	let mlModel = try TaskClassifier(configuration: MLModelConfiguration()).model
+	let predictor = try NLModel(mlModel: mlModel)
+
+	let result = predictor.predictedLabel(for: &quot;Send invoice to marketing team&quot;)
+	print(&quot;Predicted Label: \\(result ?? &quot;Unknown&quot;)&quot;)
+}</pre>
+</div></div><p local-id="fe2aa34d-f73a-336c-b363-a8f98001b31a">That’s it. Your app now understands and classifies text based on learned patterns.</p><hr local-id="68d6ed81-ae96-3a6e-8c54-bfd103b22206"/><h2 local-id="18066281-5315-3e65-beaa-268eeaa8c157" id="TrainingaTextClassifier-PracticalExampleinSwiftUI">Practical Example in SwiftUI</h2><p local-id="3dfee1f4-4f8a-3740-bd35-bdd1ebd4f994">Let’s build a simple SwiftUI app that uses the classifier to tag tasks on the fly:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+
+struct ContentView: View {
+    @State private var taskDescription = &quot;&quot;
+    @State private var predictedLabel: String = &quot;&quot;
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text(&quot;Task Classifier&quot;)
+                .font(.title)
+
+            TextField(&quot;Describe your task&quot;, text: $taskDescription)
+                .textFieldStyle(RoundedBorderTextFieldStyle())
+                .padding()
+
+            Button(&quot;Classify&quot;) {
+                classifyInput()
+            }
+
+            Text(&quot;Prediction: \\(predictedLabel)&quot;)
+                .font(.headline)
+        }
+        .padding()
+    }
+
+    func classifyInput() {
+        do {
+            let model = try TaskClassifier(configuration: MLModelConfiguration()).model
+            let classifier = try NLModel(mlModel: model)
+            self.predictedLabel = classifier.predictedLabel(for: taskDescription) ?? &quot;Unknown&quot;
+        } catch {
+            self.predictedLabel = &quot;Error&quot;
+        }
+    }
+}</pre>
+</div></div><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="ttc4.png" width="760" src="attachments/att1208943085_ttc4.png"></span><p local-id="25458639-62b2-365b-810f-3d5cfdd54d64">Run the app and watch how your text gets automatically categorized into predefined buckets like <code>Bug</code>, <code>Feature</code>, or <code>Account</code>.</p><hr local-id="ea0c8219-f3b4-3fa6-a052-e584dad885fe"/><h2 local-id="43a055cc-ef14-3620-823a-4e96758df809" id="TrainingaTextClassifier-TipsforImprovingModelAccuracy">Tips for Improving Model Accuracy</h2><p local-id="5e345f99-8c2a-385a-b663-ca24ee858a6e">🛠 <strong>Refine Your Dataset</strong>: The better your labeled examples, the better the model. Avoid mixing very similar examples with different labels.</p><p local-id="3f1e8e1b-7430-351a-b7af-1ff66df4761c">🔄 <strong>Normalize the Input</strong>: Try lowercasing or removing emojis if they don't help with prediction.</p><p local-id="ef10eeb6-6da9-3746-9c05-e2f39e2b8db6">🌍 <strong>Handle Multilingual Data</strong>: If your app supports multiple languages, consider using BERT or a multilingual embedding.</p><p local-id="965679fb-6c29-394c-99e8-50c2e560b6ff">🔁 <strong>Experiment With Algorithms</strong>: MaxEnt is fast, but Transfer Learning may yield better results if you can afford the training time.</p><hr local-id="f0d60175-45db-33f6-a732-287b88b9931f"/><h2 local-id="e0b41a62-9b24-3a97-90ff-0590373c6672" id="TrainingaTextClassifier-Conclusion">Conclusion</h2><p local-id="bfa53b10-f8ac-31f8-aca5-aa3f9077e654">Training a text classifier in Swift is not just about building models — it’s about <strong>teaching your app to read the world like you do</strong>. Whether you're organizing notes, routing support requests, or building a voice assistant, custom classifiers bring meaning to user input.</p><p local-id="dc96e361-4814-3ed1-9af3-b3f6b028a1dd">Thanks to Create ML, Apple gives us tools that are powerful yet accessible and models that run entirely on device.</p><p local-id="4a3c375b-43e0-3ef8-88cb-f3842eb8c5e6">Your app doesn’t have to guess anymore. It can <em>know</em>.</p><p local-id="40e860c2-1449-3715-ad1e-0d71be60071e" /><h2>Attachments</h2><ul><li><a href="attachments/att1208943085_ttc4.png">ttc4.png</a></li><li><a href="attachments/att1208943088_ttc3png.png">ttc3png.png</a></li><li><a href="attachments/att1208943091_ttc2.png">ttc2.png</a></li><li><a href="attachments/att1208943094_ttc1.png">ttc1.png</a></li></ul>

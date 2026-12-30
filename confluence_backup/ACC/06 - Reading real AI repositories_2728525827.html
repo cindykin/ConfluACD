@@ -1,0 +1,444 @@
+<meta charset="utf-8"><h1>06 - Reading real AI repositories</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="6702a9f2-21b7-3b49-a4ed-47002a7f2fba" class="confluenceTable"><tbody><tr data-local-id="565f3d7a-28a1-388b-999b-8f8f53ee7b1d"><td data-highlight-colour="#f4f5f7" data-local-id="5b5230af-b531-377b-8e2b-54532a44fac5" class="confluenceTd"><p local-id="9bd7f7db-b317-3c6d-9e7c-f6f77af4b4b9"><strong>Block</strong></p></td><td data-local-id="6f66098f-aa44-3da7-9ad0-3b1f924adb22" class="confluenceTd"><p local-id="86473a0f-cbcf-3e61-bea3-50c9d3f142e1"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">BUILD</span> Build</p></td></tr><tr data-local-id="8a4a17ae-80c3-392f-8f33-61380a542681"><td data-highlight-colour="#f4f5f7" data-local-id="676a4852-d838-3d88-a294-09c3e674f1a2" class="confluenceTd"><p local-id="b8147ce3-25b4-32b8-bdf3-52de59e204b2"><strong>Builds on</strong></p></td><td data-local-id="9c60ff82-1ba2-38a7-be26-7b0ec64ff888" class="confluenceTd"><p local-id="e25eedd3-e46c-3bda-a046-d28d0784fe64"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1 pages 08</a> and 14; reading an unfamiliar Xcode project</p></td></tr><tr data-local-id="51571976-3fa2-3d3c-b453-e44b73ca908d"><td data-highlight-colour="#f4f5f7" data-local-id="249977bb-9253-3c10-bfcb-3929141b049f" class="confluenceTd"><p local-id="725780fc-173a-3edc-8143-199d6e19062b"><strong>Introduces</strong></p></td><td data-local-id="21ecb82f-72aa-3b7d-bb4d-d977ee0b521e" class="confluenceTd"><p local-id="ab8c0d29-8578-363b-bdab-b71a322a9ff6"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> Configs (argparse, OmegaConf, Hydra), Trainer, accelerate, CUDA assumptions</p></td></tr><tr data-local-id="0bd09a3e-f4df-334e-9cc4-19b89d992ee7"><td data-highlight-colour="#f4f5f7" data-local-id="3f761251-398b-3a3f-80d6-43c02c5eec07" class="confluenceTd"><p local-id="859a1b1f-68d6-30ea-a34d-3e942ecc808b"><strong>Pipeline stage</strong></p></td><td data-local-id="d22e7e37-9773-3d08-bfae-2203b61981c3" class="confluenceTd"><p local-id="b3683ac5-baf2-3b48-bc2d-7d2e6abc2c15">Training, in someone else's code</p></td></tr><tr data-local-id="c16d6397-aa36-3756-b787-44284c41bb68"><td data-highlight-colour="#f4f5f7" data-local-id="2213bb56-0bac-35a5-9395-8a1b03f66b5d" class="confluenceTd"><p local-id="5c14d501-d351-32e7-bc22-e0b88703e116"><strong>Why it matters for AI</strong></p></td><td data-local-id="c8314ce6-bdfe-3fbf-9ff5-24ae64928983" class="confluenceTd"><p local-id="b7b93649-1517-364f-bdbd-1e017b3cbf5f">Most models a student wants to ship come with a repository written for CUDA.</p></td></tr><tr data-local-id="1ba8563b-b0d5-391e-8a38-c8257185e473"><td data-highlight-colour="#f4f5f7" data-local-id="fd99d94d-f782-3578-a5ad-e8bec09fc023" class="confluenceTd"><p local-id="6d1147a2-562e-3c2b-bde6-a528863f4b51"><strong>Related pages</strong></p></td><td data-local-id="bf83d1ae-960a-3714-bc67-d6a934f19bd8" class="confluenceTd"><p local-id="4a9ebf2a-0f38-3821-999a-b06277900c41"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728034315/05+-+PyTorch+on+Apple+silicon" data-linked-resource-id="2728034315" data-linked-resource-version="2" data-linked-resource-type="page">05 - PyTorch on Apple silicon</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">10 - Compress and convert</a></p></td></tr></tbody></table></div><p local-id="748e0665-341a-37b6-b646-51f6727176d9"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611559216 {padding: 0px;}
+div.rbtoc1798611559216 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611559216 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611559216'>
+<ul class='toc-indentation'>
+<li><a href='#id-06-ReadingrealAIrepositories-Fromascripttoarepository'>From a script to a repository</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Therepository,firstlook'>The repository, first look</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Pass1:theenvironmentandthelauncher'>Pass 1: the environment and the launcher</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Pass3:configurationandoverrideprecedence'>Pass 3: configuration and override precedence</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Pass4:data,model,loop,checkpoints'>Pass 4: data, model, loop, checkpoints</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Thecheckpointlayout:threescripts,threeideas'>The checkpoint layout: three scripts, three ideas</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Thefix,asadiff'>The fix, as a diff</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-ReadingApple&#39;sownexportscriptthesameway'>Reading Apple&#39;s own export script the same way</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Traps'>Traps</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-Goingfurther'>Going further</a></li>
+<li><a href='#id-06-ReadingrealAIrepositories-References'>References</a></li>
+</ul>
+</div><p local-id="76556615-60a9-3693-bac7-1220fe7b6147">A training repository is a script spread over a package, a config tree, a launcher, and an environment file. Most of what decides whether it runs on a Mac lives outside the Python you'd read first. Reading it for a Mac means finding every place it assumes CUDA, sorting those into the ones that fail loudly and the ones that run silently on the wrong device, and writing the result down as a change list.</p><h2 local-id="cb82af46-7173-3d6f-91cf-58bf46c07e8e" id="id-06-ReadingrealAIrepositories-Fromascripttoarepository">From a script to a repository</h2><p local-id="191e17a5-8da8-3a71-a538-e844c2730109"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1</a>'s <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574188640/14+-+Reading+real-world+AI+Python+code" data-linked-resource-id="2574188640" data-linked-resource-version="3" data-linked-resource-type="page">page 14</a> read one script in four passes: dependencies and entry point, the structural map, the data flow, the parameters. The passes still apply to a repository. Only where each answer lives changes.</p><div class="table-wrap"><table data-layout="default" data-local-id="6ff6e0af-00a7-353e-a895-be38fb3d2ac4" class="confluenceTable"><tbody><tr data-local-id="8f80fe05-3649-345f-9129-c67fdecee5fd"><th data-local-id="9c81b0bb-2ae2-3fdd-b449-b0654810784c" class="confluenceTh"><p local-id="d1726f14-4be7-387e-8bf4-989ca9d98687">Question</p></th><th data-local-id="2d0f2fa6-e0db-3911-9f26-f80bbc6f76bd" class="confluenceTh"><p local-id="2230f44c-3aaf-3051-bc84-6bd72df1d66b">In one script</p></th><th data-local-id="d2e07c99-797f-31e6-93df-c1724956d347" class="confluenceTh"><p local-id="c0b48162-89d2-31f8-9eb1-3a415022f97a">In a repository</p></th></tr><tr data-local-id="63fd4e3b-3abf-3454-b43e-1f95bb75d69f"><td data-local-id="de5b466e-70f9-32a6-8e19-5ea8a0e0ddb9" class="confluenceTd"><p local-id="15189c94-6b9a-3398-90ec-dc186ce2ba1c">What does it stand on</p></td><td data-local-id="4b3ac28c-f96d-3a9e-8e06-7dc70ff6dec2" class="confluenceTd"><p local-id="ef7af9bf-469f-348c-a686-b5141e46d9f3">the import block</p></td><td data-local-id="8bc56674-75ba-39ce-932d-20b249528120" class="confluenceTd"><p local-id="78bd30ac-ce5e-3ef3-9f23-d2ca3b69f3ed"><code>pyproject.toml</code>, <code>requirements*.txt</code>, <code>uv.lock</code>, extra indexes</p></td></tr><tr data-local-id="69f8fa9b-031b-3c36-aaac-699a77697268"><td data-local-id="4104c4c6-d269-35e4-892f-dfd4e895c3d5" class="confluenceTd"><p local-id="f8819af2-160c-3051-8b4b-64273e2e051b">How does it start</p></td><td data-local-id="609bfef3-59e4-3673-b413-4e4fa87a31da" class="confluenceTd"><p local-id="712b12b3-0800-39ad-b640-adc78e6c434c"><code>if __name__ == &quot;__main__&quot;:</code></p></td><td data-local-id="4648a11c-a30c-3df6-8b19-d45d977bfc5c" class="confluenceTd"><p local-id="e9de83d5-81be-33f7-98df-d58e8f86c946"><code>[project.scripts]</code>, a root <code>train.py</code>, a launcher calling <code>torchrun</code> or <code>accelerate launch</code></p></td></tr><tr data-local-id="94c11853-e77c-36fc-95ae-97de5c410045"><td data-local-id="a0ae1d66-f42b-39a0-9f03-d14930911d62" class="confluenceTd"><p local-id="f3f53082-3919-30a7-9b61-269c605d9a38">Where are the settings</p></td><td data-local-id="41fc22da-6758-3acd-be2b-03cd07b51929" class="confluenceTd"><p local-id="6f42a789-e853-3fe0-b0e4-350a958631f9"><code>argparse</code> and a dataclass</p></td><td data-local-id="92cee2e9-1217-37ec-9c29-1a1f5827d42d" class="confluenceTd"><p local-id="42718f69-e054-378b-9e20-8e9073e69315">a <code>configs/</code> tree merged by OmegaConf or Hydra</p></td></tr><tr data-local-id="c726f7fe-ff79-356c-8a03-5abf1ca110f2"><td data-local-id="a3ee2b14-f776-3e0f-80f5-626aeafe80fc" class="confluenceTd"><p local-id="4345b565-8a2f-39c2-9f40-ebcaf0032fbc">Where is the work</p></td><td data-local-id="a4c57b62-ca35-36bd-af3c-91ff297e7567" class="confluenceTd"><p local-id="bf13b5a9-9dca-32a7-8c1e-b1c55c644312">functions in one file</p></td><td data-local-id="a6cf3798-74f2-3284-929a-3de2cf37704c" class="confluenceTd"><p local-id="50ede430-4f4c-3fb4-ba1f-b04f66203c27"><code>data.py</code>, <code>model.py</code>, a <code>Trainer</code> or the loop, <code>evaluate.py</code>, <code>export.py</code></p></td></tr><tr data-local-id="ed31da1e-5eba-3cbb-91a1-7ece5a0ddd18"><td data-local-id="6ecf856d-b430-3e42-81ae-ab26cc34006e" class="confluenceTd"><p local-id="f5b086e2-7c56-3f11-bf32-5d6e9b16ed70">What does it produce</p></td><td data-local-id="e9b3ada5-82b0-3722-8578-7286810df948" class="confluenceTd"><p local-id="8050eb15-9f95-3c09-a5c4-d5785bc8a37b">a checkpoint file</p></td><td data-local-id="ceb21f99-46e2-35a9-9ea1-4f9aab08e64e" class="confluenceTd"><p local-id="e5825409-2453-3cba-8b03-b591b49d9f16">a checkpoint *layout* other scripts expect</p></td></tr></tbody></table></div><p local-id="b0babbe2-e16b-3af8-a9c7-e97ad48634a6">This page reads an invented but typical fine-tuning repository, <code>intent-tune</code>, that way, fixes it in a diff, then reads Apple's <code>coreai-models</code> export script for RoBERTa with the same method.</p><h2 local-id="410709e8-5880-3743-a1c8-12e21ebb62b4" id="id-06-ReadingrealAIrepositories-Therepository,firstlook">The repository, first look</h2><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">intent-tune/
+├── README.md                    &quot;bash scripts/train_8gpu.sh&quot;
+├── pyproject.toml               dependencies, the CUDA index, console scripts
+├── uv.lock
+├── configs/
+│   ├── base.yaml                every default
+│   └── experiment/
+│       └── banking77.yaml       what this experiment changes
+├── scripts/
+│   └── train_8gpu.sh            the launcher
+├── src/intent_tune/
+│   ├── __init__.py
+│   ├── cli.py                   train() and export() for the console scripts
+│   ├── config.py                load_config: YAML, dotlist, flags
+│   ├── distributed.py           process group setup
+│   ├── data.py                  dataset, tokenization, loaders
+│   └── model.py                 model construction
+├── train.py                     two lines: import and call cli.train
+├── evaluate.py
+└── export.py</pre>
+</div></div><p local-id="89573884-950a-304a-82ca-c7c0c73d4fad">Three root scripts, one package under <code>src/</code>, and configuration in YAML make up the common split.</p><h2 local-id="72bfa2e7-c293-3df8-88b5-7bf7c31e1bfa" id="id-06-ReadingrealAIrepositories-Pass1:theenvironmentandthelauncher">Pass 1: the environment and the launcher</h2><p local-id="dbb004d5-61f8-3853-819f-ba0243aa0cbd">Read <code>pyproject.toml</code> as a list of claims about the machine:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">[project]
+name = &quot;intent-tune&quot;
+version = &quot;0.3.0&quot;
+requires-python = &quot;&gt;=3.12,&lt;3.13&quot;
+dependencies = [
+    &quot;torch==2.13.0&quot;,
+    &quot;transformers==5.12.1&quot;,
+    &quot;datasets&gt;=4.0,&lt;5.0&quot;,
+    &quot;accelerate&gt;=1.10&quot;,
+    &quot;omegaconf==2.3.0&quot;,
+    &quot;flash-attn==2.8.3&quot;,
+    &quot;bitsandbytes==0.45.5&quot;,
+    &quot;wandb&quot;,
+]
+
+[project.scripts]
+intent-train = &quot;intent_tune.cli:train&quot;
+intent-export = &quot;intent_tune.cli:export&quot;
+
+[tool.uv.sources]
+torch = { index = &quot;pytorch-cu130&quot; }
+
+[[tool.uv.index]]
+name = &quot;pytorch-cu130&quot;
+url = &quot;https://download.pytorch.org/whl/cu130&quot;
+explicit = true</pre>
+</div></div><p local-id="e29217dc-532f-31bb-bb32-ad100df9b232"><code>[tool.uv.sources]</code> sends <code>torch</code> to a CUDA-only index with no macOS wheels. The lock succeeds (<code>uv</code> resolves for every platform), and <code>uv sync</code> on a Mac fails here:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">error: Distribution `torch==2.13.0+cu130 @ registry+https://download.pytorch.org/whl/cu130` can&#39;t be installed because it doesn&#39;t have a source distribution or wheel for the current platform</pre>
+</div></div><p local-id="55c8be4a-f530-3a35-af0a-d59a56728278"><code>flash-attn</code> and old <code>bitsandbytes</code> pins have no macOS wheel either. The README's run command points at a launcher:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">#!/usr/bin/env bash
+torchrun --nproc_per_node=8 train.py \
+    --config configs/experiment/banking77.yaml \
+    trainer.batch_size=32</pre>
+</div></div><p local-id="4078fd72-ffb7-3de1-aaba-071451bfa21b"><code>torchrun</code> sets <code>RANK</code>, <code>LOCAL_RANK</code>, and <code>WORLD_SIZE</code> for eight processes. On a Mac with one GPU there's nothing to launch. The root entry point itself is two lines:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from intent_tune.cli import train
+
+train()</pre>
+</div></div><p local-id="71c7c543-8833-3375-b130-0a78ac7eedf3">Without the <code>__main__</code> guard, <code>spawn</code>-started <code>DataLoader</code> workers re-import this file and run <code>train()</code> again inside every worker (<a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728034315/05+-+PyTorch+on+Apple+silicon" data-linked-resource-id="2728034315" data-linked-resource-version="2" data-linked-resource-type="page">page 05</a> shows the resulting error).</p><h2 local-id="a8baf6eb-0d28-3406-a916-4797409f52d9" id="id-06-ReadingrealAIrepositories-Pass3:configurationandoverrideprecedence">Pass 3: configuration and override precedence</h2><p local-id="bdae0239-0ea1-30d8-844b-79f62c56e303">The base config holds every default, written for the cluster:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">seed: 42
+device: cuda
+data:
+  root: /mnt/datasets/banking77
+  max_length: 128
+  num_workers: 8
+  pin_memory: true
+model:
+  name: sentence-transformers/all-MiniLM-L6-v2
+  revision: main
+  attn_implementation: flash_attention_2
+  dtype: bfloat16
+optim:
+  lr: 3.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+trainer:
+  batch_size: 64
+  grad_accum: 1
+  epochs: 5
+  precision: bf16
+  tf32: true
+  compile: true
+  out_dir: /mnt/checkpoints/${experiment}
+experiment: base</pre>
+</div></div><p local-id="d9ded1fe-62a8-349a-81fc-eb49fbac709d">An experiment file overrides three values:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">experiment: banking77
+optim:
+  lr: 5.0e-5
+trainer:
+  epochs: 3</pre>
+</div></div><p local-id="4f6fa1c3-80ce-3399-8bee-e0306a8f59ec">The loader merges base, then experiment, then command-line overrides:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import argparse
+
+from omegaconf import OmegaConf
+
+
+def load_config(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;--config&quot;, default=&quot;configs/experiment/banking77.yaml&quot;)
+    parser.add_argument(&quot;--lr&quot;, type=float, default=3e-5)
+    parser.add_argument(&quot;overrides&quot;, nargs=&quot;*&quot;, help=&quot;dotlist overrides, like optim.lr=1e-4&quot;)
+    args = parser.parse_args(argv)
+
+    base = OmegaConf.load(&quot;configs/base.yaml&quot;)
+    experiment = OmegaConf.load(args.config)
+    cfg = OmegaConf.merge(base, experiment, OmegaConf.from_dotlist(args.overrides))
+    cfg.optim.lr = args.lr
+    return cfg</pre>
+</div></div><p local-id="39881f9d-bb6a-39d2-b95c-ccf55db2fd32"><code>OmegaConf.merge</code> applies its arguments left to right, but a flag with a non-<code>None</code> default overwrites the merge *unconditionally*, whether or not someone passed it. The fix is to give the flag a <code>None</code> default and apply it only when set. The experiment file looks authoritative, but the default value overwrites it silently anyway.</p><h2 local-id="02b0eda0-3dea-3ba1-a021-f89d43d8cea4" id="id-06-ReadingrealAIrepositories-Pass4:data,model,loop,checkpoints">Pass 4: data, model, loop, checkpoints</h2><p local-id="7be9faba-1d64-3f1e-8817-5c17c9a490c9"><code>distributed.py</code> assumes a launcher set the rank variables and that NCCL exists:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import os
+
+import torch
+import torch.distributed as dist
+
+
+def setup() -&gt; tuple[int, int, int]:
+    local_rank = int(os.environ[&quot;LOCAL_RANK&quot;])
+    dist.init_process_group(&quot;nccl&quot;)
+    torch.cuda.set_device(local_rank)
+    return local_rank, dist.get_rank(), dist.get_world_size()</pre>
+</div></div><p local-id="4daa3261-4e6c-3436-907a-8a99b910db4b">Without <code>torchrun</code>, <code>os.environ[&quot;LOCAL_RANK&quot;]</code> raises <code>KeyError</code>. With it, <code>init_process_group(&quot;nccl&quot;)</code> raises, because NCCL is NVIDIA-only. A single Mac needs no process group at all.</p><p local-id="5eca1c92-a95a-3233-ab43-51841cc02a4a"><code>data.py</code> loads from a cluster mount and uses a <code>lambda</code> as <code>collate_fn</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from datasets import load_dataset
+from torch.utils.data import DataLoader, DistributedSampler
+
+
+def build_loaders(cfg, tokenizer, rank, world_size):
+    files = {&quot;train&quot;: f&quot;{cfg.data.root}/train.parquet&quot;, &quot;test&quot;: f&quot;{cfg.data.root}/test.parquet&quot;}
+    ds = load_dataset(&quot;parquet&quot;, data_files=files)
+    ds = ds.map(lambda b: tokenizer(b[&quot;text&quot;], truncation=True, max_length=cfg.data.max_length),
+                batched=True, remove_columns=[&quot;text&quot;])
+    sampler = DistributedSampler(ds[&quot;train&quot;], num_replicas=world_size, rank=rank,
+                                 shuffle=True, seed=cfg.seed)
+    train_loader = DataLoader(
+        ds[&quot;train&quot;], batch_size=cfg.trainer.batch_size, sampler=sampler,
+        num_workers=cfg.data.num_workers, pin_memory=cfg.data.pin_memory,
+        collate_fn=lambda rows: pad_batch(rows, tokenizer.pad_token_id),
+    )
+    return train_loader, sampler</pre>
+</div></div><p local-id="718d7137-b3ee-36a3-998d-df4a93385683">That lambda works under <code>fork</code> (Linux default) and fails to pickle under <code>spawn</code> (macOS default):</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">_pickle.PicklingError: Can&#39;t pickle local object &lt;function build_loaders.&lt;locals&gt;.&lt;lambda&gt; at 0x104c0f530&gt;</pre>
+</div></div><p local-id="9da00c7e-0d77-315b-b599-77b6c6c50c90"><code>model.py</code> pins an unpinned revision and asks for <code>flash_attention_2</code>, which fails to load on a Mac. The fix is <code>sdpa</code>, the default attention implementation, which runs on MPS:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import torch
+from transformers import AutoModelForSequenceClassification
+
+
+def build_model(cfg, num_labels):
+    return AutoModelForSequenceClassification.from_pretrained(
+        cfg.model.name,
+        revision=cfg.model.revision,
+        num_labels=num_labels,
+        attn_implementation=cfg.model.attn_implementation,
+        torch_dtype=getattr(torch, cfg.model.dtype),
+    )</pre>
+</div></div><p local-id="5636c01f-73a7-37f7-bdfc-2dbdeeed0c89">The training loop in <code>cli.py</code> is where every hardware assumption converges: TF32 flags that silently do nothing, <code>.to(&quot;cuda&quot;)</code> that raises loudly, <code>DDP</code> that needs a process group, a deprecated <code>GradScaler</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def train(argv=None):
+    cfg = load_config(argv)
+    local_rank, rank, world_size = setup()
+    torch.backends.cuda.matmul.allow_tf32 = cfg.trainer.tf32
+    torch.backends.cudnn.allow_tf32 = cfg.trainer.tf32
+    device = torch.device(&quot;cuda&quot;, local_rank)
+
+    tokenizer = AutoTokenizer.from_pretrained(cfg.model.name, revision=cfg.model.revision)
+    train_loader, sampler = build_loaders(cfg, tokenizer, rank, world_size)
+    model = build_model(cfg, NUM_LABELS).to(device)
+    if cfg.trainer.compile:
+        model = torch.compile(model)
+    model = DDP(model, device_ids=[local_rank])
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.optim.lr,
+                                  weight_decay=cfg.optim.weight_decay)
+    scaler = torch.cuda.amp.GradScaler(enabled=cfg.trainer.precision == &quot;fp16&quot;)
+
+    for epoch in range(cfg.trainer.epochs):
+        sampler.set_epoch(epoch)
+        model.train()
+        for batch in train_loader:
+            batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
+            with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+                loss = model(**batch).loss
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+            optimizer.zero_grad(set_to_none=True)
+        if rank == 0:
+            torch.save(model.state_dict(), f&quot;{cfg.trainer.out_dir}/epoch_{epoch}.pt&quot;)</pre>
+</div></div><p local-id="0f778817-3bf0-3075-9135-8af843dbcd03">The common &quot;partial port&quot; (<code>device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;</code>) makes things worse. Every one of those rows goes from a loud failure to a silent no-op, and the run trains on the CPU in float32 with nobody noticing.</p><h2 local-id="ec460cbd-4214-3c65-ba3c-6dfebb75da2f" id="id-06-ReadingrealAIrepositories-Thecheckpointlayout:threescripts,threeideas">The checkpoint layout: three scripts, three ideas</h2><p local-id="be0587ac-a23e-3548-ab48-ccf3756608c6"><code>evaluate.py</code> loads a checkpoint with a hardcoded device:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">state = torch.load(args.ckpt, map_location=&quot;cuda&quot;)
+state = {k.replace(&quot;module.&quot;, &quot;&quot;): v for k, v in state.items()}
+model = build_model(cfg, NUM_LABELS)
+model.load_state_dict(state)</pre>
+</div></div><p local-id="04c8c113-1ddf-3a2f-8733-a7de8e70ce27">On a Mac, <code>map_location=&quot;cuda&quot;</code> fails one line earlier than you'd expect, with an error that never mentions CUDA. <code>export.py</code> expects something else entirely. It expects a <code>save_pretrained</code> folder, while the loop writes a raw <code>.pt</code> file:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">model = AutoModelForSequenceClassification.from_pretrained(args.checkpoint)
+model = model.cuda().half()
+dummy = torch.randint(0, 1000, (1, 128), device=&quot;cuda&quot;)
+ep = torch.export.export(model, (dummy,))
+torch.export.save(ep, args.out)</pre>
+</div></div><p local-id="0eb53719-84ef-34fd-bc4a-33d0f36ee473">Three scripts, three ideas of what a checkpoint is. The fix is one writer and two readers that agree on the same layout.</p><h2 local-id="068cebf6-2956-394a-9032-81d44aa8714f" id="id-06-ReadingrealAIrepositories-Thefix,asadiff">The fix, as a diff</h2><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: diff; gutter: false; theme: Confluence" data-theme="Confluence">--- a/pyproject.toml
++++ b/pyproject.toml
+@@
+-    &quot;flash-attn==2.8.3&quot;,
+-    &quot;bitsandbytes==0.45.5&quot;,
++    &quot;flash-attn==2.8.3; sys_platform == &#39;linux&#39;&quot;,
++    &quot;bitsandbytes==0.45.5; sys_platform == &#39;linux&#39;&quot;,
+@@
+ [tool.uv.sources]
+-torch = { index = &quot;pytorch-cu130&quot; }
++torch = [{ index = &quot;pytorch-cu130&quot;, marker = &quot;sys_platform == &#39;linux&#39;&quot; }]
+--- a/train.py
++++ b/train.py
+@@
+ from intent_tune.cli import train
+
+-train()
++if __name__ == &quot;__main__&quot;:
++    train()
+--- /dev/null
++++ b/configs/platform/mac.yaml
+@@
++device: mps
++data:
++  root: data/banking77
++  num_workers: 2
++  pin_memory: false
++model:
++  revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
++  attn_implementation: sdpa
++trainer:
++  batch_size: 16
++  grad_accum: 4
++  tf32: false
++  compile: false
++  out_dir: checkpoints/${experiment}
+--- a/src/intent_tune/config.py
++++ b/src/intent_tune/config.py
+@@
+     parser.add_argument(&quot;--config&quot;, default=&quot;configs/experiment/banking77.yaml&quot;)
+-    parser.add_argument(&quot;--lr&quot;, type=float, default=3e-5)
++    parser.add_argument(&quot;--platform&quot;, default=None, help=&quot;merge configs/platform/&lt;name&gt;.yaml&quot;)
++    parser.add_argument(&quot;--lr&quot;, type=float, default=None)
+     parser.add_argument(&quot;overrides&quot;, nargs=&quot;*&quot;, help=&quot;dotlist overrides, like optim.lr=1e-4&quot;)
+     args = parser.parse_args(argv)
+
+     base = OmegaConf.load(&quot;configs/base.yaml&quot;)
+     experiment = OmegaConf.load(args.config)
+-    cfg = OmegaConf.merge(base, experiment, OmegaConf.from_dotlist(args.overrides))
+-    cfg.optim.lr = args.lr
++    layers = [base, experiment]
++    if args.platform:
++        layers.append(OmegaConf.load(f&quot;configs/platform/{args.platform}.yaml&quot;))
++    cfg = OmegaConf.merge(*layers, OmegaConf.from_dotlist(args.overrides))
++    if args.lr is not None:
++        cfg.optim.lr = args.lr
+     return cfg
+--- a/src/intent_tune/distributed.py
++++ b/src/intent_tune/distributed.py
+@@
+-def setup() -&gt; tuple[int, int, int]:
+-    local_rank = int(os.environ[&quot;LOCAL_RANK&quot;])
+-    dist.init_process_group(&quot;nccl&quot;)
+-    torch.cuda.set_device(local_rank)
++def setup(device: torch.device) -&gt; tuple[int, int, int]:
++    if &quot;LOCAL_RANK&quot; not in os.environ:
++        return 0, 0, 1
++    local_rank = int(os.environ[&quot;LOCAL_RANK&quot;])
++    dist.init_process_group(&quot;nccl&quot; if device.type == &quot;cuda&quot; else &quot;gloo&quot;)
++    if device.type == &quot;cuda&quot;:
++        torch.cuda.set_device(local_rank)
+     return local_rank, dist.get_rank(), dist.get_world_size()
+--- a/src/intent_tune/data.py
++++ b/src/intent_tune/data.py
+@@
++from functools import partial
++
+ from datasets import load_dataset
+ from torch.utils.data import DataLoader, DistributedSampler
+@@
+-    sampler = DistributedSampler(ds[&quot;train&quot;], num_replicas=world_size, rank=rank,
+-                                 shuffle=True, seed=cfg.seed)
++    sampler = None
++    if world_size &gt; 1:
++        sampler = DistributedSampler(ds[&quot;train&quot;], num_replicas=world_size, rank=rank,
++                                     shuffle=True, seed=cfg.seed)
+     train_loader = DataLoader(
+-        ds[&quot;train&quot;], batch_size=cfg.trainer.batch_size, sampler=sampler,
++        ds[&quot;train&quot;], batch_size=cfg.trainer.batch_size, sampler=sampler, shuffle=sampler is None,
+         num_workers=cfg.data.num_workers, pin_memory=cfg.data.pin_memory,
+-        collate_fn=lambda rows: pad_batch(rows, tokenizer.pad_token_id),
++        collate_fn=partial(pad_batch, pad_id=tokenizer.pad_token_id),
++        persistent_workers=cfg.data.num_workers &gt; 0,
+     )
+--- a/src/intent_tune/model.py
++++ b/src/intent_tune/model.py
+@@
+         attn_implementation=cfg.model.attn_implementation,
+-        torch_dtype=getattr(torch, cfg.model.dtype),
++        dtype=getattr(torch, cfg.model.dtype),
+     )
+--- a/src/intent_tune/cli.py
++++ b/src/intent_tune/cli.py
+@@
+ def train(argv=None):
+     cfg = load_config(argv)
+-    local_rank, rank, world_size = setup()
+-    torch.backends.cuda.matmul.allow_tf32 = cfg.trainer.tf32
+-    torch.backends.cudnn.allow_tf32 = cfg.trainer.tf32
+-    device = torch.device(&quot;cuda&quot;, local_rank)
++    device = select_device(cfg.device)
++    local_rank, rank, world_size = setup(device)
++    if device.type == &quot;cuda&quot;:
++        device = torch.device(&quot;cuda&quot;, local_rank)
++        torch.backends.cuda.matmul.allow_tf32 = cfg.trainer.tf32
++        torch.backends.cudnn.allow_tf32 = cfg.trainer.tf32
+@@
+     if cfg.trainer.compile:
+         model = torch.compile(model)
+-    model = DDP(model, device_ids=[local_rank])
++    if world_size &gt; 1:
++        model = DDP(model, device_ids=[local_rank] if device.type == &quot;cuda&quot; else None)
+@@
+-    scaler = torch.cuda.amp.GradScaler(enabled=cfg.trainer.precision == &quot;fp16&quot;)
++    scaler = torch.amp.GradScaler(device.type, enabled=cfg.trainer.precision == &quot;fp16&quot;)
++    amp_dtype = {&quot;bf16&quot;: torch.bfloat16, &quot;fp16&quot;: torch.float16}.get(cfg.trainer.precision)
++    accum = cfg.trainer.grad_accum
+
+     for epoch in range(cfg.trainer.epochs):
+-        sampler.set_epoch(epoch)
++        if sampler is not None:
++            sampler.set_epoch(epoch)
+         model.train()
+-        for batch in train_loader:
++        for i, batch in enumerate(train_loader):
+             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
+-            with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+-                loss = model(**batch).loss
++            with torch.autocast(device_type=device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
++                loss = model(**batch).loss / accum
+             scaler.scale(loss).backward()
++            if (i + 1) % accum != 0:
++                continue
+             scaler.step(optimizer)
+             scaler.update()
+             optimizer.zero_grad(set_to_none=True)
+         if rank == 0:
+-            torch.save(model.state_dict(), f&quot;{cfg.trainer.out_dir}/epoch_{epoch}.pt&quot;)
++            out = Path(cfg.trainer.out_dir) / f&quot;epoch_{epoch}&quot;
++            unwrap(model).save_pretrained(out)
++            tokenizer.save_pretrained(out)
++
++
++def unwrap(model: torch.nn.Module) -&gt; torch.nn.Module:
++    model = getattr(model, &quot;module&quot;, model)        # DistributedDataParallel
++    return getattr(model, &quot;_orig_mod&quot;, model)      # torch.compile
+--- a/evaluate.py
++++ b/evaluate.py
+@@
+-state = torch.load(args.ckpt, map_location=&quot;cuda&quot;)
+-state = {k.replace(&quot;module.&quot;, &quot;&quot;): v for k, v in state.items()}
+-model = build_model(cfg, NUM_LABELS)
+-model.load_state_dict(state)
++device = select_device(cfg.device)
++model = AutoModelForSequenceClassification.from_pretrained(args.ckpt).to(device).eval()</pre>
+</div></div><p local-id="1d9b7e3c-4c2c-35cb-bdc8-34e452680730">Three details are worth noting. The platform config merges *after* the experiment file, so <code>--platform mac</code> wins over an experiment's batch size, but the command-line dotlist still wins over both. The <code>unwrap</code> helper strips <code>module.</code> and <code>_orig_mod.</code> in the order the loop applied them. And the <code>pyproject.toml</code> fix scopes the CUDA index to Linux with an environment marker, so <code>uv sync</code> on the Mac resolves the plain PyPI wheel.</p><h2 local-id="cacc5853-0cc8-3acf-9944-7eb48e1b45eb" id="id-06-ReadingrealAIrepositories-ReadingApple&#39;sownexportscriptthesameway">Reading Apple's own export script the same way</h2><p local-id="219e931b-4002-37d6-9318-1ead4d53c73d">Apple's <code>coreai-models</code> repository ships export recipes for open models. The RoBERTa recipe is the closest match to this page's subject. Pass 1 starts with its own environment, declared inline via PEP 723, separate from the repository's <code>pyproject.toml</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence"># /// script
+# requires-python = &quot;&gt;=3.11&quot;
+# dependencies = [
+#     &quot;coreai-core==1.0.0b3&quot;,
+#     &quot;coreai-torch==0.4.3&quot;,
+#     &quot;transformers==4.57.3&quot;,
+# ]
+#
+# [tool.uv]
+# index-url       = &quot;https://pypi.org/simple&quot;
+# index-strategy  = &quot;unsafe-best-match&quot;
+# ///</pre>
+</div></div><p local-id="1a20e311-265d-3dde-b8b7-536cfbc29a16">Two environments, two sets of pins, in one repository. That is exactly the version coupling <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727968778/01+-+From+a+hub+to+the+device" data-linked-resource-id="2727968778" data-linked-resource-version="2" data-linked-resource-type="page">page 01</a> plans for. Pass 3, the data flow, is one pipeline function from Hub checkpoint to exported asset:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">def create_roberta(
+    output_dir: str,
+    model_name: str,
+    dtype: torch.dtype,
+    overwrite: bool,
+    dynamic: bool,
+    include_debug_info: bool,
+):
+    print(&quot;[INFO] Sourcing model...&quot;)
+    model = transformers.RobertaModel.from_pretrained(model_name, add_pooling_layer=False)
+    model.eval()
+    model.to(dtype)
+    print(&quot;[INFO] Model sourced. Running torch export with decompositions...&quot;)
+
+    example_inputs = reference_inputs(model_name, dynamic)
+    ds = dynamic_shapes() if dynamic else None
+
+    with torch.autocast(device_type=&quot;cpu&quot;, dtype=dtype):
+        exported = torch.export.export(model, args=(), kwargs=example_inputs, dynamic_shapes=ds)
+    exported = exported.run_decompositions(get_decomp_table())
+    print(&quot;[INFO] Model exported. Converting to Core AI...&quot;)
+
+    mode = TorchConverter.Mode.DEBUG if include_debug_info else TorchConverter.Mode.RELEASE
+    converter = TorchConverter(mode=mode).add_exported_program(
+        exported_program=exported,
+        input_names=[&quot;input_ids&quot;],
+        output_names=[&quot;last_hidden_state&quot;],
+    )
+    coreai_program = converter.to_coreai()
+    print(&quot;[INFO] Model converted.&quot;)
+
+    model_path = _asset_path(output_dir, model_name, dtype, dynamic)
+    _save_asset(coreai_program, model_path, overwrite)
+    print(f&quot;[INFO] Successfully created and saved Core AI model to {model_path}.&quot;)</pre>
+</div></div><p local-id="37ec253d-304a-3b7a-8ea1-c0b88600223e"><code>model.eval()</code> runs before export, the export happens on CPU in the target dtype, and example inputs are passed as keyword arguments so their names match the function's forward parameters. These are the same rules this page's fixed <code>intent-tune</code> repository now follows.</p><h2 local-id="473a75fc-00dc-38db-8763-13b9e5058fa8" id="id-06-ReadingrealAIrepositories-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="3e1fe18a-1f8a-3a2e-9ca5-e3bf37147bd5" class="confluenceTable"><tbody><tr data-local-id="0f0b7cc2-f20d-37d3-82ce-921f6a40ca11"><th data-highlight-colour="#ffebe6" data-local-id="25c895bb-328e-3682-a4f5-1cac25b91b4e" class="confluenceTh"><p local-id="e34ef8c9-6386-3b18-9c20-0590886f6c33">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="2b813f21-09c0-3e73-93e0-883fec667bd3" class="confluenceTh"><p local-id="172b63a4-fb8a-364a-a715-6319b540a36f">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="fe0d51dd-51d2-3988-806b-3a58d68bfdb9" class="confluenceTh"><p local-id="446f2c31-355b-330a-b3cc-f59e91788cbb">How to spot it in code</p></th></tr><tr data-local-id="67882000-318c-3d0c-b60d-b166e25a204c"><td data-highlight-colour="#f4f5f7" data-local-id="4a2df401-6c2c-3e39-9088-f53e5367df25" class="confluenceTd"><p local-id="be6dec9b-5482-3060-a045-99ccb38801b7"><code>uv sync</code> installs the repository on any machine</p></td><td data-local-id="778b7af5-e05c-3de1-a6d0-d836081a2e51" class="confluenceTd"><p local-id="8c223218-9567-3e56-8dc6-87254f925fa9">A CUDA package index for <code>torch</code> has no macOS wheels; the lock succeeds and the sync fails</p></td><td data-local-id="c74ac9a5-ccf2-3f84-9d79-cbc1185411bb" class="confluenceTd"><p local-id="12c7088c-64b7-3cdd-b023-e3e2dc4f9b58"><code>[tool.uv.sources] torch = { index = ... }</code> without a <code>marker</code>; <code>--extra-index-url .../whl/cu</code> in a requirements file</p></td></tr><tr data-local-id="e875a600-e2ae-3e4b-85bf-3d71a3cac4ec"><td data-highlight-colour="#f4f5f7" data-local-id="cce7f5e6-90cf-32fc-bc89-c84794acba4c" class="confluenceTd"><p local-id="a24f0a5b-fa18-35b3-a613-cafb22ee25d4">CUDA only packages fail cleanly</p></td><td data-local-id="aac6e5ae-bc84-3f51-98f2-9a91afb416eb" class="confluenceTd"><p local-id="f41eb2ca-fa9c-3d45-9a5b-226fa09cf98a"><code>flash-attn</code> attempts a source build that needs the CUDA toolkit; old <code>bitsandbytes</code> pins have no macOS wheel</p></td><td data-local-id="56db01f3-2451-38c8-88f3-4b21f7ed509a" class="confluenceTd"><p local-id="81bb2f9b-cb75-3f79-97a6-b2c4b5015f6e"><code>flash-attn</code>, <code>xformers</code>, <code>apex</code>, <code>deepspeed</code>, <code>bitsandbytes&lt;0.49</code> in dependencies</p></td></tr><tr data-local-id="d9f8ab67-6201-3f6b-bdce-50eb27b66ef3"><td data-highlight-colour="#f4f5f7" data-local-id="ab81c649-2152-3b1b-8edd-c637d2d83ce9" class="confluenceTd"><p local-id="d1608001-eb6c-3af4-8e4d-044f3a792fdc">The YAML file sets the hyperparameters</p></td><td data-local-id="cdca2252-7250-33c9-af22-bc9a589e7fa3" class="confluenceTd"><p local-id="ee8c723f-7947-320a-a4ec-14902653a7cb">An argparse flag with a default overwrites it after the merge, whether or not the flag was passed</p></td><td data-local-id="c6ab6de6-18e7-3032-8ca2-91e89ef9c12f" class="confluenceTd"><p local-id="77ee0134-4716-38a8-bc84-f4b8f38ff404"><code>cfg.x = args.x</code> with <code>default=</code> not <code>None</code></p></td></tr><tr data-local-id="7dbe93ef-abb9-3bea-81c5-5db1664eee6f"><td data-highlight-colour="#f4f5f7" data-local-id="db4601fb-5520-34af-8d36-d75c8010e6a9" class="confluenceTd"><p local-id="967f3bff-c9aa-315d-b0dc-e21c6bc501c0">A dotlist override applies</p></td><td data-local-id="56263089-c5e8-3b8a-8264-aaeaf18a9f2d" class="confluenceTd"><p local-id="11e4360b-f7a9-3440-8809-bdc7045cf84d">It is replaced by the same flag assignment, silently</p></td><td data-local-id="33ca00ea-19ce-35f0-bd21-ff7d90f5f0ed" class="confluenceTd"><p local-id="fa1b5c6c-801a-3ce2-8dc7-2d774e4cfce0">Print the merged config at startup and compare</p></td></tr><tr data-local-id="c6b24c96-cbf5-3a94-8f8d-d4d9adb0cb60"><td data-highlight-colour="#f4f5f7" data-local-id="b9a3401d-0336-3c3a-9736-898b2cd04a30" class="confluenceTd"><p local-id="28562fa2-c81d-3b03-a049-8e8d1dd01c94">A CUDA script fails loudly on a Mac</p></td><td data-local-id="889cc6fd-924d-39a5-90b3-e91d816acfa9" class="confluenceTd"><p local-id="b56e95b9-8e1d-3502-8434-78df5438389e"><code>torch.cuda.amp.autocast</code>, TF32 flags, and <code>cudnn.benchmark</code> are silent no-ops; only <code>.to(&quot;cuda&quot;)</code> raises</p></td><td data-local-id="bfc436a4-9930-35d6-ae78-4666673db119" class="confluenceTd"><p local-id="798a4073-9b8a-3e49-b9d8-84d98e0b713d"><code>grep -n &quot;torch.cuda\.&quot; -r src</code></p></td></tr><tr data-local-id="cfc8e1a6-e5d0-3dca-8a2c-138bd6b8bcc0"><td data-highlight-colour="#f4f5f7" data-local-id="55c22db6-b23f-3907-b991-f0f88fbee278" class="confluenceTd"><p local-id="d87f24b0-ede1-3238-bdb1-037af76d0ff3">A device fallback line is a port</p></td><td data-local-id="cb3ac94d-0070-3ccb-ba17-0c9e0aa1313e" class="confluenceTd"><p local-id="5875894d-5d80-3a8f-b69d-418514e56933"><code>&quot;cuda&quot; if is_available() else &quot;cpu&quot;</code> trains on the CPU</p></td><td data-local-id="91752881-69f4-3cea-8b24-7078d00ddb7a" class="confluenceTd"><p local-id="fbffd7c3-f6aa-3d19-889b-9d1f11716a26">Any device expression with <code>cpu</code> as the else branch</p></td></tr><tr data-local-id="bd77e8bf-a2a8-3955-9c42-c67f4f132f8f"><td data-highlight-colour="#f4f5f7" data-local-id="fc96dbff-aca1-3abb-b0d1-47300717f71e" class="confluenceTd"><p local-id="916ec33f-fc50-33f9-ab80-fe72332c5b95">A root <code>train.py</code> is a normal entry point</p></td><td data-local-id="bba76cdc-b91d-39df-95c8-9ca6295e9b9e" class="confluenceTd"><p local-id="fe3f603a-a010-35e5-a390-e7f45cf35c68">Without the <code>__main__</code> guard, <code>spawn</code> workers re-run training</p></td><td data-local-id="7aea8b56-b8c2-3e73-b1ee-b6dad71652da" class="confluenceTd"><p local-id="e2f1e2b0-df5a-30f8-ae98-2bcd6666e319">A module that calls <code>train()</code> at top level</p></td></tr><tr data-local-id="07fdbb90-0f6d-3b01-a998-850bc82d5b9d"><td data-highlight-colour="#f4f5f7" data-local-id="0675fb57-90dc-3bb9-ad7c-335ddcb34a22" class="confluenceTd"><p local-id="ab515cdd-2118-343c-9f46-5f9c47a50884">Distributed setup is skipped on one machine</p></td><td data-local-id="3ab5f6a0-a5fa-3f86-aed5-9e5174c92451" class="confluenceTd"><p local-id="ef73bd73-4e0c-3840-ba06-88b06c5d063f"><code>LOCAL_RANK</code> lookups raise <code>KeyError</code>; <code>nccl</code> raises at init</p></td><td data-local-id="3e09eb4b-88fc-3156-869d-2ddbec68ac3d" class="confluenceTd"><p local-id="2395a0e1-69c6-300c-b04b-054731909a21"><code>os.environ[&quot;LOCAL_RANK&quot;]</code>, <code>init_process_group(&quot;nccl&quot;)</code></p></td></tr><tr data-local-id="039fe705-e3a1-3958-82bd-a54426a25b37"><td data-highlight-colour="#f4f5f7" data-local-id="11b92df4-15c5-3a24-abc9-85abcc25f80e" class="confluenceTd"><p local-id="b7a7a593-ed15-3eda-98dd-d529fab47a2c">The export script reads the training output</p></td><td data-local-id="b5527234-4726-3abc-a5bb-973e00e9004f" class="confluenceTd"><p local-id="c8acfad9-1ce6-3291-9415-45f8e7198e8a">It expects a different layout or key prefix and fails, or was never run against the current loop</p></td><td data-local-id="8b70d8d1-13e6-380f-8c6e-9378c9bf2d86" class="confluenceTd"><p local-id="3a61b413-5f21-3dba-9178-b37879a06bb9"><code>torch.save(model.state_dict())</code> in one file, <code>from_pretrained(dir)</code> in another; <code>module.</code> or <code>_orig_mod.</code> handling in only one place</p></td></tr><tr data-local-id="39562d10-dbfe-3fe4-ab46-e2de5f186e38"><td data-highlight-colour="#f4f5f7" data-local-id="a738a6be-bc4b-30d0-9fff-b021911216a3" class="confluenceTd"><p local-id="20c954da-1e6a-3d8c-983d-cf3ac61f5d94">Apple's export script runs in the training environment</p></td><td data-local-id="63cb7cd3-b380-33d8-a1c7-7f6355d7ce7c" class="confluenceTd"><p local-id="ef5d5577-c5d4-3b16-89e6-114e372ca789">It pins transformers 4.57.3 and resolves its own torch</p></td><td data-local-id="9246fceb-331b-389b-9461-3d6455de980e" class="confluenceTd"><p local-id="5354750a-5668-3f22-a5c1-0dcde6f958f4"><code># /// script</code> header with <code>dependencies</code></p></td></tr><tr data-local-id="73e3423a-772d-34c2-8d20-100afbbda0b9"><td data-highlight-colour="#f4f5f7" data-local-id="9cd20a57-fadf-30cb-9365-aa681ffca0cd" class="confluenceTd"><p local-id="7792b20d-b135-3f24-8cd9-29e39a0db95c">A static export accepts any sentence</p></td><td data-local-id="2256654d-0aa3-3f90-ac1a-697cb3ea7ed3" class="confluenceTd"><p local-id="c976342c-7ed0-34d2-bd27-2f03a25d753c">It accepts only the reference sentence's length</p></td><td data-local-id="d544fcfc-0bcb-3055-8586-dff722dcc31d" class="confluenceTd"><p local-id="e04f81df-85bc-3d6d-8a98-9aca48bb9606"><code>dynamic_shapes=None</code> by default; check <code>--dynamic</code></p></td></tr></tbody></table></div><h2 local-id="5f96a840-275e-3198-9192-504612f4b7ce" id="id-06-ReadingrealAIrepositories-Goingfurther">Going further</h2><ul local-id="1b60516b-61e2-3e3f-a6cc-3d75bb2052ff"><li local-id="d3b7682d-8d6d-383c-8ab8-d3ed65fab568"><p local-id="c6c4cd12-80c0-39f4-ad89-7573942f91d8">The <code>coreai-models</code> repository ships agent skills under <code>skills/</code>, including <code>working-with-coreai</code>, whose <code>references/guidance.md</code> states Apple's size and shape guidance for iOS and macOS; read it as a second opinion on any export script.</p></li><li local-id="d1e9594d-85df-3e0e-b95e-18224d47f92a"><p local-id="1f1cf8fd-2ace-3fc4-b52f-e8aea5aa2cf5">The Whisper recipe in the same repository (<code>models/whisper/export.py</code>) wraps the model in a <code>WhisperModule</code> with two inputs, <code>input_features</code> and <code>decoder_input_ids</code>, and a dynamic decoder length up to 448; it reads with the same four passes. The Gemma 4 recipe stages several entry points in one asset with <code>entrypoint_name</code>.</p></li><li local-id="f478707f-c1e9-3e5b-b06d-657302cb8d19"><p local-id="8d656a55-c26e-32e9-b073-d08a5f300d7d">Hugging Face's <code>examples/pytorch/text-classification/run_glue.py</code>, as of the v5.0.0 tag, is a real <code>Trainer</code> script to practice pass 4 on <code>TrainingArguments</code>. The <code>examples/pytorch</code> folder is no longer on the transformers <code>main</code> branch, so link a tag.</p></li><li local-id="4696ba45-9503-38fe-9867-0d00459fb66c"><p local-id="64deedf8-b1eb-34c4-8c93-0b7919094995">Hydra's override grammar page lists the full syntax for sweeps (<code>-m</code>, ranges, choice), which research repositories use to launch many runs from one command.</p></li></ul><h2 local-id="232fd978-6490-367c-9d54-b24ca040471d" id="id-06-ReadingrealAIrepositories-References">References</h2><ol start="1" local-id="0e45e453-18b4-3193-aefe-d6a08653a348"><li local-id="b1ec786f-006e-3f61-bded-f7e60f1daf56"><p local-id="c8a84920-65cf-36d2-8494-d3989e4320fc">Apple. <code>apple/coreai-models</code>, repository root and README. The repository layout, requirements, and the model registry commands. <a class="external-link" href="https://github.com/apple/coreai-models" rel="nofollow">https://github.com/apple/coreai-models</a></p></li><li local-id="57985728-e9c7-3451-b407-5ef0f7f1424c"><p local-id="d2ca8783-ff30-335c-bd1c-25da7ad2e27d">Apple. <code>models/roberta/export.py</code> at commit <code>09ff139</code>. The export script read in the last section, quoted from this commit. <a class="external-link" href="https://github.com/apple/coreai-models/blob/09ff139050d72e54dd8c073534c6ddd5927b5546/models/roberta/export.py" rel="nofollow">https://github.com/apple/coreai-models/blob/09ff139050d72e54dd8c073534c6ddd5927b5546/models/roberta/export.py</a></p></li><li local-id="6f0bbf87-9a07-3edd-ae4c-60c0f34058db"><p local-id="6265153a-1c71-3a87-86b9-56b72ba3cf6f">Apple. <code>models/roberta/README.md</code> at commit <code>09ff139</code>. The flag table and output naming for the RoBERTa recipe. <a class="external-link" href="https://github.com/apple/coreai-models/blob/09ff139050d72e54dd8c073534c6ddd5927b5546/models/roberta/README.md" rel="nofollow">https://github.com/apple/coreai-models/blob/09ff139050d72e54dd8c073534c6ddd5927b5546/models/roberta/README.md</a></p></li><li local-id="5b08c39e-b94f-3ff4-835b-0528ff7eef76"><p local-id="5b2e6ddf-ea61-3a76-b74b-633fee7e7e2d">Apple. <code>python/pyproject.toml</code> at commit <code>09ff139</code>. The repository package's own pins and console scripts, different from the script's. <a class="external-link" href="https://github.com/apple/coreai-models/blob/09ff139050d72e54dd8c073534c6ddd5927b5546/python/pyproject.toml" rel="nofollow">https://github.com/apple/coreai-models/blob/09ff139050d72e54dd8c073534c6ddd5927b5546/python/pyproject.toml</a></p></li><li local-id="c8f6b70c-bf7e-3c04-aa2a-3d66dbdf44d3"><p local-id="299d1ed2-6464-3c44-af96-840ce669160c">Apple. &quot;Core AI PyTorch Extensions&quot;, <code>TorchConverter</code> API reference. <code>add_exported_program</code>, <code>input_names</code>, <code>output_names</code>, and <code>to_coreai</code>. <a class="external-link" href="https://apple.github.io/coreai-torch/main/api/TorchConverter.html" rel="nofollow">https://apple.github.io/coreai-torch/main/api/TorchConverter.html</a></p></li><li local-id="3cbd5724-ee43-32d3-a7e7-fded2c4bbd08"><p local-id="d0261ef2-7c28-33f7-8047-5b373c447f89">Python Packaging Authority. &quot;Inline script metadata&quot; (PEP 723). The <code># /// script</code> block that declares a script's dependencies. <a class="external-link" href="https://packaging.python.org/en/latest/specifications/inline-script-metadata/" rel="nofollow">https://packaging.python.org/en/latest/specifications/inline-script-metadata/</a></p></li><li local-id="f5f243b8-fbe8-311b-8c83-de5eca8a30ba"><p local-id="558f51d6-4f90-3396-9fd3-6abccb677db7">Astral. &quot;uv: Using indexes&quot; and &quot;Dependency sources&quot;. Index pinning with <code>[tool.uv.sources]</code>, <code>explicit = true</code>, and <code>marker</code> scoped sources. <a class="external-link" href="https://docs.astral.sh/uv/concepts/indexes/" rel="nofollow">https://docs.astral.sh/uv/concepts/indexes/</a></p></li><li local-id="9c09877b-d8a4-39e9-be19-b7e134463731"><p local-id="edf2a9b8-da9f-3957-876a-250e114ac45d">PyPI. Release files for <code>torch</code>, <code>bitsandbytes</code>, <code>flash-attn</code>, and <code>coreai-core</code>. Which platforms each pinned version ships wheels for. <a class="external-link" href="https://pypi.org/project/bitsandbytes/#files" rel="nofollow">https://pypi.org/project/bitsandbytes/#files</a></p></li><li local-id="b4f9a621-ce27-3aa9-a309-fc21de0cc2cb"><p local-id="7509d9b7-520f-314c-a3ca-744e479be7cf">OmegaConf. &quot;Merging configurations&quot; and &quot;Variable interpolation&quot;. <code>OmegaConf.merge</code> order, <code>from_dotlist</code>, and <code>${...}</code>. <a class="external-link" href="https://omegaconf.readthedocs.io/en/latest/usage.html" rel="nofollow">https://omegaconf.readthedocs.io/en/latest/usage.html</a></p></li><li local-id="1c1c7bd2-b6c3-3aaa-9822-23814f774af2"><p local-id="cab04766-85ad-356c-a5e2-3da7cf48d954">Hydra. &quot;Basic Override syntax&quot;. <code>key=value</code>, <code>+key</code>, <code>++key</code>, and <code>~key</code>. <a class="external-link" href="https://hydra.cc/docs/advanced/override_grammar/basic/" rel="nofollow">https://hydra.cc/docs/advanced/override_grammar/basic/</a></p></li><li local-id="77184f37-a2ac-3d01-a248-41e1aaec4136"><p local-id="c35d0928-fdb7-3f36-bc3a-b8fc3ad2a010">Hugging Face. <code>src/transformers/training_args.py</code> at v5.20.2. The <code>tf32</code> check that raises without CUDA, and the <code>fork</code> context on MPS. <a class="external-link" href="https://github.com/huggingface/transformers/blob/v5.20.2/src/transformers/training_args.py" rel="nofollow">https://github.com/huggingface/transformers/blob/v5.20.2/src/transformers/training_args.py</a></p></li><li local-id="3f33f254-f7ca-3256-a179-3225378e9fd4"><p local-id="c94b87a5-0cae-36aa-984c-3bff30a0890b">PyTorch. <code>docs/source/data.md</code> at v2.14.1, &quot;Platform-specific behaviors&quot;. <code>spawn</code> on macOS and why a <code>collate_fn</code> must be picklable. <a class="external-link" href="https://github.com/pytorch/pytorch/blob/v2.14.1/docs/source/data.md" rel="nofollow">https://github.com/pytorch/pytorch/blob/v2.14.1/docs/source/data.md</a></p></li><li local-id="a6d55ab8-a4b4-3732-a2f5-77853837bd12"><p local-id="1cff764a-b317-3fed-addc-841607f42074">PyTorch. &quot;torchrun (Elastic Launch)&quot;. The <code>RANK</code>, <code>LOCAL_RANK</code>, and <code>WORLD_SIZE</code> variables a launcher sets. <a class="external-link" href="https://docs.pytorch.org/docs/2.14/elastic/run.html" rel="nofollow">https://docs.pytorch.org/docs/2.14/elastic/run.html</a></p></li><li local-id="375f860e-9222-347d-923b-41379da15ba6"><p local-id="0179b529-e686-3a9f-93a6-7a5f0b4c6b90">Hugging Face. <code>run_glue.py</code> at transformers v5.0.0. A real <code>Trainer</code> based fine-tuning script to read with the same method. <a class="external-link" href="https://github.com/huggingface/transformers/blob/v5.0.0/examples/pytorch/text-classification/run_glue.py" rel="nofollow">https://github.com/huggingface/transformers/blob/v5.0.0/examples/pytorch/text-classification/run_glue.py</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="4a331354-d203-3ed5-98bb-56305c07b9e6"/><div class="table-wrap"><table data-layout="default" data-local-id="7f033c7c-3e55-39de-88b7-992c7dbc34f0" class="confluenceTable"><tbody><tr data-local-id="7e298a3f-f4e9-307c-a8a8-8f52c80d5461"><td data-local-id="b3365e69-6b6a-32e0-8175-688c052ee1b5" class="confluenceTd"><p local-id="8e1b32c2-a2bb-3816-a84c-615095ad9b6e">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">05</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728034315/05+-+PyTorch+on+Apple+silicon" data-linked-resource-id="2728034315" data-linked-resource-version="2" data-linked-resource-type="page">05 - PyTorch on Apple silicon</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="2a2b841e-bcba-38f9-87c8-832b6df3d1c8" class="confluenceTd"><p local-id="9527b9f8-dd60-35d2-ac8b-99fcd914ba8b">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="1e0aa3f4-1660-3b11-bd63-4ed2d100b6df" class="confluenceTd"><p local-id="e59e4131-e5ca-35a5-a7b0-e721c345d2c5">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-success">07</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728722437/07+-+MLX+and+mlx-lm" data-linked-resource-id="2728722437" data-linked-resource-version="2" data-linked-resource-type="page">07 - MLX and mlx-lm</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2727477268_06-reading-repositories-2-6123bdb0.png">06-reading-repositories-2-6123bdb0.png</a></li><li><a href="attachments/att2728296457_06-reading-repositories-3-80838ab1.png">06-reading-repositories-3-80838ab1.png</a></li><li><a href="attachments/att2728525847_06-reading-repositories-1-a34b47d3.png">06-reading-repositories-1-a34b47d3.png</a></li></ul>

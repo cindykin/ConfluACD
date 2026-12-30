@@ -1,0 +1,288 @@
+<meta charset="utf-8"><h1>Sound Classification</h1>
+<h3 local-id="c4a860a6-3517-3bc6-a4cc-241ffb588588" id="SoundClassification-ListeningtoUnderstanding">Listening to Understanding</h3><p local-id="d2c6bc06-886a-37f3-b23f-7df861a840a2">Sound is everywhere: conversations, alarms, music, and silence. But for most apps, audio remains an untapped stream of data, only recorded or ignored. With the <strong>Sound Analysis framework</strong>, Apple gives us a way to change that, allowing our apps not just to capture sound, but to <strong>recognize and understand</strong> what they're hearing.</p><p local-id="d367efc5-4dbb-3823-875d-8af0032b1ca6">In this article, we’ll step out of theory and into practice.</p><p local-id="26102d41-b8ce-37a7-b17a-603225bef74d">You’ll learn how to classify sounds using Swift, whether from a <strong>pre-recorded file</strong> or a <strong>live audio stream</strong> via the microphone. We’ll work with Apple’s <strong>built-in sound classifier</strong>, which can detect over 300 different types of sounds — from “baby crying” to “cowbell” — with just a few lines of code. You’ll also learn how to swap in your own <strong>custom Core ML models</strong> trained with specific audio categories for more tailored use cases.</p><p local-id="639f9fb9-f849-39c7-b65a-79737161d2ca">By the end of this article, your app won’t just <em>listen,</em> it will <em>understand</em>.</p><blockquote local-id="c5deb328-d994-31cb-a2e9-231b17717671"><p local-id="ef742f95-f7fc-3074-a4e8-b60387973531">What you’ll build:</p><ul local-id="2ebc54ec-c3a5-33ce-9377-02d16064d67d"><li local-id="4c20b97c-94fc-3309-858c-e42a4288afeb"><p local-id="ca15c415-cae9-3a2a-a6fb-6891ecc7f89a">A file-based sound analyzer to scan audio clips</p></li><li local-id="87eea122-1f76-3ebb-aa79-ec692ce10697"><p local-id="b982fada-c448-32a6-ad75-b5caaf1583e7">A real-time classifier that reacts to live microphone input</p></li><li local-id="a1078ab9-c5b1-39d0-b528-04cef4c2ff41"><p local-id="ed6858ff-5e93-33fe-8fe3-ea76a4bbf194">A SwiftUI view that shows sound labels with confidence in real time</p></li><li local-id="b2d7cf6f-7091-32e5-ae9f-cc987aabbf1d"><p local-id="84617ddc-b09e-3879-b919-22364171d45f">Insights on using <strong>window durations</strong> and <strong>confidence thresholds</strong> to fine-tune behavior</p></li></ul></blockquote><p local-id="74363e5e-bdb1-312d-a7a9-efea5b94265b">Whether you're working on an accessibility tool, a smart productivity app, or something completely unexpected, this hands-on guide will give you the foundations to build sound-aware experiences with confidence.</p><h3 local-id="13701bac-faa7-38b7-91b2-7b715156232e" id="SoundClassification-ChoosingYourClassifier:Built-invs.Custom">Choosing Your Classifier: Built-in vs. Custom</h3><p local-id="086fbdac-1ad9-3f22-bcd2-9a0f674896bb">Before your app can classify any sound, it needs to know <strong>what</strong> it's listening for. In Apple's Sound Analysis framework, this is handled by the <code>SNClassifySoundRequest</code>, which lets you define the <em>what,</em> either by using Apple’s <strong>built-in classifier</strong> or by providing your own <strong>custom Core ML model</strong>.</p><p local-id="f062420c-f287-3e93-86ba-6d5c17805341">Let’s break down the options:</p><hr local-id="0f0964f1-fe59-3c59-b6d6-e72ca4a4689b"/><h3 local-id="bd778526-4d19-37c9-83ca-5fde35a5d230" id="SoundClassification-Built-inClassifier(.version1)">Built-in Classifier (<code>.version1</code>)</h3><p local-id="04667d3f-db03-39e0-a427-6d2993b1a2bc">Apple provides a ready-to-use sound classification model baked directly into the system. It’s identified by <code>.version1</code>, and it’s shockingly powerful — able to detect over <strong>300</strong> distinct sound types across categories like:</p><ul local-id="314d1468-35ba-3943-995b-efb4898b161d"><li local-id="21da7270-1466-30f4-b052-3ec026d01b0e"><p local-id="8051ebd3-a1d3-3473-9004-18324d8b59fb"><strong>Human sounds</strong> (speech, crying, laughter, coughs, sneezes)</p></li><li local-id="2172b01c-0f73-3053-8d65-1196944b223f"><p local-id="76653d98-9d60-3c23-9810-73d75ec1e3fc"><strong>Animals</strong> (dog barks, cat meows, bird calls)</p></li><li local-id="e3ffef4d-3ac5-37be-88d6-b38d46d2c3a3"><p local-id="ac30cbf1-8af0-3680-b7e3-f48a20574296"><strong>Environments</strong> (thunder, rain, fire, sirens)</p></li><li local-id="300086da-8a30-3e9d-a476-62f6df215080"><p local-id="3032fab6-3ac2-370e-ac94-793934eeb37b"><strong>Musical instruments</strong> (drums, pianos, violins, cowbells — yes, really)</p></li></ul><p local-id="8693a167-6764-3e6a-9dbf-5fef22e458b6">You can use this classifier with zero training or dataset preparation. Just initialize the request:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let request = try SNClassifySoundRequest(classifierIdentifier: .version1)</pre>
+</div></div><p local-id="ef46374e-7200-3b67-8acd-919ca990acf1">Want to know what sounds are available? Easy:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">request.knownClassifications.forEach { print($0) }</pre>
+</div></div><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><p local-id="7ae34fb2-c9c6-3f9e-84aa-09ba0309dcdc">The built-in classifier’s labels are independent — not mutually exclusive. That means it can return <strong>multiple high-confidence results</strong> at once (e.g., <code>speech</code> and <code>music</code>), and their confidences don’t add up to 1.0.</p></div></div><p local-id="7a49b93a-6d5c-34e4-beb3-0208bb1ac4c1">And If you want to check the list in your Simulator:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import SoundAnalysis
+
+struct ContentView: View {
+    
+    var classifications: [String] = {
+        do {
+            return try SNClassifySoundRequest(classifierIdentifier: .version1).knownClassifications
+        } catch {
+            return []
+        }
+    }()
+    
+    var body: some View {
+        ScrollView {
+            ForEach(classifications, id: \\.self) { classification in
+                Text(classification)
+            }
+        }
+        .padding()
+    }
+}
+
+#Preview {
+    ContentView()
+}</pre>
+</div></div><p local-id="232cab74-bb48-32d3-a638-8fbe19266df5">As a result, you’ll see this:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="376" src="attachments/att1370980435_Captura%20de%20Tela%202025-07-14%20a_s%2014.18.46.png"></span><hr local-id="0137ff41-fe9f-3a54-9f93-f1a128f6a0df"/><h3 local-id="586a33e4-bbba-39c4-82b4-382c262532b6" id="SoundClassification-CustomClassifier(.mlmodel)">Custom Classifier (<code>.mlmodel</code>)</h3><p local-id="ab9c9dd6-42f2-33e8-b7bd-9308bc38c048">If your app needs to detect <strong>very specific</strong> audio types, like “espresso machine steaming” or “glass breaking”, you’ll want to train your own model using <strong>Create ML</strong>. That process is covered in the next article, but for now, you should know that integrating a custom model is just as simple:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let modelURL = Bundle.main.url(forResource: &quot;MyCustomClassifier&quot;, withExtension: &quot;mlmodelc&quot;)!
+let model = try MLModel(contentsOf: modelURL)
+let request = try SNClassifySoundRequest(mlModel: model)</pre>
+</div></div><p local-id="5442c0a6-dd34-333f-ba0a-dc933e2b6b03">This <code>SNClassifySoundRequest</code> works just like the built-in one: you pass it to an analyzer (streaming or file-based), and handle results via an observer.</p><hr local-id="f5504d60-8948-3ab4-817f-e6bf43e84dcb"/><h3 local-id="e2d9710e-c121-3364-8013-a887da1be86a" id="SoundClassification-WhentoUseEachOne">When to Use Each One</h3><div class="table-wrap"><table data-table-width="760.0" data-layout="default" data-local-id="d989e338-2735-432e-8b83-1fc6585938da" class="confluenceTable"><tbody><tr data-local-id="01e303e9-2eff-307a-ad81-d61a799e6863"><th data-local-id="f9f4ae44-887e-33c9-a396-b0216ca9d052" class="confluenceTh"><p local-id="b4e0eba9-d00c-3a34-930c-9868bb46190e">Use Case</p></th><th data-local-id="07c1529e-b024-3c4e-8146-87d211983525" class="confluenceTh"><p local-id="17820c86-d3ab-3457-bb80-5e05c569c4c2">Classifier</p></th></tr><tr data-local-id="c3f5d877-887f-3eeb-aeeb-57632420897d"><td data-local-id="961f95bf-10fb-304d-aabd-9657e30e5a74" class="confluenceTd"><p local-id="4087b41f-0522-3df0-97a9-fbf75f36157e">Rapid prototyping</p></td><td data-local-id="f0414bb5-534a-3225-9b00-8dcfc6748b6a" class="confluenceTd"><p local-id="e0d1ab5c-a5ed-3c29-9a18-0110504a79bf">Built-in (<code>.version1</code>)</p></td></tr><tr data-local-id="079a6165-614a-3317-9477-a6688440178f"><td data-local-id="d42a7ce3-6dee-3d83-a751-87c1f879dbf8" class="confluenceTd"><p local-id="cde5de5e-8e18-3f8c-a9d3-936f67b1254d">Recognizing common environmental sounds</p></td><td data-local-id="257549a6-461b-34aa-9eb3-e831f351f7f5" class="confluenceTd"><p local-id="3f905bf9-b18c-3c54-9024-4301c7df4b97">Built-in</p></td></tr><tr data-local-id="a5aabb08-a9c6-307f-a0a9-56b6408478f1"><td data-local-id="f7a19ec2-4768-3e27-a14b-be8e9a15ba92" class="confluenceTd"><p local-id="2ba22765-66c3-371b-8bf8-38f03ed7d4dc">App-specific or niche audio categories</p></td><td data-local-id="3ebe5bc4-34ca-330d-ad5d-15ddf94ecb48" class="confluenceTd"><p local-id="3e0ba39e-5917-30af-8fce-5506742acfbe">Custom (<code>.mlmodel</code>)</p></td></tr><tr data-local-id="76e352eb-c23c-3a44-b080-f792361ad5e6"><td data-local-id="dc61dd0f-313b-3019-8f4c-1021f9727d04" class="confluenceTd"><p local-id="62dfd914-b990-333b-8d17-60682d71b585">Medical, industrial, or educational apps</p></td><td data-local-id="0bf40ef9-128a-339c-b93b-9b0788e1a5bb" class="confluenceTd"><p local-id="2cf5e0dd-3f8e-3778-9b70-15dc52dd5b7a">Custom</p></td></tr><tr data-local-id="f911aac3-f9a8-33ad-8828-17a49a59c40e"><td data-local-id="6fdb979b-1b70-3227-90f7-011df1c29dcf" class="confluenceTd"><p local-id="a46fb686-ed68-3e73-aa2a-ed12a5f641c2">Avoiding training overhead</p></td><td data-local-id="3113534a-4c59-3b21-8ff3-4a74a6f876fb" class="confluenceTd"><p local-id="329a5a79-003f-3874-b542-11e1d0db2c5e">Built-in</p></td></tr></tbody></table></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="42c150de-5bdd-3eb3-b4f7-5a1ebc6f961a">Apple's built-in classifier is trained with <strong>Audio Feature Print</strong>, a powerful feature extractor that is now also used in your custom models. So when you train your own, you’re building on top of the same foundation.</p>
+</div></div><hr local-id="9fdecd6b-0425-3ff2-adfa-605c8708e6a2"/><p local-id="aeddc89d-30f3-329f-af36-e490c30997e2">With your classifier defined, you’re ready to actually <strong>use it</strong> — to pass audio through it, observe results, and transform your app into a perceptual system. In the next section, we’ll classify sound from a <strong>file</strong>, exploring offline analysis and timestamped results.</p><h3 local-id="0be8f124-19bd-3444-9eb9-3a3041352117" id="SoundClassification-File-BasedSoundClassification(Offline)">File-Based Sound Classification (Offline)</h3><p local-id="7c2c9fa7-4e1f-3fbe-b196-c9d0f0240ae4">Sometimes, your app doesn’t need to listen in real time, it needs to <em>analyze</em> a recording. Whether it’s reviewing a voice memo, scanning security footage, or detecting laughter in a podcast, <strong>file-based sound classification</strong> is your go-to approach.</p><p local-id="015cceb7-32ed-3d51-b516-f940a437f663">This method uses <code>SNAudioFileAnalyzer</code>, a class purpose-built to take a local audio file, analyze it with a sound classifier, and return <strong>timestamped results</strong>. It's fast, accurate, and doesn’t require microphone permissions, perfect for testing or post-processing.</p><p local-id="465fafab-c459-32d3-9195-8dfa93792456">Let’s break it down:</p><hr local-id="22e209b5-9a77-3b56-8a08-4a5a51ffb0d7"/><h3 local-id="9dc047f0-0c5c-37bd-8cc9-7e7a3dd07275" id="SoundClassification-LoadtheFileandCreatetheAnalyzer">Load the File and Create the Analyzer</h3><p local-id="a9a7f638-37aa-3246-96f9-da91d4ac8968">Make sure your audio file is packaged in your app bundle or accessible via file URL. Use <code>.wav</code>, <code>.m4a</code>, or <code>.mp3</code> formats for best results.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SoundAnalysis
+
+guard let fileURL = Bundle.main.url(forResource: &quot;storm&quot;, withExtension: &quot;mp3&quot;) else {
+    fatalError(&quot;Audio file not found&quot;)
+}
+
+let analyzer = try SNAudioFileAnalyzer(url: fileURL)</pre>
+</div></div><div class="panel" style="background-color: #EAE6FF;border-color: #998DD9;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="78b4a4d8-829c-3ed1-b97f-286d3e3ec85f">You can download and add this file to your Xcode on this Drive: <a class="external-link" href="https://drive.google.com/file/d/1hDt7Yg5jKo_Xf_5Sdd2jRtsEJvb64nsI/view?usp=sharing" rel="nofollow">StormSound</a> or add any other storm sound you want.</p>
+</div></div><hr local-id="f1e62569-b7fc-368a-98e9-ca447e0b2125"/><h3 local-id="fc014c3e-aa8e-3899-914b-da47d062face" id="SoundClassification-CreateaClassifySoundRequest">Create a Classify Sound Request</h3><p local-id="ca21f793-6f80-3f3d-bb99-d8e2d6521213">Choose between the <strong>built-in classifier</strong> or a <strong>custom model</strong>. Here's the built-in version:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let request = try SNClassifySoundRequest(classifierIdentifier: .version1)</pre>
+</div></div><hr local-id="86dd9a79-0d45-3f16-a3d1-acf3aa27499c"/><h3 local-id="7e17f516-5fc2-3dfb-be5d-aa8ecc20069a" id="SoundClassification-CreateanObservertoReceiveResults">Create an Observer to Receive Results</h3><p local-id="337f3013-95f3-3eb7-84f5-6071eb5f7cff">You’ll need to conform to <code>SNResultsObserving</code> and implement its core method:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">final class AudioFileObserver: NSObject, SNResultsObserving {
+    func request(_ request: SNRequest, didProduce result: SNResult) {
+        guard let classification = result as? SNClassificationResult,
+              let topResult = classification.classifications.first else { return }
+
+        let seconds = classification.timeRange.start.seconds
+        let confidence = Int(topResult.confidence * 100)
+
+        print(&quot;🕒 \\(String(format: &quot;%.2f&quot;, seconds))s → \\(topResult.identifier) (\\(confidence)% confidence)&quot;)
+    }
+
+    func requestDidComplete(_ request: SNRequest) {
+        print(&quot;✅ Analysis complete&quot;)
+    }
+
+    func request(_ request: SNRequest, didFailWithError error: Error) {
+        print(&quot;❌ Error: \\(error.localizedDescription)&quot;)
+    }
+}</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="a5564dd1-5f59-32d8-a8c9-c30385902af5"><code>SNClassificationResult</code> includes both a time range and an array of possible classifications. This is especially useful when multiple sounds occur in the same clip.</p>
+</div></div><hr local-id="ae9459e9-e9fa-38d4-bb05-68ba572bd823"/><h3 local-id="b38e4e7e-34dd-3174-bdc8-da5dcc7eb853" id="SoundClassification-AddtheRequestandStartAnalysis">Add the Request and Start Analysis</h3><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let observer = AudioFileObserver()
+try analyzer.add(request, withObserver: observer)
+
+// Analyze synchronously (don’t block the main thread in apps!)
+analyzer.analyze()</pre>
+</div></div><p local-id="af2971bf-8b6c-3b9d-b92c-f14d2c61e255">This will step through the audio file in <strong>windows</strong> (typically 1 second long), and call your observer with results for each window.</p><hr local-id="aa9ffa79-efa6-3fc5-a96e-cda9ded6b994"/><h3 local-id="4caf9455-8a6b-3445-86af-9b15c1d1b357" id="SoundClassification-ExampleOutput">Example Output</h3><p local-id="d3cacb65-b5a7-38e2-8172-153feab7206b">Here’s the kind of output you might see when classifying a storm recording:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">🕒 0.00s → water (61% confidence)
+🕒 6.00s → rain (55% confidence)
+🕒 22.50s → thunderstorm (71% confidence)
+🕒 40.50s → thunder (83% confidence)
+✅ Analysis complete</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="70a9a86b-3924-3b36-b062-f8b2b25ca81b">If you're building tagging tools or accessibility features, this output is gold. You can annotate an entire file with sound events, complete with timestamps and confidence.</p>
+</div></div><h3 local-id="164792e4-7813-39b7-951b-3eaedbcca90b" id="SoundClassification-ApplyingonSwiftUI">Applying on SwiftUI</h3><p local-id="fe6dca0e-4aa6-35a7-bef7-bf58e4f8009a">With a few changes to the code, you can make your <code>AudioFileObserver</code> observable in SwiftUI by applying the <code>@Observable</code> annotation like this:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Observable
+final class AudioFileObserver: NSObject, SNResultsObserving {
+    
+    var results: [String] = []
+    
+    func request(_ request: SNRequest, didProduce result: SNResult) {
+        guard let classification = result as? SNClassificationResult,
+              let topResult = classification.classifications.first else { return }
+
+        let seconds = classification.timeRange.start.seconds
+        let confidence = Int(topResult.confidence * 100)
+
+        withAnimation {
+            self.results.append(&quot;🕒 \\(String(format: &quot;%.2f&quot;, seconds))s → \\(topResult.identifier) (\\(confidence)% confidence)&quot;)
+        }
+    }
+
+    func requestDidComplete(_ request: SNRequest) {
+        withAnimation {
+            self.results.append(&quot;✅ Analysis complete&quot;)
+        }
+    }
+
+    func request(_ request: SNRequest, didFailWithError error: Error) {
+        withAnimation {
+            self.results.append(&quot;❌ Error: \\(error.localizedDescription)&quot;)
+        }
+    }
+}</pre>
+</div></div><p local-id="4e0c6b6c-90fa-36a1-8538-f5a45bf07ca7">To finish, we just need to fetch our sound file and add a butto to analyze it in our <code>ContentView</code> :</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import SwiftUI
+import SoundAnalysis
+
+let fileURL = Bundle.main.url(forResource: &quot;storm&quot;, withExtension: &quot;mp3&quot;)!
+
+struct ContentView: View {
+    
+    let observer = AudioFileObserver()
+    @State var analyzer: SNAudioFileAnalyzer = try! SNAudioFileAnalyzer(url: fileURL)
+    let request = try! SNClassifySoundRequest(classifierIdentifier: .version1)
+    
+    var body: some View {
+        VStack {
+            ForEach(observer.results, id: \\.self) { result in
+                Text(result)
+            }
+            Spacer()
+            Button(&quot;Analyze&quot;) {
+                try! analyzer.add(request, withObserver: observer)
+                analyzer.analyze()
+            }
+        }
+        .padding()
+    }
+}
+
+#Preview {
+    ContentView()
+}</pre>
+</div></div><p local-id="3ab28dda-d2da-303c-b6e3-1670feb87440">As a result, you’ll get this when running on your simulator:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="375" src="attachments/att1370980432_Captura%20de%20Tela%202025-07-14%20a_s%2014.51.06.png"></span><hr local-id="2e4c61c2-12b0-3071-9d82-1281555a934f"/><div class="confluence-information-macro confluence-information-macro-information"><span class="aui-icon aui-icon-small aui-iconfont-info confluence-information-macro-icon"></span><div class="confluence-information-macro-body"><h2 local-id="08b35181-76f6-3781-ae63-f0b53b61fdfb" id="SoundClassification-Tips">Tips</h2><ul local-id="4d74a76a-3d30-350f-8b15-a874685a2b26"><li local-id="b42b141c-5858-3abf-acb1-e8bdd1b75bb1"><p local-id="67cfe813-e344-339f-9bbc-c441579d76aa">Don’t run <code>.analyze()</code> on the <strong>main thread</strong> in production, as it’s synchronous and may freeze your UI.</p></li><li local-id="f817e3a2-1889-3198-ad33-004bac68f3f7"><p local-id="f452a501-9fd3-3b82-937e-d1058dfc8618">If you want to extract only a specific sound (e.g., “cowbell”), you can filter results inside your observer.</p></li><li local-id="a616048b-6264-3c56-b577-d60e00219460"><p local-id="98ca6a1c-a751-3d00-a718-abffc342b379">Need more precise timing? Adjust the window duration (more on that in an upcoming section).</p></li></ul></div></div><hr local-id="3c87a0e7-7296-3e5b-86bb-df7bc89116a2"/><p local-id="3c3ac008-ce5e-3b70-b425-139eb286bd23">With offline classification working, you now have a powerful tool to review and annotate sound data. But what if your app needs to listen <em>live,</em> and respond in real time to audio events?</p><p local-id="223d482a-cc82-3454-a1b6-cbabee172fa5">Let’s level up and build a <strong>streaming sound analyzer</strong> using the microphone.</p><h3 local-id="0e1a06c0-0ade-3b23-829c-6c63ad2c2988" id="SoundClassification-Real-TimeSoundClassification(Streaming)">Real-Time Sound Classification (Streaming)</h3><p local-id="b4488328-abd9-3ee8-81ce-621ed4735be4">Offline classification is powerful, but sometimes it’s not enough. You may want your app to react the moment a door slams, a siren blares, or someone coughs. That’s where <strong>real-time sound classification</strong> comes in.</p><p local-id="db415e4c-31f7-3e34-8458-6e18fd20b2b2">Using <code>AVAudioEngine</code> and <code>SNAudioStreamAnalyzer</code>, your app can tap into the microphone, analyze incoming audio on the fly, and respond immediately — all while preserving user privacy by processing everything on-device.</p><p local-id="b9b9e0f3-862f-30f6-94c0-27a7739c0539">Let’s walk through how to make it happen:</p><hr local-id="fc8d4932-e96c-3bf9-889d-cf60b510fc64"/><h3 local-id="9490c717-8bea-396a-a37c-0833141bf248" id="SoundClassification-AddPermissions">Add Permissions</h3><p local-id="af88edfa-3a93-3b7d-b3dd-cec9834b24a1">Before proceeding, it's important to ensure the necessary permissions are set. In this case, you'll need to add the <code>NSMicrophoneUsageDescription</code> key to your <strong>Info.plist</strong> file. This key, also known as <strong>Privacy - Microphone Usage Description</strong>, is required to request access to the device's microphone.</p><p local-id="7f337435-47ac-3073-8df6-874be5dd933d">Add a brief message explaining why your app needs microphone access. This will be displayed to the user in the system prompt. Here's an example of how it should look:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" width="760" src="attachments/att1370980429_Captura%20de%20Tela%202025-07-15%20a_s%2014.53.16.png"></span><hr local-id="f8a5e69d-ec87-3e48-9849-3d8ce8c1b1c5"/><h3 local-id="0f8f3a2f-56d6-3f84-90f9-7e967e139c43" id="SoundClassification-SetUptheAudioEngineandSession">Set Up the Audio Engine and Session</h3><p local-id="3990d274-85d8-3e95-a377-f3c4ad556a13">To capture microphone input, we first need to configure an <code>AVAudioEngine</code> and request microphone permission. Make sure to also activate the appropriate <code>AVAudioSession</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let audioEngine = AVAudioEngine()
+let audioSession = AVAudioSession.sharedInstance()
+
+try audioSession.setCategory(.record, mode: .default)
+try audioSession.setActive(true)</pre>
+</div></div><p local-id="d8ed3802-c2fb-3a7c-9c19-8690759918e0">This sets up your app to record audio from the microphone.</p><hr local-id="5d845807-e817-36be-9ee2-9bad72581a8c"/><h3 local-id="1dce1526-1e58-3d5c-92a5-9fc3a1245b7b" id="SoundClassification-InstallaTapandAnalyze">Install a Tap and Analyze</h3><p local-id="38fcfb23-a680-34c3-b6c9-a45cac26c208">Once permission is granted and the session is active, we install a <em>tap</em> on the input node to intercept audio buffers and feed them into the stream analyzer in real time:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let inputNode = audioEngine.inputNode
+let inputFormat = inputNode.inputFormat(forBus: 0)
+
+let streamAnalyzer = SNAudioStreamAnalyzer(format: inputFormat)
+let request = try SNClassifySoundRequest(classifierIdentifier: .version1)
+try streamAnalyzer.add(request, withObserver: observer)
+
+var currentFramePosition: AVAudioFramePosition = 0
+inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, _ in
+    streamAnalyzer.analyze(buffer, atAudioFramePosition: currentFramePosition)
+    currentFramePosition += AVAudioFramePosition(buffer.frameLength)
+}</pre>
+</div></div><p local-id="add3d47d-526f-3a5a-9bb6-d0cfe33883f2">Finally, start the engine:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">try audioEngine.start()
+print(&quot;🎙 Listening...&quot;)</pre>
+</div></div><hr local-id="8b2e08a8-339b-3a42-b967-ba9714ec9b37"/><h3 local-id="c8182a41-c0ba-3378-925a-0c12714c9b65" id="SoundClassification-DefineaReal-TimeObserver">Define a Real-Time Observer</h3><p local-id="192c672f-37b8-3dae-89d1-ac867824e042">Your observer receives live results from the classifier and stores them as user-facing strings, perfect for displaying in SwiftUI:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Observable
+final class LiveSoundObserver: NSObject, SNResultsObserving {
+    var results: [String] = []
+
+    func request(_ request: SNRequest, didProduce result: SNResult) {
+        guard let classification = result as? SNClassificationResult,
+              let top = classification.classifications.first else { return }
+
+        let confidence = Int(top.confidence * 100)
+        let seconds = classification.timeRange.start.seconds
+        results.append(&quot;🔊 \\(String(format: &quot;%.2f&quot;, seconds))s → \\(top.identifier) (\\(confidence)% confidence)&quot;)
+    }
+
+    func requestDidComplete(_ request: SNRequest) {
+        results.append(&quot;✅ Live analysis stopped&quot;)
+    }
+
+    func request(_ request: SNRequest, didFailWithError error: Error) {
+        results.append(&quot;❌ Error: \\(error.localizedDescription)&quot;)
+    }
+}</pre>
+</div></div><hr local-id="e9df3419-ca26-3091-99ac-23a11a1f8505"/><h3 local-id="37a3f97c-14b1-3c84-bf3e-0eeef56a8ca7" id="SoundClassification-BindtheClassifiertoSwiftUI">Bind the Classifier to SwiftUI</h3><p local-id="eed27c8f-5ec2-3111-9672-d8248ba0ffb1">Your <code>SoundClassifier</code> class wraps everything: the engine, session, analyzer, and observer. You can start or stop it from the UI:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">@Observable
+final class SoundClassifier {
+    private var audioEngine: AVAudioEngine?
+    private var streamAnalyzer: SNAudioStreamAnalyzer?
+    let observer = LiveSoundObserver()
+
+    func start() {
+        AVCaptureDevice.requestAccess(for: .audio) { granted in
+            print(&quot;🎤 Microphone access: \\(granted)&quot;)
+        }
+
+        let audioEngine = AVAudioEngine()
+        let audioSession = AVAudioSession.sharedInstance()
+
+        do {
+            try audioSession.setCategory(.record, mode: .default)
+            try audioSession.setActive(true)
+        } catch {
+            print(&quot;❌ Failed to configure session: \\(error)&quot;)
+            return
+        }
+
+        let inputNode = audioEngine.inputNode
+        let inputFormat = inputNode.inputFormat(forBus: 0)
+
+        let streamAnalyzer = SNAudioStreamAnalyzer(format: inputFormat)
+        let request = try! SNClassifySoundRequest(classifierIdentifier: .version1)
+
+        do {
+            try streamAnalyzer.add(request, withObserver: observer)
+        } catch {
+            print(&quot;❌ Failed to add observer: \\(error)&quot;)
+        }
+
+        var currentFramePosition: AVAudioFramePosition = 0
+        inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { buffer, _ in
+            streamAnalyzer.analyze(buffer, atAudioFramePosition: currentFramePosition)
+            currentFramePosition += AVAudioFramePosition(buffer.frameLength)
+        }
+
+        do {
+            try audioEngine.start()
+            print(&quot;🎙 Listening...&quot;)
+        } catch {
+            print(&quot;❌ Engine failed to start: \\(error)&quot;)
+        }
+
+        self.audioEngine = audioEngine
+        self.streamAnalyzer = streamAnalyzer
+    }
+
+    func stop() {
+        audioEngine?.stop()
+        audioEngine?.inputNode.removeTap(onBus: 0)
+        audioEngine = nil
+        streamAnalyzer = nil
+        print(&quot;🛑 Stopped&quot;)
+    }
+}</pre>
+</div></div><hr local-id="227c69e4-dbca-32e2-b7f3-7dd647115b8c"/><h3 local-id="5aed5b80-075a-36c3-b194-8038927b19e0" id="SoundClassification-ShowResultsinSwiftUI">Show Results in SwiftUI</h3><p local-id="a790bd73-4780-37aa-b0bb-bb1b82bb4f97">You can now plug everything into your <code>ContentView</code> and trigger classification with a button:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">struct ContentView: View {
+    @State private var classifier = SoundClassifier()
+
+    var body: some View {
+        VStack {
+            ForEach(classifier.observer.results, id: \\.self) { result in
+                Text(result).font(.caption)
+            }
+            Spacer()
+            Button(&quot;Analyze&quot;) {
+                classifier.stop()
+                classifier.start()
+            }
+        }
+        .padding()
+        .task {
+            classifier.start()
+        }
+    }
+}</pre>
+</div></div><p local-id="8ce43cd7-5643-3ca9-9df7-8ae7f4581afc">As a result, we got:</p><span class="confluence-embedded-file-wrapper image-center-wrapper confluence-embedded-manual-size"><img class="confluence-embedded-image image-center" alt="sc.mov" width="760" src="attachments/att1370980426_sc.mov"></span><hr local-id="47d40119-fb17-3017-8174-d957b62df1eb"/><h3 local-id="89f2a0da-326c-39c3-b964-b70d4551b00b" id="SoundClassification-AdjustingWindowDuration">Adjusting Window Duration</h3><p local-id="af1fb4b9-ea94-3c8a-afde-ae3f9f200468">To tune the classifier's sensitivity and latency, change the <code>windowDuration</code>:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">request.windowDuration = CMTime(seconds: 0.5, preferredTimescale: 48000)</pre>
+</div></div><div class="table-wrap"><table data-table-width="760.0" data-layout="default" data-local-id="af9dcbfe-6d80-4075-a388-52f0efca500d" class="confluenceTable"><tbody><tr data-local-id="e2ad0209-4797-3427-a168-dde427a60242"><th data-local-id="4985c8ce-90d2-3018-acef-f63dac85abda" class="confluenceTh"><p local-id="6dd293f8-37eb-3465-9089-2c4931e11052">Duration</p></th><th data-local-id="32ee4ce7-a24c-3d3c-b5a4-d34f5b17d8c4" class="confluenceTh"><p local-id="c4f746d5-ab26-3fd9-b7d4-27a26c566794">Best for…</p></th></tr><tr data-local-id="d3400e95-1a9b-3ac9-825b-e04b9f741961"><td data-local-id="494272bc-707d-3bdc-8498-76c20d64e941" class="confluenceTd"><p local-id="47d04867-528b-3992-b5d3-a39f9198db4d"><code>0.5s</code></p></td><td data-local-id="36e7424d-3327-308e-bfe4-b4c9fc6ba976" class="confluenceTd"><p local-id="da263368-57fa-30aa-923e-5e3b5044bd11">Quick sounds (claps, taps)</p></td></tr><tr data-local-id="b6e7d96d-2608-330a-8c33-04c59b39e6e5"><td data-local-id="ff6ded80-5967-3ced-81bd-894a46e58857" class="confluenceTd"><p local-id="376d0165-0e03-3873-ac29-2fff4ac06e30"><code>1–2s</code></p></td><td data-local-id="003bdb3d-3429-3e5b-92e9-aff50626d05c" class="confluenceTd"><p local-id="2bf8a465-4c56-3a9a-b97f-2767992a11f1">Speech, laughs, coughs</p></td></tr><tr data-local-id="3bd68e10-1908-3f74-92b8-3ce7048a76c1"><td data-local-id="41ccdf83-91d1-387f-8cbf-613dd37beb3e" class="confluenceTd"><p local-id="68aabd6e-f1e3-30f4-91de-b1105b412c90"><code>&gt;3s</code></p></td><td data-local-id="c1102676-269d-3e47-9abc-18a421548d82" class="confluenceTd"><p local-id="921b54c3-4863-3581-86db-9f1f06b6f837">Ambient noise, long sirens</p></td></tr></tbody></table></div><p local-id="9f4ed986-7b90-3b5e-a238-555606fe6822">You can check supported durations with:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">let supported = request.windowDurationConstraint</pre>
+</div></div><hr local-id="f9df8687-1587-39d7-9848-e61721aa1495"/><h3 local-id="f69b1e11-e61a-3f9b-ab4f-4bea946e53ec" id="SoundClassification-ExampleOutput.1">Example Output</h3><p local-id="a7f19c35-7078-3531-8b02-cf820c8312fa">Here's what you might see in your app’s console or UI:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">🔊 0.50s → speech (95% confidence)
+🔊 1.00s → laughter (88% confidence)
+🔊 2.00s → bark (70% confidence)</pre>
+</div></div><hr local-id="b8864c55-9b18-3bbe-a49d-b44da72e87ac"/><h3 local-id="6884a1d0-fcb8-3cbb-be2a-56eae5d87dd2" id="SoundClassification-UsingConfidenceThresholds">Using Confidence Thresholds</h3><p local-id="dce234dc-5ea5-3d3a-8d4d-da6c26ec6f54">To avoid false positives or UI flickering, filter results based on confidence:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">if top.confidence &gt; 0.7 {
+    // Update UI or trigger logic
+}</pre>
+</div></div><div class="panel" style="background-color: #E6FCFF;border-width: 1px;"><div class="panelContent" style="background-color: #E6FCFF;">
+<p local-id="13a23fa9-ecd1-3508-b231-5f34eff591ec">Unlike custom Core ML classifiers, <strong>built-in classifier confidences are independent</strong>. Don’t compare one label’s score against another, compare each against its own threshold.</p>
+</div></div><hr local-id="22205a55-d73f-3d64-8d24-f7de8b80fa46"/><h3 local-id="d1964782-eaa4-3ff8-98f4-2c7a48bffa23" id="SoundClassification-CleaningUp">Cleaning Up</h3><p local-id="0706e2f0-1328-36ad-9e2e-1c3f94ad7c8e">Remember to always clean up by stopping the audio:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence"> classifier.stop()</pre>
+</div></div><hr local-id="bab9fbc9-ccdf-39b3-8977-1a3d3a34541c"/><p local-id="79ea292e-f680-39ec-9d3f-37f793483f99">By now, your app can do something few others can: not just hear sound, but <strong>understand it</strong>.</p><p local-id="7824fa4d-137a-34f3-acc1-1cf814a32929">We started with the built-in power of Apple’s Sound Analysis framework, using <code>SNAudioFileAnalyzer</code> to process recorded audio and <code>SNAudioStreamAnalyzer</code> to classify sound in real time. With just a few lines of Swift, your app can identify sirens, barking dogs, or even laughter — giving users smarter, more intuitive experiences.</p><p local-id="bc0254ed-ebed-3511-be1c-829a03f6a8b9">But more importantly, you’ve learned that machine listening isn’t just a novelty, but a foundation. A bridge between the real world and digital interaction. And with the flexibility of this framework, you’re not stuck with general-purpose models. You can <strong>teach your app to recognize anything</strong>: espresso machines, guitar riffs, industrial beeps, even your pet’s signature bark.</p><p local-id="2e89392c-08f6-3314-b3fb-6da95e3a2680">That’s the true power of sound classification.</p><p local-id="aab68168-8689-39a1-9176-3f80f04e89f4">So far, you’ve worked with <strong>pre-trained models</strong>. They’re powerful, but limited to what Apple thinks your app needs. But what if your app listens for something <em>entirely new,</em> a signature sound that only your users encounter?</p><p local-id="a1417bbd-aa71-3500-ab7b-97d272235606">In the next article, we’ll show you how to <strong>train your own sound classifier</strong> using Apple’s Create ML. From designing your dataset to exporting a <code>.mlmodel</code> ready for Swift integration, we’ll walk you through everything you need to create a listening experience that’s uniquely yours.</p><h2>Attachments</h2><ul><li><a href="attachments/att1370980426_sc.mov">sc.mov</a></li><li><a href="attachments/att1370980429_Captura%20de%20Tela%202025-07-15%20a_s%2014.53.16.png">Captura de Tela 2025-07-15 às 14.53.16.png</a></li><li><a href="attachments/att1370980432_Captura%20de%20Tela%202025-07-14%20a_s%2014.51.06.png">Captura de Tela 2025-07-14 às 14.51.06.png</a></li><li><a href="attachments/att1370980435_Captura%20de%20Tela%202025-07-14%20a_s%2014.18.46.png">Captura de Tela 2025-07-14 às 14.18.46.png</a></li></ul>

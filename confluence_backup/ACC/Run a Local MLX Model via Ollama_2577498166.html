@@ -1,0 +1,115 @@
+<meta charset="utf-8"><h1>Run a Local MLX Model via Ollama</h1>
+<p local-id="b3fe08b007b0">While Claude Code provides an exceptional autonomous agentic experience, relying entirely on external cloud APIs can quickly become costly during intense and long development sessions. Running your models locally on your machine eliminates API costs, guarantees total code privacy, and allows you to build, test, and iterate projects entirely offline on your own hardware.</p><p local-id="4b9d6d55cbd8">This guide covers how to route the Claude Code coding agent to a local MLX LLM model running inside Ollama on Apple Silicon.</p><h2 local-id="ff92f3250069" id="RunaLocalMLXModelviaOllama-Installation&amp;InitialSetup">Installation &amp; Initial Setup</h2><h3 local-id="489fbe2320ce" id="RunaLocalMLXModelviaOllama-Step1:InstallandInitializeClaudeCode">Step 1: Install and Initialize Claude Code</h3><p local-id="2abd01c47bb1">Claude Code is an Agentic Coding command-line tool developed by Anthropic. Unlike standard chat interfaces, it can autonomously navigate your system files, read and write code, execute terminal commands, and systematically debug errors directly within your local repositories.</p><p local-id="66f21024b4db"><strong>Open a terminal</strong>: Press <strong>Cmd + Space</strong> to open Spotlight Search, type <strong>Terminal</strong>, and press <strong>Enter</strong>. A window will appear with a blinking cursor, this is where you type commands.</p><p local-id="d0a463cfa083">Copy and paste the following command into your terminal to install Claude Code:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">curl -fsSL https://claude.ai/install.sh | bash</pre>
+</div></div><p local-id="a07708fc7e2e">To verify the installation and ensure Claude Code was installed correctly, run:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">claude</pre>
+</div></div><p local-id="c6ae571afe38">By default, Claude Code tries to communicate with external Anthropic cloud infrastructure (requiring an API key or authentication). Since our goal is to build a fully private and offline environment, exit Claude Code by typing:</p><div class="panel" style="background-color: #FFBDAD;border-width: 1px;"><div class="panelContent" style="background-color: #FFBDAD;">
+<p local-id="45b92085789f">Type <strong>exit</strong> or press <strong>Ctrl + D </strong>(twice)<strong> </strong>to leave Claude Code.</p>
+</div></div><div class="panel" style="background-color: #EAE6FF;border-color: #998DD9;border-width: 1px;"><div class="panelContent" style="background-color: #EAE6FF;">
+<p local-id="1e636e7f7140">If the `claude` command is still unrecognized after a successful installation message, restart your terminal or source your config file (e.g., `source ~/.zshrc`) to refresh your environment PATH variables.</p>
+</div></div><h3 local-id="49508e3c490d" id="RunaLocalMLXModelviaOllama-Step2:InstallOllama">Step 2: Install Ollama</h3><p local-id="9c38ded97731">Ollama serves as the local engine that hosts and executes machine learning weights natively on your hardware. You can perform the installation in one of two ways:</p><p local-id="f6cee149854a">Copy and paste the following command into your terminal to install Ollama:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">curl -fsSL https://ollama.com/install.sh | sh</pre>
+</div></div><h2 local-id="c0e270f79e5a" id="RunaLocalMLXModelviaOllama-ModelSelection&amp;Deployment">Model Selection &amp; Deployment</h2><h3 local-id="b136a937424b" id="RunaLocalMLXModelviaOllama-Step3:DiscoveringandSelectingModels">Step 3: Discovering and Selecting Models</h3><p local-id="bb140682a34c">Ollama supports a vast library of open source models optimized for different use cases. You can explore the complete catalog of available code and language engines at <a class="external-link" href="https://ollama.com/search" rel="nofollow">ollama.com/search</a>.</p><p local-id="1cb50690cf73">For local code development on Apple Silicon, we will use Alibaba's Qwen model, specifically the 9-billion parameter variant compiled for the MLX hardware library. This is a smaller, optimized version designed to run efficiently locally, since larger models require more GPU VRAM. </p><p local-id="6718ec97359a">The specific identifier for our local model is: <a class="external-link" href="https://ollama.com/library/qwen3.5:9b-mlx" rel="nofollow"><strong>qwen3.5:9b-mlx</strong></a></p><blockquote local-id="6ba419f290a5"><p local-id="74a90aced6bb"><strong>Note:</strong> Ollama's MLX backend needs 32 GB or more of unified memory. Below that, it falls back to llama.cpp Metal silently, so you may not actually be running MLX. See <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2578874407/Routing+Claude+Code+to+a+Local+MLX+Model+on+Apple+Silicon" data-linked-resource-id="2578874407" data-linked-resource-version="2" data-linked-resource-type="page">Routing Claude Code to a Local MLX Model</a> for the full comparison of local MLX runtimes.</p></blockquote><h2 local-id="5832f5eda2f7" id="RunaLocalMLXModelviaOllama-ConnectingClaudeCodetoyourLocalMLXLLMModel">Connecting Claude Code to your Local MLX LLM Model</h2><p local-id="4ce06fa865cf">To download and run the model, execute the following command:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">ollama launch claude --model qwen3.5:9b-mlx</pre>
+</div></div><p local-id="d0aa4b64b714">If the model has not been downloaded yet, Ollama will start downloading it automatically. Once the download is complete, Claude Code will launch automatically and you can start interacting with the local model right away.</p><blockquote local-id="fd02bae61e77"><p local-id="5a6caf3940c3">Beware that local LLM models stored on your local drive usually consume multiple gigabytes of disk. The larger the models the more disk space is needed. As you experiment with different models remember to delete unused models.</p></blockquote><h3 local-id="2fc960fee870" id="RunaLocalMLXModelviaOllama-ConfirmDownload">Confirm Download</h3><p local-id="4487c7c1ab57">Ollama will ask if you want to download the model. Select <strong>Yes</strong> to begin:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">(base) Dev@macbook ~ % ollama launch claude --model qwen3.5:9b-mlx
+Download qwen3.5:9b-mlx?
+
+  Yes    No
+
+←/→ navigate • enter confirm • esc cancel</pre>
+</div></div><h3 local-id="521a4e2c6311" id="RunaLocalMLXModelviaOllama-ModelDownloadingProgress">Model Downloading Progress</h3><p local-id="5d2f1f06ec11">Below is the progress verification display as the terminal streams and unpacks the local model database directly onto your system:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">(base) Dev@macbook ~ % ollama launch claude --model qwen3.5:9b-mlx
+
+pulling manifest
+pulling model:  62% ██████████████████░░░░░░░░░░  5.5 GB/8.9 GB   98 MB/s   34s</pre>
+</div></div><h3 local-id="a481115e628d" id="RunaLocalMLXModelviaOllama-DirectoryTrustVerification">Directory Trust Verification</h3><p local-id="10ad75b6f693">After downloading the model layers, Claude Code will ask if you trust the current directory. Select yes to continue:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">(base) Dev@macbook ~ % ollama launch claude --model qwen3.5:9b-mlx
+
+pulling manifest
+pulling model: 100% ████████████████████████████  8.9 GB
+writing manifest
+success
+
+Accessing workspace:
+
+/Users/Dev
+
+Quick safety check: Is this a project you created or one you trust? (Like your own
+code, a well-known open source project, or work from your team). If not, take a
+moment to review what&#39;s in this folder first.
+
+Claude Code&#39;ll be able to read, edit, and execute files here.
+
+Security guide
+
+❯ 1. Yes, I trust this folder
+  2. No, exit
+
+Enter to confirm · Esc to cancel</pre>
+</div></div><h3 local-id="c1b7116bba5e" id="RunaLocalMLXModelviaOllama-VerifyingActiveModelStatus">Verifying Active Model Status</h3><p local-id="4f417326d7ca">Inside Claude Code, you can verify that the local model is correctly connected. Execute the <span style="background-color: rgb(223,216,253);">/model</span> command to ensure it is using your downloaded model:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">(base) Dev@macbook Desktop % ollama launch claude --model qwen3.5:9b-mlx
+
+╭─ Claude Code v2.1.146 ──────────────┬──────────────────────────────────────────╮
+│        Welcome back Dev!            │  Tips for getting started                │
+│                                     │  Run /init to create a CLAUDE.md file    │
+│              [ ▪▪ ]                 │  with instructions for Claude            │
+│                                     │                                          │
+│  qwen3.5:9b-mlx with high effo…     │  What&#39;s new                              │
+│  · API Usage Billing · Forlex       │  Renamed `/simplify` to `/code-review`   │
+│                                     │  Auto mode no longer suppresses          │
+│              ~/Desktop              │  `AskUserQuestion` when…                 │
+│                                     │  Fixed Windows PowerShell tool failing   │
+│                                     │  /release-notes for more                 │
+╰─────────────────────────────────────┴──────────────────────────────────────────╯
+
+❯ /model
+
+Select model
+Switch between Claude models. Applies to this session only. For other/previous
+model names, specify with --model.
+
+  1. Default (recommended)  Use the default model (currently qwen3.5:9b-mlx[1m]) · $5/$25 per Mtok
+  2. qwen3.5:9b-mlx         Custom Opus model
+  3. qwen3.5:9b-mlx         Custom Sonnet model
+  4. qwen3.5:9b-mlx         Custom Haiku model
+❯ 5. qwen3.5:9b-mlx ✔       Custom model
+
+● High effort (default) ←/→ to adjust
+
+Use /fast to turn on Fast mode (Opus 4.7).
+
+Enter to confirm · d to set as default for new sessions · Esc to cancel</pre>
+</div></div><h2 local-id="452ad908745b" id="RunaLocalMLXModelviaOllama-RunningYourFirstTask">Running Your First Task</h2><p local-id="6a1d87d799b9">Now that Claude Code is running on your local model, ask it to generate some code to test it out.</p><p local-id="79097663902b">Inside Claude Code, enter:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">Write a Swift hello world code, and run it.</pre>
+</div></div><h3 local-id="a4b82f46f25a" id="RunaLocalMLXModelviaOllama-CodeGeneration">Code Generation</h3><p local-id="6cba8a967f02">Claude Code will write the code, create the necessary files, and run them for you:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: plain; gutter: false; theme: Confluence" data-theme="Confluence">❯ /model
+  └ Set model to qwen3.5:9b-mlx for this session
+
+❯ Write a Swift hello world code, and run it
+
+● I&#39;ll create a Swift &quot;Hello, World!&quot; program and run it for you.
+
+● Bash(swift --version 2&gt;&amp;1)
+  └ swift-driver version: 1.148.6 Apple Swift version 6.3.2 (swiftlang-6.3.2.1.108 clang-2100.1.1.101)
+    Target: arm64-apple-macosx26.0
+
+● Swift is available. Now let me write and run a Swift hello world program:
+
+● Bash(echo &#39;print(&quot;Hello, World!&quot;)&#39; &gt; HelloWorld.swift)
+  └ (No output)
+
+● Bash(swift HelloWorld.swift)
+  └ Hello, World!
+
+● Done! I created a Swift hello world program (HelloWorld.swift) and ran it
+  successfully. The program printed &quot;Hello, World!&quot; to the console.
+
+✳ Crunched for 33s</pre>
+</div></div><h3 local-id="0c8046edfcb2" id="RunaLocalMLXModelviaOllama-RunningtheFileDirectly">Running the File Directly</h3><p local-id="ccb400363562">After exiting Claude Code, you can confirm the file was created and run it directly in your terminal:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: bash; gutter: false; theme: Confluence" data-theme="Confluence">(base) Dev@macbook Desktop % ls
+HelloWorld.swift
+(base) Dev@macbook Desktop % swift HelloWorld.swift
+Hello, World!
+(base) Dev@macbook Desktop %</pre>
+</div></div><p local-id="3b0fb828132f">The output <span style="background-color: rgb(223,216,253);">Hello, World!</span> confirms everything is working, the model ran entirely on your machine, the file was created locally, and you can execute it anytime without any internet connection or API key.</p><p local-id="857ae203fcf7">You now have a fully local AI development environment running on your Mac. From here, you can ask Claude Code to help you build, debug, and run any project, completely offline, privately, and at no cost.</p><h2 local-id="f867ff25fe81" id="RunaLocalMLXModelviaOllama-Goodpractices">Good practices</h2><ul local-id="300859c4c858"><li local-id="9b16d7199fe8"><p local-id="604329c45367">Verify each install step before moving on. Run the check command and confirm the expected terminal output rather than assuming success.</p></li><li local-id="96624e3d8d26"><p local-id="4161bebb9955">Restart the terminal or source your shell config if a freshly installed command is not yet recognized, instead of assuming the install failed.</p></li><li local-id="0cd619165133"><p local-id="61fa86a13dc9">Check your unified memory against the 32 GB floor before picking a model. Below that, Ollama's MLX backend falls back to llama.cpp Metal silently, so you may not actually be running MLX.</p></li><li local-id="5679f488d4fa"><p local-id="a32b59c14572">Watch disk usage. Local model weights consume multiple gigabytes each, and unused models should be deleted rather than left to accumulate.</p></li><li local-id="22dce4910557"><p local-id="be6349cc285f">Confirm the active model inside the session, for example with the <code>/model</code> command, rather than assuming the download and connection worked.</p></li><li local-id="da1375d268c0"><p local-id="940f3191f6d6">Test with a small, real task before trusting the setup. Generating and running a simple file end to end confirms the whole chain works with no network.</p></li></ul><h2 local-id="cd9108bed394" id="RunaLocalMLXModelviaOllama-References">References</h2><ul local-id="3255bd716f9f"><li local-id="eaeb2392b393"><p local-id="e941b7ad9234">Qwen 9B MLX Model — <a class="external-link" href="https://ollama.com/library/qwen3.5:9b-mlx" rel="nofollow">https://ollama.com/library/qwen3.5:9b-mlx</a></p></li></ul><ul local-id="4c9d65ce977c"><li local-id="6217178465b4"><p local-id="a3db38b0b8bd">Ollama (Download for Mac) — <a class="external-link" href="https://ollama.com/download/mac" rel="nofollow">https://ollama.com/download/mac</a></p></li><li local-id="58f5ff70682b"><p local-id="03e2ef8d3525">Ollama Blog (MLX) — <a class="external-link" href="https://ollama.com/blog/mlx" rel="nofollow">https://ollama.com/blog/mlx</a></p></li></ul><ul local-id="00b3f339a8e2"><li local-id="d4138e18a391"><p local-id="5b5d17a93e11">Ollama Docs (Claude Code integration) — <a class="external-link" href="https://docs.ollama.com/integrations/claude-code" rel="nofollow">https://docs.ollama.com/integrations/claude-code</a></p></li></ul><ul local-id="a82ada7b7524"><li local-id="6d22c19852ed"><p local-id="93fa2dc4d3fb">Anthropic Claude Code Docs (Installation guide) — <a class="external-link" href="https://code.claude.com/docs/en/terminal-guide#macos-and-linux" rel="nofollow">https://code.claude.com/docs/en/terminal-guide#macos-and-linux</a></p></li></ul><ul local-id="d6e42554a3fb"><li local-id="2abe7b6605a1"><p local-id="bb2824fa5043">Ollama Model Library — <a class="external-link" href="https://ollama.com/search" rel="nofollow">https://ollama.com/search</a></p></li></ul><h2>Attachments</h2><ul><li><a href="attachments/att2576744464_Tutorial.md">Tutorial.md</a></li><li><a href="attachments/att2576810054_Foto3-20260525-013758.png">Foto3-20260525-013758.png</a></li><li><a href="attachments/att2577039419_Foto4-20260525-012523.png">Foto4-20260525-012523.png</a></li><li><a href="attachments/att2577235999_Foto5-20260524-222527.png">Foto5-20260524-222527.png</a></li><li><a href="attachments/att2577596441_welcomeCC-20260525-012408.png">welcomeCC-20260525-012408.png</a></li><li><a href="attachments/att2577760309_Foto2-20260525-012446.png">Foto2-20260525-012446.png</a></li><li><a href="attachments/att2577924112_Foto6-20260525-014652.png">Foto6-20260525-014652.png</a></li><li><a href="attachments/att2579005441_Foto1-20260525-012229.png">Foto1-20260525-012229.png</a></li></ul>

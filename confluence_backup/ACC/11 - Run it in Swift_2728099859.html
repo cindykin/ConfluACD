@@ -1,0 +1,473 @@
+<meta charset="utf-8"><h1>11 - Run it in Swift</h1>
+<div class="contentLayout2">
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<div class="table-wrap"><table data-layout="default" data-local-id="449e7c73-8721-35a2-9775-39c8ff72fcc6" class="confluenceTable"><tbody><tr data-local-id="c0cb484a-46b8-31b0-93d3-c361b76488bd"><td data-highlight-colour="#f4f5f7" data-local-id="abf88d7e-e4d3-30e4-a178-9a5f69c94eb5" class="confluenceTd"><p local-id="185f67d3-3afb-35d1-8330-07340946a1da"><strong>Block</strong></p></td><td data-local-id="2dc368b6-40da-33ac-b2a1-86680200d8a4" class="confluenceTd"><p local-id="a6836db5-53bb-36a3-b7a8-ff0061c945f8"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">SHIP</span> Ship</p></td></tr><tr data-local-id="1112e5dc-940b-36a4-b855-f80718d4000d"><td data-highlight-colour="#f4f5f7" data-local-id="8d0a150b-530c-3508-b888-b121ab209f27" class="confluenceTd"><p local-id="a9958ea5-f5a7-340f-af73-79ded57da0ae"><strong>Builds on</strong></p></td><td data-local-id="a4de65f2-5f78-38ba-91ef-c51ffe28aa16" class="confluenceTd"><p local-id="aa7ba8ee-cf8c-3bf0-b8f8-de9cea353e8d"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-current">PART 1 AND SWIFT</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1 pages 13</a> and 15; async loading, actors, Bundle, Instruments</p></td></tr><tr data-local-id="796a2a7f-bdbb-3a1d-b3ca-a011bbffc92e"><td data-highlight-colour="#f4f5f7" data-local-id="1c5853d4-ad6e-3237-a3cc-35b57f2c7e32" class="confluenceTd"><p local-id="6f0332b1-b3bf-3c3c-9768-e32fba4bdeb9"><strong>Introduces</strong></p></td><td data-local-id="4834e712-0bce-3c61-b40e-1b9d78e79b66" class="confluenceTd"><p local-id="1a5e9b26-c90e-34ff-96ad-f9f5c9ee671f"><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-complete">NEW</span> Core AI, Core ML, MLX Swift, Foundation Models LanguageModel, swift-transformers, Background Assets</p></td></tr><tr data-local-id="54bd8905-3602-3b21-88da-37835480458c"><td data-highlight-colour="#f4f5f7" data-local-id="8c77eb13-ce59-3b40-96d3-7c651d42ebba" class="confluenceTd"><p local-id="7fd5317e-a705-32b1-a8d6-996a2be0d9c9"><strong>Pipeline stage</strong></p></td><td data-local-id="78dd05ca-a7f6-321f-bbf9-879cdd1b6394" class="confluenceTd"><p local-id="72fa07b4-dd74-3370-986e-7d86070b182c">Swift runtime</p></td></tr><tr data-local-id="a75d32a0-4ba3-30a1-aa72-19d92b53cf5e"><td data-highlight-colour="#f4f5f7" data-local-id="05d57a45-aaba-3993-aaff-b975c8070dca" class="confluenceTd"><p local-id="8a04740d-32d1-30b6-9b63-2c1d08b0cfb0"><strong>Why it matters for AI</strong></p></td><td data-local-id="b21c847c-ce14-307b-b9ad-1aacee5ec3eb" class="confluenceTd"><p local-id="ddf34c90-3705-35fa-9dff-b1dccf3efffa">A model is done when it runs well in the app, measured on a real device.</p></td></tr><tr data-local-id="a77b146a-79f2-3526-92ae-5d59300175d7"><td data-highlight-colour="#f4f5f7" data-local-id="f7e9f7f7-53bd-3bb3-89e6-c97e42e75351" class="confluenceTd"><p local-id="952d6f60-bc0b-33bc-ba9e-d9d569575039"><strong>Related pages</strong></p></td><td data-local-id="84fb4414-c515-3dcf-89cc-11e0992008db" class="confluenceTd"><p local-id="82b98516-7561-3bb9-a3b7-ba6525a3cb68"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">10 - Compress and convert</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728820745/C+-+Deployment+decision+tree" data-linked-resource-id="2728820745" data-linked-resource-version="3" data-linked-resource-type="page">C - Deployment decision tree</a></p></td></tr></tbody></table></div><p local-id="77a2fb09-28a1-3094-bfaa-9d137807938b"><strong>On this page</strong></p><style type='text/css'>/*<![CDATA[*/
+div.rbtoc1798611554475 {padding: 0px;}
+div.rbtoc1798611554475 ul {list-style: disc;margin-left: 0px;}
+div.rbtoc1798611554475 li {margin-left: 0px;padding-left: 0px;}
+
+/*]]>*/</style><div class='toc-macro rbtoc1798611554475'>
+<ul class='toc-indentation'>
+<li><a href='#id-11-RunitinSwift-Thestageataglance'>The stage at a glance</a></li>
+<li><a href='#id-11-RunitinSwift-CoreAI:load,specialize,run'>Core AI: load, specialize, run</a></li>
+<li><a href='#id-11-RunitinSwift-CoreMLforaniOS26floor'>Core ML for an iOS 26 floor</a></li>
+<li><a href='#id-11-RunitinSwift-Tokenizerparitywithswift-transformers'>Tokenizer parity with swift-transformers</a></li>
+<li><a href='#id-11-RunitinSwift-Theparitytests'>The parity tests</a></li>
+<li><a href='#id-11-RunitinSwift-TheSwiftUIscreen'>The SwiftUI screen</a></li>
+<li><a href='#id-11-RunitinSwift-Languagemodels:FoundationModelsandtheLanguageModelprotocol'>Language models: Foundation Models and the LanguageModel protocol</a></li>
+<li><a href='#id-11-RunitinSwift-MLXSwiftdirectly'>MLX Swift directly</a></li>
+<li><a href='#id-11-RunitinSwift-Delivery:bundle,BackgroundAssets,per-architecturefiles'>Delivery: bundle, Background Assets, per-architecture files</a></li>
+<li><a href='#id-11-RunitinSwift-MemoryoniPhone'>Memory on iPhone</a></li>
+<li><a href='#id-11-RunitinSwift-Measuringonthedevice'>Measuring on the device</a></li>
+<li><a href='#id-11-RunitinSwift-Traps'>Traps</a></li>
+<li><a href='#id-11-RunitinSwift-Goingfurther'>Going further</a></li>
+<li><a href='#id-11-RunitinSwift-References'>References</a></li>
+</ul>
+</div><p local-id="13e6cb27-3b5e-3e76-86a9-e85bd785c71f">A converted model is an artifact. The Swift side turns it into a feature: it decides when the model is specialized, where its tokenizer comes from, how it reaches the device, which actor owns it, and how much memory it may take. Each of those decisions shows up as load time, latency, or a terminated app.</p><h2 local-id="96e10a5b-7fbd-37b3-9f37-5cc9f4332c17" id="id-11-RunitinSwift-Thestageataglance">The stage at a glance</h2><p local-id="ad7990c3-4616-314f-a66d-7343c4665497">The example is the two-label sentiment classifier from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a>: <code>Sentiment.aimodel</code> (inputs <code>input_ids</code>/<code>attention_mask</code>, shape <code>(1, 128)</code>, output <code>logits</code> shape <code>(1, 2)</code>), plus a Core ML variant <code>Sentiment.mlpackage</code> for an iOS 26 floor. The language model example is Qwen3 0.6B.</p><div class="table-wrap"><table data-layout="default" data-local-id="bbc0767e-b309-3dae-a64f-3008899bc67a" class="confluenceTable"><tbody><tr data-local-id="0da17bd1-8e19-39a6-a6b6-778b766e82e2"><th data-local-id="a02ea6c3-bf34-3844-8259-93577229c94b" class="confluenceTh"><p local-id="4ebfc76b-6002-3197-adbe-bb852c825d59">Input</p></th><th data-local-id="16c22cd0-b0e8-3e96-afcb-095e3e700707" class="confluenceTh"><p local-id="a65421fa-f8b0-3e34-92c0-63b3dad0b66a">Produced by</p></th><th data-local-id="2e4f6665-33ad-3d9c-8f43-3d958bcd3db4" class="confluenceTh"><p local-id="d61c843b-7573-32db-8160-8d13f6378d85">Loaded in Swift by</p></th><th data-local-id="e984bed8-4cd8-3a4a-bc92-85ba0d584f4d" class="confluenceTh"><p local-id="0a1e406a-0e5a-3312-9b97-09b72f120737">OS floor</p></th></tr><tr data-local-id="af394a5d-929e-3549-b3f5-83a3492aa856"><td data-local-id="78002319-e411-3250-9c68-dad9563b109d" class="confluenceTd"><p local-id="1be6949e-4d4c-350e-9f4a-20f2e4163288"><code>Sentiment.aimodel</code></p></td><td data-local-id="1fd31183-1ceb-3a4f-a914-2048982ba124" class="confluenceTd"><p local-id="2fef5544-732b-3e3b-91a1-ab5800258652"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a></p></td><td data-local-id="09caa2d7-2f40-3c4c-8f2b-403212ab0a93" class="confluenceTd"><p local-id="870cc5a9-aa2e-3b27-b430-7fcea1bb646c"><code>AIModel(contentsOf:options:)</code></p></td><td data-local-id="18598604-5fea-3085-9099-1cd117df4eaf" class="confluenceTd"><p local-id="c4e1dc83-3f1a-3fca-ba2a-95def5cbec68">27</p></td></tr><tr data-local-id="b8bbf5d4-4211-381e-8363-0813309e9d88"><td data-local-id="4c574833-0558-3a2e-a39a-b5ff37239566" class="confluenceTd"><p local-id="ece601bd-766e-3db8-af53-5cbb194a6260"><code>Sentiment.mlpackage</code></p></td><td data-local-id="25beb424-e610-34b0-a8a5-a079b05ddc08" class="confluenceTd"><p local-id="4e61fbab-3914-311e-814b-f9a4274cf424"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a></p></td><td data-local-id="a2a15ec6-1377-30a8-b23f-288bf729d19a" class="confluenceTd"><p local-id="08906352-b507-3511-91fc-96e50587b7c7"><code>MLModel.load(contentsOf:configuration:)</code></p></td><td data-local-id="300c0a7d-fee8-36d6-8044-3973cfd0dad4" class="confluenceTd"><p local-id="cc3af949-dc64-391f-92b8-94c234dcb1bf">any current floor</p></td></tr><tr data-local-id="b5b70ed5-2557-3e7b-992f-beee68cf887f"><td data-local-id="bb7fb341-3e1f-3fdf-a881-8cb4ecf7a4ad" class="confluenceTd"><p local-id="1ddd0eee-d5a7-38d7-a56b-496c415ee201">Core AI LLM resource folder</p></td><td data-local-id="ace3aae9-5005-3664-849a-3f2d88ac83ed" class="confluenceTd"><p local-id="e9aaa186-f570-3f54-b602-2fb60e3add77"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a></p></td><td data-local-id="3e03dd0f-ee6b-3941-8a49-b9903418782c" class="confluenceTd"><p local-id="3e9961db-0d8d-38c8-a6f2-b489ef9c4e1e"><code>CoreAILanguageModel(resourcesAt:)</code></p></td><td data-local-id="536c6940-29f7-3a69-8c06-046f09f587fa" class="confluenceTd"><p local-id="0e02fccc-66e8-3855-ba74-3ae0af88bec2">27</p></td></tr><tr data-local-id="c82dd970-dfd2-3d0a-a1e9-326158e83f34"><td data-local-id="2f7a7dc7-a94e-361b-ab00-71b2d1e3e26e" class="confluenceTd"><p local-id="8456f03a-bf4f-3988-b9fa-cdf4f1324036">MLX weights</p></td><td data-local-id="0c599fcf-9abd-3300-974c-57fe44c045a9" class="confluenceTd"><p local-id="6f729638-3bd0-3caf-b0fd-6c707f1fc48a"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728722437/07+-+MLX+and+mlx-lm" data-linked-resource-id="2728722437" data-linked-resource-version="2" data-linked-resource-type="page">page 07</a> or the Hub</p></td><td data-local-id="0af0e595-20c6-37f4-9800-3e75eec66b27" class="confluenceTd"><p local-id="540e87ff-5ab0-3e8b-a9ab-6f5c229ba0d4"><code>MLXLanguageModel</code> or <code>loadModelContainer</code></p></td><td data-local-id="ff422e1d-1b78-3fca-ae49-c44f3558700a" class="confluenceTd"><p local-id="49c88b42-a7fd-33fc-8aaa-448bc2fc5722">27</p></td></tr><tr data-local-id="9cb53bfb-d03a-350f-b7d4-79f0257977f1"><td data-local-id="712b55df-de7c-360f-a789-95ce9e41be1f" class="confluenceTd"><p local-id="b5b80d20-ac0f-3c02-a894-fdfb773971be"><code>SentimentTokenizer/</code></p></td><td data-local-id="9a3e9330-efea-30d8-8003-a4f296c7c9b5" class="confluenceTd"><p local-id="99d5aee7-10fb-3628-b7e0-68707e99a35d">the Python export below</p></td><td data-local-id="6e632d69-2a3e-37d3-9e63-7e82e805eae3" class="confluenceTd"><p local-id="b363695f-4d5b-38b5-a29c-4ac41ce31d1d"><code>AutoTokenizer.from(modelFolder:)</code></p></td><td data-local-id="14358e7d-e598-3747-bb19-73507d3acc1b" class="confluenceTd"><p local-id="c82a0d30-3ee8-3f78-ae3d-54fbbbc34539">iOS 16</p></td></tr><tr data-local-id="9248c0d9-4bce-3ac9-8f3b-f166cda4886a"><td data-local-id="2ca94fc9-fbc7-3295-b7fe-ad416158d15b" class="confluenceTd"><p local-id="44173455-bcc7-357b-b659-2e51d7757efc"><code>golden/golden.npz</code></p></td><td data-local-id="7a837de0-a1f7-3115-b9e1-0f73183d4bcc" class="confluenceTd"><p local-id="e871c0b0-2ace-3eae-84b4-317649555c2e"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">page 09</a></p></td><td data-local-id="0fcd184d-46d5-32c4-b03b-3eb49af98b95" class="confluenceTd"><p local-id="646a0db4-e244-3778-9d28-32877e391dd3">a JSON fixture in the test target</p></td><td data-local-id="8e71d683-583f-3ef5-abf8-4ce7c479e6ba" class="confluenceTd"><p local-id="e67a1911-9e04-32a7-9d3f-6e6ba9eb44f9">none</p></td></tr></tbody></table></div><p local-id="891217db-d159-3a29-be01-237023c470b9">Choosing among runtimes is <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728820745/C+-+Deployment+decision+tree" data-linked-resource-id="2728820745" data-linked-resource-version="3" data-linked-resource-type="page">appendix C</a>. The rule this page adds is structural: choose once, at load time, behind one protocol, so the rest of the app never imports a runtime. The view never touches a model handle, and each runtime lives inside its own actor.</p><h2 local-id="907457cd-aae2-3e95-add5-f8dde380f159" id="id-11-RunitinSwift-CoreAI:load,specialize,run">Core AI: load, specialize, run</h2><p local-id="42994af5-d493-3d75-a65c-04675ee7d73a">Core AI separates three objects Core ML folds into one: <code>AIModelAsset</code> is the portable file (inspectable at no cost), <code>AIModel</code> is that file specialized for this device, and <code>InferenceFunction</code> owns the weights and buffers and runs inference. <code>InferenceFunction</code> is <code>Sendable</code> and can run concurrently from several tasks. Using an actor here is a choice about ownership and lifecycle.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import CoreAI
+import Foundation
+import Tokenizers
+
+protocol SentimentEngine: Actor {
+    func logits(for text: String) async throws -&gt; [Float]
+}
+
+enum EngineError: Error {
+    case missingFunction(String)
+    case unexpectedValue(String)
+}
+
+@available(iOS 27.0, macOS 27.0, *)
+actor CoreAISentimentEngine: SentimentEngine {
+    private let function: InferenceFunction
+    private let tokenizer: any Tokenizer
+
+    /// True when a specialization for these options is already cached.
+    /// Checks the cache only; never specializes.
+    static func isSpecialized(_ modelURL: URL) -&gt; Bool {
+        (try? AIModelCache.default.model(for: modelURL, options: .default)) != nil
+    }
+
+    init(modelURL: URL, tokenizerFolder: URL) async throws {
+        // Specializes on first use, then loads from AIModelCache.default.
+        let model = try await AIModel(contentsOf: modelURL, options: .default)
+        guard let function = try model.loadFunction(named: &quot;main&quot;) else {
+            throw EngineError.missingFunction(&quot;main&quot;)
+        }
+        // Fail at load time, not at the first inference, if the export changed.
+        guard case .ndArray(let ids)? = function.descriptor.inputDescriptor(of: &quot;input_ids&quot;),
+              ids.shape == [1, SentimentEncoding.sequenceLength], ids.scalarType == .int32 else {
+            throw EngineError.unexpectedValue(&quot;input_ids&quot;)
+        }
+        self.function = function
+        self.tokenizer = try await AutoTokenizer.from(modelFolder: tokenizerFolder)
+    }
+
+    func logits(for text: String) async throws -&gt; [Float] {
+        let encoded = SentimentEncoding.encode(text, with: tokenizer)
+        let shape = [1, SentimentEncoding.sequenceLength]
+        let inputs = [&quot;input_ids&quot;: NDArray(scalars: encoded.ids, shape: shape),
+                      &quot;attention_mask&quot;: NDArray(scalars: encoded.mask, shape: shape)]
+
+        var outputs = try await function.run(inputs: inputs)
+        guard let logits = outputs.remove(&quot;logits&quot;)?.ndArray, logits.scalarType == .float32,
+              let span = logits.view(as: Float.self).contiguousElements else {
+            throw EngineError.unexpectedValue(&quot;logits&quot;)
+        }
+        return (0..&lt;span.count).map { span[$0] }
+    }
+}</pre>
+</div></div><p local-id="c373f933-c9bb-3830-967a-8b95a008605a">The guard in <code>init</code> encodes what the conversion on <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> promised. Core AI's descriptors are strict (a <code>.float32</code> descriptor requires a <code>.float32</code> array), and a conversion that ran <code>cast_to_16_bit_precision</code> returns <code>float16</code> logits. Read the scalar types from the descriptors instead of hard-coding them. Select the <code>.aimodel</code> in Xcode before writing any of this. The Functions tab shows exact names, types, and shapes. The build fails with a missing Metal compiler error until the Metal Toolchain is installed.</p><p local-id="9738b61a-e2ad-3c83-a363-7c61345e616f"><code>SpecializationOptions</code> is part of the cache key. The same file specialized with different options is two cache entries. <code>.default</code> lets the system pick the fastest combination. <code>.cpuOnly</code> keeps a background model off the GPU. <code>expectFrequentReshapes</code> runs the generic dynamic function for an input that grows token by token.</p><p local-id="ac54c980-dbd9-30b5-b75e-c74036d099dc">Specialization turns the portable <code>.aimodel</code> into executable code for one device and OS version, and the first call stores the result in <code>AIModelCache.default</code>. An OS update always invalidates the cache, so the slow load returns after every update. Check <code>AIModelCache.default.model(for:options:)</code> at launch and specialize outside interactive flows. Otherwise the first tap on the feature specializes in the person's face.</p><h2 local-id="7a39c87a-0e1c-3e19-b680-37423708805c" id="id-11-RunitinSwift-CoreMLforaniOS26floor">Core ML for an iOS 26 floor</h2><p local-id="795207af-5b6d-35d0-94b1-1bf0c8736d56">When one device in the fleet stays on iOS 26, Core AI is unavailable and the feature needs the Core ML variant. <code>MLModel.load(contentsOf:configuration:)</code> is async and returns a model that's already ready, with no separate specialization step to schedule.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import CoreML
+import Foundation
+import Tokenizers
+
+actor CoreMLSentimentEngine: SentimentEngine {
+    private let model: MLModel
+    private let tokenizer: any Tokenizer
+
+    init(compiledModelURL: URL, tokenizerFolder: URL) async throws {
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = .cpuAndNeuralEngine
+        model = try await MLModel.load(contentsOf: compiledModelURL, configuration: configuration)
+        tokenizer = try await AutoTokenizer.from(modelFolder: tokenizerFolder)
+    }
+
+    func logits(for text: String) async throws -&gt; [Float] {
+        let encoded = SentimentEncoding.encode(text, with: tokenizer)
+        let shape = [1, SentimentEncoding.sequenceLength]
+        let input = try MLDictionaryFeatureProvider(dictionary: [
+            &quot;input_ids&quot;: MLMultiArray(MLShapedArray&lt;Int32&gt;(scalars: encoded.ids, shape: shape)),
+            &quot;attention_mask&quot;: MLMultiArray(MLShapedArray&lt;Int32&gt;(scalars: encoded.mask, shape: shape)),
+        ])
+        let output = try await model.prediction(from: input)
+        guard let logits = output.featureValue(for: &quot;logits&quot;)?.shapedArrayValue(of: Float.self) else {
+            throw EngineError.unexpectedValue(&quot;logits&quot;)
+        }
+        return logits.scalars
+    }
+}
+
+enum SentimentEngines {
+    /// Picks the runtime once, at load time, from the OS the app is running on.
+    static func make(bundle: Bundle = .main) async throws -&gt; any SentimentEngine {
+        guard let tokenizer = bundle.url(forResource: &quot;SentimentTokenizer&quot;, withExtension: nil) else {
+            throw EngineError.unexpectedValue(&quot;SentimentTokenizer folder&quot;)
+        }
+        if #available(iOS 27.0, macOS 27.0, *),
+           let aimodel = bundle.url(forResource: &quot;Sentiment&quot;, withExtension: &quot;aimodel&quot;) {
+            return try await CoreAISentimentEngine(modelURL: aimodel, tokenizerFolder: tokenizer)
+        }
+        guard let mlmodelc = bundle.url(forResource: &quot;Sentiment&quot;, withExtension: &quot;mlmodelc&quot;) else {
+            throw EngineError.unexpectedValue(&quot;Sentiment.mlmodelc&quot;)
+        }
+        return try await CoreMLSentimentEngine(compiledModelURL: mlmodelc, tokenizerFolder: tokenizer)
+    }
+}</pre>
+</div></div><p local-id="0f085ab0-2eeb-3248-b49e-dc2635246eef"><code>MLModel</code> is not <code>Sendable</code>, so the actor is what makes it safe to call from the screen model. For a stateful Core ML model, <code>model.newState()</code> returns an <code>MLState</code>. Apple requires predictions sharing one <code>MLState</code> to be serialized, which an actor guarantees as long as the state never leaves it. Shipping both variants means shipping two model files, one reason to deliver models through Background Assets instead of the bundle.</p><h2 local-id="6aa4dae0-52ea-338c-be8c-ca3155796d2d" id="id-11-RunitinSwift-Tokenizerparitywithswift-transformers">Tokenizer parity with swift-transformers</h2><p local-id="10a8e673-e4f8-3e6c-8a7c-754c8e3814d8">The model receives only token IDs. If Swift produces different IDs than the Python tokenizer that produced the golden outputs, the model is correct and the feature is wrong, with no error anywhere. <code>swift-transformers</code> 1.3.5 reads the same <code>tokenizer.json</code> the Python fast tokenizer uses, which makes parity testable.</p><p local-id="0c21205d-8dd1-33c6-93d7-6c00a82bba4a"><code>AutoTokenizer.from(modelFolder:)</code> requires a <code>tokenizer.json</code> in the folder. Many older Hub repositories, including the pinned DistilBERT one, ship only <code>vocab.txt</code>. And <code>encode(text:)</code> adds special tokens but never truncates or pads. The Python side writes the tokenizer folder. The Swift side reimplements the exact truncation and padding rule.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">from transformers import AutoTokenizer
+
+MODEL_ID = &quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot;
+REVISION = &quot;714eb0fa89d2f80546fda750413ed43d93601a13&quot;  # full commit hash
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=REVISION)
+tokenizer.save_pretrained(&quot;SentimentTokenizer&quot;)  # writes tokenizer.json
+
+encoded = tokenizer(
+    &quot;The update broke sync on my iPad.&quot;,
+    max_length=128, truncation=True, padding=&quot;max_length&quot;,
+)
+print(encoded[&quot;input_ids&quot;][:12])
+print(sum(encoded[&quot;attention_mask&quot;]))
+long = tokenizer(&quot;great &quot; * 300, max_length=128, truncation=True)
+print(len(long[&quot;input_ids&quot;]), long[&quot;input_ids&quot;][-2:])</pre>
+</div></div><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: text; gutter: false; theme: Confluence" data-theme="Confluence">[101, 1996, 10651, 3631, 26351, 2006, 2026, 25249, 1012, 102, 0, 0]
+10
+128 [2307, 102]</pre>
+</div></div><p local-id="c428bb18-457c-3b67-9402-c8402c552333">The last line is the parity trap in miniature: Python truncation keeps the closing <code>[SEP]</code> (ID 102) as the 128th token. A Swift <code>prefix(128)</code> would end on a different token and feed the model an input it never saw in training. The folder goes into the app target as a folder reference, and Swift reimplements the call:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Tokenizers
+
+/// Text to model input, written to match the Python call
+/// tokenizer(text, max_length=128, truncation=True, padding=&quot;max_length&quot;).
+enum SentimentEncoding {
+    static let sequenceLength = 128
+    static let labels = [&quot;negative&quot;, &quot;positive&quot;]
+
+    static func encode(_ text: String, with tokenizer: any Tokenizer) -&gt; (ids: [Int32], mask: [Int32]) {
+        // encode(text:) adds [CLS] and [SEP] but never truncates or pads.
+        var ids = tokenizer.encode(text: text)
+        if ids.count &gt; sequenceLength, let last = ids.last {
+            // Python truncation keeps the final [SEP]; a plain prefix would drop it.
+            ids = Array(ids.prefix(sequenceLength - 1)) + [last]
+        }
+        let padID = tokenizer.convertTokenToId(&quot;[PAD]&quot;) ?? 0
+        let padding = sequenceLength - ids.count
+        let paddedIDs = (ids + Array(repeating: padID, count: padding)).map { Int32($0) }
+        let mask = Array(repeating: Int32(1), count: ids.count) + Array(repeating: Int32(0), count: padding)
+        return (paddedIDs, mask)
+    }
+}</pre>
+</div></div><p local-id="6cc3a481-8bbb-3c36-a2c1-311224d3c593">This Swift function is correct only for single-sequence inputs and a tokenizer whose final special token is <code>[SEP]</code>. A sentence-pair model needs its own rule, and the parity test below is what catches the difference.</p><h2 local-id="2f827e82-01a4-31f1-8c10-c3631a978932" id="id-11-RunitinSwift-Theparitytests">The parity tests</h2><p local-id="3ffb799c-66f9-3851-b572-0f75a6a01963">The tests reuse <code>golden/golden.npz</code> from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">page 09</a>. Foundation can't read <code>.npz</code>, so one Python step writes the arrays Swift needs into a JSON fixture, with the tolerances, so Python and Swift share one source for them.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: py; gutter: false; theme: Confluence" data-theme="Confluence">import json
+
+import numpy as np
+
+# The float16 row of TOLERANCES in page 09&#39;s parity suite; one source of truth.
+ATOL = 5e-2
+RTOL = 1e-2
+
+golden = np.load(&quot;golden/golden.npz&quot;)
+print(sorted(golden.files))
+
+fixture = {
+    &quot;texts&quot;: [str(t) for t in golden[&quot;texts&quot;]],
+    &quot;input_ids&quot;: golden[&quot;input_ids&quot;].astype(np.int64).tolist(),
+    &quot;logits&quot;: golden[&quot;logits&quot;].astype(np.float64).tolist(),
+    &quot;atol&quot;: ATOL,
+    &quot;rtol&quot;: RTOL,
+}
+with open(&quot;SentimentTests/golden.json&quot;, &quot;w&quot;) as f:
+    json.dump(fixture, f)
+print(len(fixture[&quot;texts&quot;]), &quot;cases written&quot;)</pre>
+</div></div><p local-id="b71c9c75-5f57-382b-8cc4-a9c2ae17ba88">The two tolerance values are the float16 row from <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">page 09</a> (the precision a Core AI model returns after <code>cast_to_16_bit_precision</code>). With Swift Testing, the token test runs anywhere, including the simulator. The logits test must run on a device destination, because it exercises the runtime the app ships with.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import Testing
+import Tokenizers
+@testable import Sentiment
+
+/// golden.json, written from page 09&#39;s golden/golden.npz by golden_to_json.py.
+struct GoldenFixture: Decodable {
+    let texts: [String]
+    let inputIDs: [[Int]]
+    let logits: [[Float]]
+    let atol: Float
+    let rtol: Float
+
+    enum CodingKeys: String, CodingKey {
+        case texts, logits, atol, rtol
+        case inputIDs = &quot;input_ids&quot;
+    }
+
+    static func load() throws -&gt; GoldenFixture {
+        let url = try #require(Bundle.module.url(forResource: &quot;golden&quot;, withExtension: &quot;json&quot;))
+        return try JSONDecoder().decode(GoldenFixture.self, from: Data(contentsOf: url))
+    }
+}
+
+@Suite(&quot;Parity with the Python golden outputs&quot;)
+struct ParityTests {
+    @Test(&quot;Swift token IDs equal Python token IDs&quot;)
+    func tokenIDs() async throws {
+        let fixture = try GoldenFixture.load()
+        let folder = try #require(Bundle.module.url(forResource: &quot;SentimentTokenizer&quot;, withExtension: nil))
+        let tokenizer = try await AutoTokenizer.from(modelFolder: folder)
+        for (text, expected) in zip(fixture.texts, fixture.inputIDs) {
+            let encoded = SentimentEncoding.encode(text, with: tokenizer)
+            #expect(encoded.ids.map(Int.init) == expected, &quot;token IDs differ for: \(text)&quot;)
+        }
+    }
+
+    @Test(&quot;Logits stay within tolerance and keep the top label&quot;)
+    func logits() async throws {
+        let fixture = try GoldenFixture.load()
+        let engine = try await SentimentEngines.make(bundle: .module)
+        var agreements = 0
+        for (text, golden) in zip(fixture.texts, fixture.logits) {
+            let actual = try await engine.logits(for: text)
+            try #require(actual.count == golden.count)
+            for (a, g) in zip(actual, golden) {
+                #expect(abs(a - g) &lt;= fixture.atol + fixture.rtol * abs(g), &quot;logit drift for: \(text)&quot;)
+            }
+            let top = actual.indices.max { actual[$0] &lt; actual[$1] }
+            let goldenTop = golden.indices.max { golden[$0] &lt; golden[$1] }
+            if top == goldenTop { agreements += 1 }
+        }
+        #expect(agreements == fixture.texts.count, &quot;top 1 agreement \(agreements) of \(fixture.texts.count)&quot;)
+    }
+}</pre>
+</div></div><p local-id="e74fc9e8-01ad-394e-b1f4-f09f96d42c7c">The tolerance check is the same <code>allclose</code> rule as NumPy, and top-1 agreement is checked separately, for the same reason <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728493072/09+-+Evaluation+parity+and+responsible+use" data-linked-resource-id="2728493072" data-linked-resource-version="2" data-linked-resource-type="page">page 09</a> gives. The two answer different questions. When the logits test fails and the token test passes, the problem is in conversion or compression. The tools are on <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">page 10</a> and in <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2729050150/D+-+Conversion+troubleshooting" data-linked-resource-id="2729050150" data-linked-resource-version="2" data-linked-resource-type="page">appendix D</a>.</p><h2 local-id="2fdaacbe-4717-328b-8e3c-86e019d5b425" id="id-11-RunitinSwift-TheSwiftUIscreen">The SwiftUI screen</h2><p local-id="7f6af937-15a3-3b43-9e79-a42c00760dc0">The screen model is <code>@MainActor</code> and <code>@Observable</code>. It owns the engine as a value it never touches directly, only awaits. Each keystroke cancels the previous pending task, waits 250 ms, and runs the model only if nothing newer arrived.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Observation
+import SwiftUI
+
+@MainActor
+@Observable
+final class SentimentScreenModel {
+    enum Phase: Equatable {
+        case loading
+        case ready
+        case failed(String)
+    }
+
+    private(set) var phase: Phase = .loading
+    private(set) var label = &quot;&quot;
+    private(set) var confidence = 0.0
+
+    @ObservationIgnored private var engine: (any SentimentEngine)?
+    @ObservationIgnored private var pending: Task&lt;Void, Never&gt;?
+
+    func load() async {
+        guard engine == nil else { return }
+        do {
+            engine = try await SentimentEngines.make()
+            phase = .ready
+        } catch {
+            phase = .failed(String(describing: error))
+        }
+    }
+
+    /// Called on every keystroke; only the last edit after a pause runs the model.
+    func textChanged(_ text: String) {
+        pending?.cancel()
+        guard let engine, !text.isEmpty else { return }
+        pending = Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
+            do {
+                let logits = try await engine.logits(for: text)  // runs on the engine actor
+                guard !Task.isCancelled else { return }
+                show(logits)
+            } catch {
+                phase = .failed(String(describing: error))
+            }
+        }
+    }
+
+    private func show(_ logits: [Float]) {
+        let maximum = logits.max() ?? 0
+        let exps = logits.map { Double(Foundation.exp($0 - maximum)) }
+        let total = exps.reduce(0, +)
+        guard let best = exps.indices.max(by: { exps[$0] &lt; exps[$1] }) else { return }
+        label = SentimentEncoding.labels[best]
+        confidence = exps[best] / total
+    }
+}
+
+struct SentimentScreen: View {
+    @State private var model = SentimentScreenModel()
+    @State private var text = &quot;&quot;
+
+    var body: some View {
+        Form {
+            Section(&quot;Review&quot;) {
+                TextField(&quot;Type a review&quot;, text: $text, axis: .vertical)
+                    .lineLimit(3...6)
+            }
+            Section(&quot;Prediction&quot;) {
+                switch model.phase {
+                case .loading:
+                    ProgressView(&quot;Preparing the model&quot;)
+                case .ready:
+                    LabeledContent(model.label.isEmpty ? &quot;No text&quot; : model.label,
+                                   value: model.confidence, format: .percent.precision(.fractionLength(1)))
+                case .failed(let message):
+                    Text(message).foregroundStyle(.red)
+                }
+            }
+        }
+        .task { await model.load() }
+        .onChange(of: text) { _, newValue in model.textChanged(newValue) }
+    }
+}</pre>
+</div></div><p local-id="03b389f8-bb75-3b44-a845-c6bd458a2d7f"><code>.task</code> ties the load to the view's lifetime, so leaving the screen cancels a load in progress. The softmax lives in the screen model because it's presentation. The engine returns raw logits, which is also what the parity test compares.</p><h2 local-id="2439c02e-f3f7-36ef-a3af-4561d83b64f5" id="id-11-RunitinSwift-Languagemodels:FoundationModelsandtheLanguageModelprotocol">Language models: Foundation Models and the LanguageModel protocol</h2><p local-id="d36eedef-07d7-3af0-87ee-fb2f08b37c00">In the 27 releases, a <code>LanguageModelSession</code> no longer means only the system model. The <code>LanguageModel</code> protocol lets any model sit behind the same <code>respond</code>/<code>streamResponse</code> calls, <code>@Generable</code> structured output, tools, and transcript.</p><div class="table-wrap"><table data-layout="default" data-local-id="f8e1298e-9ce7-37d0-869d-610454a588cf" class="confluenceTable"><tbody><tr data-local-id="e2aec963-7600-3e77-83a7-c70d1ec69a5d"><th data-local-id="162cef39-afd2-38ec-b3ca-b9ccdcd7bcee" class="confluenceTh"><p local-id="b063caa8-52fd-3f28-9ae9-e556b0e7bf8c">Model</p></th><th data-local-id="e673c104-03e8-34cb-9533-8d8697734340" class="confluenceTh"><p local-id="befa5127-a286-3c33-9708-116336edfb97">Created with</p></th><th data-local-id="2df1c435-d437-31d4-ab61-f0e80402325e" class="confluenceTh"><p local-id="d57e885f-0cf2-3cd8-8a49-f766a229e6f5">Runs on</p></th></tr><tr data-local-id="e6096fe7-8b4f-3583-9923-0e6ca33cc40e"><td data-local-id="1a7c1b00-85c6-3fe5-bc22-461b91aa487e" class="confluenceTd"><p local-id="f99fd159-1d06-3b00-aabd-c4c060f645fc"><code>SystemLanguageModel.default</code></p></td><td data-local-id="7e8d483e-e336-3526-9caa-a2b15522bf90" class="confluenceTd"><p local-id="11965dfd-7ff2-3791-90ae-a1ee910b9a2d">check availability first</p></td><td data-local-id="0ed4f402-602e-32b0-a5a1-749f226f477b" class="confluenceTd"><p local-id="69a60cb2-9007-35a4-bbc0-6bc22d2b8e5c">Apple's on-device model</p></td></tr><tr data-local-id="dc6b5148-cd51-35cc-946d-68b0ec8e40ae"><td data-local-id="d149d7c4-003d-30cc-bd8e-572f7f16b057" class="confluenceTd"><p local-id="158ff948-4f63-3ee9-a0b4-b710e21674e4"><code>CoreAILanguageModel</code></p></td><td data-local-id="f4c1e374-be24-30d4-89a2-b43eba3b057d" class="confluenceTd"><p local-id="62ea66bc-c338-33b2-986e-730657f7aeb9"><code>try await CoreAILanguageModel(resourcesAt:)</code></p></td><td data-local-id="0af717fb-3b31-3af7-aa85-4d34dfbf88f9" class="confluenceTd"><p local-id="5aad5342-a1b5-38f4-981f-e3e0b0965d90">Core AI</p></td></tr><tr data-local-id="f4f075cc-bd33-3fd8-8ab7-076a9b4bdf95"><td data-local-id="e898a3c8-7a07-3b87-a397-2d57564a18e3" class="confluenceTd"><p local-id="2153dabf-ed85-3ac1-b9be-d69886a92141"><code>MLXLanguageModel</code></p></td><td data-local-id="845e299d-cd6d-3e4b-8e53-036efdbf8325" class="confluenceTd"><p local-id="46b2c0a3-651d-31b7-b37a-618de916ed7b"><code>MLXLanguageModel(configuration:...)</code> or <code>#huggingFaceLanguageModel</code></p></td><td data-local-id="b2b176b8-a1d9-3747-9bb3-923adf4788c8" class="confluenceTd"><p local-id="e4babac7-fdf4-3821-9a11-054b38215f91">MLX Swift</p></td></tr></tbody></table></div><p local-id="5e604646-a46e-3fcc-bd78-55a80285d5c3">Session code is identical for all three, which is the point of the protocol:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import FoundationModels
+
+@available(iOS 27.0, macOS 27.0, *)
+actor ReviewSummarizer {
+    private let session: LanguageModelSession
+
+    init(model: some LanguageModel) {
+        session = LanguageModelSession(model: model)
+    }
+
+    func summarize(_ review: String) async throws -&gt; String {
+        let response = try await session.respond(to: &quot;Summarize this app review in one sentence: \(review)&quot;)
+        return response.content
+    }
+}
+</pre>
+</div></div><p local-id="8efc11d1-ac66-3e3b-bbc0-e023d37bacad">The two open models need a little more setup, all of it at load time:</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import FoundationModels
+import CoreAILanguageModels
+import MLXFoundationModels
+import MLXHuggingFace
+import MLXLLM
+import MLXLMCommon
+import HuggingFace
+import Tokenizers
+
+@available(iOS 27.0, macOS 27.0, *)
+enum LocalModels {
+    /// A folder exported with `coreai.llm.export ... --platform iOS`.
+    static func coreAI(at folder: URL) async throws -&gt; CoreAILanguageModel {
+        try await CoreAILanguageModel(resourcesAt: folder)
+    }
+
+    /// MLX weights already on disk (bundled or from Background Assets): no Hub download.
+    static func mlx(at folder: URL) -&gt; MLXLanguageModel {
+        MLXLanguageModel(
+            configuration: ModelConfiguration(directory: folder),
+            capabilities: [.guidedGeneration],
+            weightsLocation: { _ in folder },
+            load: { _, _ in
+                try await loadModelContainer(from: folder, using: #huggingFaceTokenizerLoader())
+            })
+    }
+}</pre>
+</div></div><p local-id="e781dcee-4a89-338c-a04c-b6b1d7ea1f0c">Their load behavior differs. <code>CoreAILanguageModel(resourcesAt:)</code> loads the tokenizer and, with the default <code>.lazy</code> mode, leaves the engine for the first request. <code>MLXLanguageModel</code> declares its capabilities explicitly and never infers them. <code>preload()</code> loads weights but not Metal kernels, so the first generation still compiles shaders. Custom adapters for the system model are over. The Foundation Models adapter training toolkit's 26.0.0 is its last release and isn't compatible with 27 and later.</p><h2 local-id="64d2661b-4cdd-32f7-a0bd-0a4aa5c9cc23" id="id-11-RunitinSwift-MLXSwiftdirectly">MLX Swift directly</h2><p local-id="5da0b524-213b-351e-b9f8-f20d816915a0">Below the session bridge, <code>mlx-swift</code> is the array library and <code>mlx-swift-lm</code> holds the model code. Four constraints apply to every MLX Swift app: no simulator (MLX needs a Metal <code>MTLGPUFamily</code>), Metal shaders build only through Xcode or <code>xcodebuild</code>, memory is set through <code>Memory.cacheLimit</code>/<code>memoryLimit</code> (not the deprecated <code>GPU.set(cacheLimit:)</code>), and weights arrive at run time, often hundreds of megabytes. Consent, progress, and backup exclusion are product decisions.</p><h2 local-id="6a3bd4f6-0eeb-3f68-99ec-4e730a8c2376" id="id-11-RunitinSwift-Delivery:bundle,BackgroundAssets,per-architecturefiles">Delivery: bundle, Background Assets, per-architecture files</h2><p local-id="25c1121e-358f-3f22-9a84-bcd5da5abfdb">A bundled model adds its full size to every download. Ahead-of-time compilation (<code>xcrun coreai-build compile</code>) produces one <code>Sentiment.arch.aimodelc</code> per architecture, for Apple Intelligence–capable devices only. Each device needs exactly one file, chosen by <code>AIModel.deviceArchitectureName</code>. Host them remotely instead of bundling all of them. Even a compiled asset still needs some on-device specialization, so the specialize step stays.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import BackgroundAssets
+import CoreAI
+import Foundation
+import System
+
+@available(iOS 27.0, macOS 27.0, *)
+enum SentimentDelivery {
+    /// One asset pack per architecture, for example &quot;sentiment-&lt;arch&gt;&quot;,
+    /// each holding the matching Sentiment.&lt;arch&gt;.aimodelc from coreai-build.
+    static var packID: String { &quot;sentiment-\(AIModel.deviceArchitectureName)&quot; }
+    static var fileName: String { &quot;Sentiment.\(AIModel.deviceArchitectureName).aimodelc&quot; }
+
+    /// Run when the person turns the feature on, not when they first use it.
+    static func prepare() async throws -&gt; URL {
+        let manager = AssetPackManager.shared
+        guard let pack = try await manager.manifest.assetPack(withID: packID) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        try await manager.ensureLocalAvailability(of: pack)
+        let url = try manager.url(for: FilePath(fileName))
+        // Specialize now so the first classification does not pay for it.
+        _ = try await AIModel.specialize(contentsOf: url, options: .default)
+        return url
+    }
+}</pre>
+</div></div><p local-id="748b92c3-a2fb-344d-8e2b-d3e77489f07d"><code>AssetPackManager</code> is an actor. The shared manager requires a matching downloader extension (<code>StoreDownloaderExtension</code> for Apple-hosted packs, <code>ManagedDownloaderExtension</code> for self-hosted ones).</p><h2 local-id="6752df11-9d4a-3bc1-b470-d537db93b898" id="id-11-RunitinSwift-MemoryoniPhone">Memory on iPhone</h2><p local-id="701df470-8309-3641-912d-1bd06091b78a">A model that runs on a Mac says nothing about an iPhone. The app's memory limit on iOS is lower than the device's RAM, varies by device, and isn't published. Apple's guidance: keep models under 2 GB on iOS, leave at least 6 GB of RAM headroom on macOS, and target under one billion parameters on iPhone.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import os
+
+enum MemoryBudget {
+    #if os(iOS) || os(visionOS)
+    /// Bytes the app may still allocate before the system terminates it.
+    /// Advisory: read it right before the decision, never cache it.
+    static func canLoad(modelBytes: Int, headroom: Int = 200 * 1024 * 1024) -&gt; Bool {
+        let available = Int(os_proc_available_memory())
+        return available &gt; modelBytes + headroom
+    }
+    #endif
+}</pre>
+</div></div><p local-id="201cf27e-3db7-354b-a29f-965641850ca3"><code>os_proc_available_memory()</code> is advisory. Read it fresh right before every decision. It's unavailable on macOS. The Increased Memory Limit entitlement tells the system the app performs better above the default limit, but applies only on some devices. The app must still work without it. The Background Inference entitlement is a separate rule. Any Neural Engine access while the app is backgrounded, through Core AI, Core ML, or MPSGraph, requires it. A feature tested only in the foreground never meets this, so every demo works until it ships.</p><h2 local-id="e7d59b77-6e5d-33b2-bd25-5b2f031f4a3f" id="id-11-RunitinSwift-Measuringonthedevice">Measuring on the device</h2><p local-id="5bfffc20-bfe7-33c4-a0ff-222a166daf44">Measure on the weakest supported device, in a Release build, with the app running alone.</p><div class="table-wrap"><table data-layout="default" data-local-id="1ff0818f-8cc7-3ffe-9375-9b1aa5d4bc60" class="confluenceTable"><tbody><tr data-local-id="8dd2d8ca-7400-3e54-82f7-15e709dc170a"><th data-local-id="14450905-fa36-34bc-a89e-2f8a78b13734" class="confluenceTh"><p local-id="6598ee98-29ee-35f0-8c50-7f8e7fd23a4e">Tool</p></th><th data-local-id="8be93e34-8c77-372c-9df0-91e95f3d9162" class="confluenceTh"><p local-id="097c6e9c-fde2-3ae6-9d93-f33b7106f7be">Where</p></th><th data-local-id="900b53e3-fb2b-325c-b819-80215d9e4545" class="confluenceTh"><p local-id="8ce75f6d-b644-369f-800a-e08404b50632">Shows</p></th></tr><tr data-local-id="920ce174-240e-3e65-b619-52ae32287258"><td data-local-id="72f15c18-17e0-3ddc-bdde-3fad20b2051b" class="confluenceTd"><p local-id="1645989a-f2fb-3913-9073-6a033fb66540">Core AI debug gauge</p></td><td data-local-id="d982aecc-4613-33bd-b480-ce4274ae48bf" class="confluenceTd"><p local-id="dc57da46-1432-31a6-bef7-d867af1fc4f0">Xcode Debug navigator</p></td><td data-local-id="59d73ae3-5a47-3d2a-8895-974452db784b" class="confluenceTd"><p local-id="1dc575f3-9a3a-3d91-9f46-7a14ba318fc6">Median Inference/Load/Specialization durations, can export failing inputs</p></td></tr><tr data-local-id="c75d86f9-81e9-337d-aa31-82c163d8511b"><td data-local-id="3d9bd221-4680-3cf2-9fde-71d7748b5dce" class="confluenceTd"><p local-id="a88860fb-9bdc-3697-a527-fe8c8e92e3a8">Core AI instrument</p></td><td data-local-id="e9f6a1f0-318d-3d6e-a5fa-b55a62358472" class="confluenceTd"><p local-id="b02bdd1e-a9fa-309d-bbfa-6e14b6700cda">Instruments</p></td><td data-local-id="df88ef2c-1dda-39ff-b54b-62497288eba2" class="confluenceTd"><p local-id="f9294129-a8c6-304b-8783-aa43ebf1df05">Per-model, per-function tracks correlated with CPU/GPU/Neural Engine</p></td></tr><tr data-local-id="fc3bb19a-e68e-3c07-af44-847fdb7c718d"><td data-local-id="8c616472-a72f-36dd-aef1-5e6ce96d051e" class="confluenceTd"><p local-id="5fdc2b1e-8fd3-34da-8878-09bd6bdac466">Foundation Models instrument</p></td><td data-local-id="ab7b9e41-4e54-34af-bc10-c0530c88ebcd" class="confluenceTd"><p local-id="bbae5094-132c-3c29-88d8-c451cbe0ed56">Instruments</p></td><td data-local-id="a272e72e-a62a-3864-af39-9b50c80df13d" class="confluenceTd"><p local-id="e224967b-ad50-36a8-bc8a-198c8e3d9017">Load times, token counts, per-request latency</p></td></tr><tr data-local-id="3df0b10c-e7fe-3ec0-b457-a55af87187c0"><td data-local-id="a19214b0-56f0-3872-b312-4c5492a877e7" class="confluenceTd"><p local-id="ebd1566c-83e7-3f40-949b-13034ce79d09">Allocations and memory gauge</p></td><td data-local-id="dc60df95-a73b-375b-9a54-695f5efdd334" class="confluenceTd"><p local-id="e6914a21-9c0e-39cc-9cd5-ff5715fd2abf">Instruments, Xcode</p></td><td data-local-id="8f378029-b3a4-3067-b78b-3ec152fed4cd" class="confluenceTd"><p local-id="21705de0-b703-3060-954f-0b2d5718f5f1">Peak footprint during load and inference</p></td></tr></tbody></table></div><p local-id="bd9699eb-7e95-3cfa-95a9-188a24605f55">A model produces at most one Specialization event. Seeing one on the second launch means the cache key changed or the cache was purged. Frequent Load events mean the actor holding the model is being recreated with the view.</p><div class="code panel pdl" style="border-width: 1px;"><div class="codeContent panelContent pdl">
+<pre class="syntaxhighlighter-pre" data-syntaxhighlighter-params="brush: php; gutter: false; theme: Confluence" data-theme="Confluence">import Foundation
+import os
+
+struct LatencyReport: Sendable {
+    let load: Duration
+    let p50: Duration
+    let p90: Duration
+    let p99: Duration
+}
+
+enum Measurement {
+    static let signposter = OSSignposter(subsystem: &quot;app.sentiment&quot;, category: &quot;model&quot;)
+
+    /// Measures one load and `runs` inferences; the first inference is a warm-up and is dropped.
+    static func run(texts: [String], runs: Int = 200,
+                    load: () async throws -&gt; any SentimentEngine) async throws -&gt; LatencyReport {
+        let clock = ContinuousClock()
+
+        let loadInterval = signposter.beginInterval(&quot;load&quot;)
+        let loadStart = clock.now
+        let engine = try await load()
+        let loadTime = loadStart.duration(to: clock.now)
+        signposter.endInterval(&quot;load&quot;, loadInterval)
+
+        _ = try await engine.logits(for: texts[0])  // warm-up, not counted
+
+        var samples: [Duration] = []
+        samples.reserveCapacity(runs)
+        for i in 0..&lt;runs {
+            let interval = signposter.beginInterval(&quot;inference&quot;)
+            let start = clock.now
+            _ = try await engine.logits(for: texts[i % texts.count])
+            samples.append(start.duration(to: clock.now))
+            signposter.endInterval(&quot;inference&quot;, interval)
+        }
+        samples.sort()
+        func percentile(_ p: Double) -&gt; Duration {
+            samples[min(samples.count - 1, Int(Double(samples.count) * p))]
+        }
+        return LatencyReport(load: loadTime, p50: percentile(0.50), p90: percentile(0.90), p99: percentile(0.99))
+    }
+}</pre>
+</div></div><p local-id="f6f2e21a-dd26-350e-9b8a-7103735fecab">Report percentiles. The slow tail is what a person notices. First load (after install or an OS update, with the cache entry deleted) and warm load (cached) are two different measurements. Report both. For MLX, the first generation after <code>preload()</code> still includes the Metal shader compile, so report it separately.</p><h2 local-id="fa406f5b-4511-33f4-8f7e-77417f5f960a" id="id-11-RunitinSwift-Traps">Traps</h2><div class="table-wrap"><table data-layout="default" data-local-id="caed513c-a9d1-38b3-9d7c-b256f4752ccf" class="confluenceTable"><tbody><tr data-local-id="fe2624b5-3436-3901-8d6b-0604a89956e9"><th data-highlight-colour="#ffebe6" data-local-id="b1226289-2821-3741-a394-9d7673d7369c" class="confluenceTh"><p local-id="a68dd9e6-57cf-393f-a096-4f9f2a1a8206">What you expect</p></th><th data-highlight-colour="#ffebe6" data-local-id="9951b5b4-9aa9-3f75-8676-50815fff7c79" class="confluenceTh"><p local-id="f64a8b1f-f3e4-3858-b4df-56b9fb498f63">What actually happens</p></th><th data-highlight-colour="#ffebe6" data-local-id="82c8e802-cfaf-349b-819f-3a01cfb76d1a" class="confluenceTh"><p local-id="48c6e022-0111-3bc3-bc57-414b4aca1505">How to spot it in code</p></th></tr><tr data-local-id="e7affaa8-a3a8-3c00-9a87-46a9775d10a9"><td data-highlight-colour="#f4f5f7" data-local-id="067ead4c-d781-359d-bf2a-f62d8424e89d" class="confluenceTd"><p local-id="531145a4-3f31-3ab6-ab6a-50303c45e4ac">Loading a Core AI model is as quick as opening a file</p></td><td data-local-id="ae76f44a-94aa-30b0-bf5a-b9c9b6b9c809" class="confluenceTd"><p local-id="686def00-f317-3f8f-a43c-aa799ef8a394">The first <code>AIModel(contentsOf:options:)</code> specializes the model, and an OS update forces it again</p></td><td data-local-id="7c5f6eaa-6aca-3692-a870-1295d8be9f9c" class="confluenceTd"><p local-id="d9ce0c26-c349-3bee-adfd-e6ccfbe1762f"><code>AIModel(contentsOf:)</code> reached from a button action, with no <code>AIModelCache.default.model(for:options:)</code> check at launch</p></td></tr><tr data-local-id="f252f7ab-317a-32cd-b2a5-9c7d96524398"><td data-highlight-colour="#f4f5f7" data-local-id="a7ca0062-95ee-3d8e-bc55-453eb6804ec0" class="confluenceTd"><p local-id="fdcb4783-5240-3a43-8645-fa22c83c56b6">Inference in an <code>@Observable</code> view model is fine because it is <code>async</code></p></td><td data-local-id="60476dc6-3d15-326d-849f-7b34190b9560" class="confluenceTd"><p local-id="17bc3bc3-c0b7-353f-92f2-483db0fc99b7">A model handle owned by a <code>@MainActor</code> type runs its synchronous preprocessing and any blocking calls on the main actor</p></td><td data-local-id="e926c080-2342-395a-ba5a-1f6ac72a31bc" class="confluenceTd"><p local-id="5bd113d2-000a-3e45-900a-2529c38305bc"><code>MLModel</code>, <code>InferenceFunction</code>, or a tokenizer stored in a <code>@MainActor</code> class instead of an actor</p></td></tr><tr data-local-id="63ea3c26-5327-39c2-bf18-e3de6ff5dbda"><td data-highlight-colour="#f4f5f7" data-local-id="413bb09d-687a-3035-934e-3a194c68f1d7" class="confluenceTd"><p local-id="455671c8-8c78-338d-89d8-ad9d7ac58c54">A model that runs on an M-series Mac fits on an iPhone</p></td><td data-local-id="2349cb6a-c252-302f-896a-ebb4d1a9a73d" class="confluenceTd"><p local-id="f8887d63-b09e-38f7-b9e1-1c077e0d0d79">The iPhone app limit is far below the Mac's memory, and the app is terminated without an exception</p></td><td data-local-id="cedab27c-15dd-35ce-b54d-22a39ee583ff" class="confluenceTd"><p local-id="34ceeed6-15ea-357d-9cda-ead388e1b957">No <code>os_proc_available_memory()</code> check, a model over 2 GB, measurements only on a Mac destination</p></td></tr><tr data-local-id="0221bdf7-8789-3b6f-95eb-95d9ee89bc82"><td data-highlight-colour="#f4f5f7" data-local-id="163eb152-9bbb-3b88-9adf-66faf95a84ac" class="confluenceTd"><p local-id="a4621818-d88b-3b75-a32e-0e65089e20ad">Swift tokenization equals Python tokenization because both read <code>tokenizer.json</code></p></td><td data-local-id="fead4319-6819-3bac-b5da-b9a0d1cc5483" class="confluenceTd"><p local-id="fdb67a67-336b-3b8c-b753-f7acf421a033"><code>encode(text:)</code> never truncates or pads, and a naive prefix drops the final <code>[SEP]</code></p></td><td data-local-id="13c7b1f7-4f53-3991-a6e5-a8c58e190dfc" class="confluenceTd"><p local-id="2c7e8fde-5474-3fca-964d-b6992aa08559"><code>Array(ids.prefix(128))</code> with no parity test against <code>golden.npz</code></p></td></tr><tr data-local-id="bd4bbfd7-e335-3fe7-8074-d92edadcff0b"><td data-highlight-colour="#f4f5f7" data-local-id="201cb91a-f3e9-314c-b5bb-1bdebbeca484" class="confluenceTd"><p local-id="1676669c-bfcd-39fe-aa17-0fe9e6f3dce2"><code>AutoTokenizer.from(modelFolder:)</code> works with any Hub tokenizer folder</p></td><td data-local-id="88bb618b-9b0f-3b47-b7ba-d9bb9b6e714a" class="confluenceTd"><p local-id="d9395a22-8a37-39dd-a613-95f1ea491e11">It throws <code>configurationMissing(&quot;tokenizer.json&quot;)</code> for repositories that ship only <code>vocab.txt</code></p></td><td data-local-id="3baec7aa-0442-3877-a81b-4b2d1bc0c33a" class="confluenceTd"><p local-id="04720587-876f-3a86-bae8-1fa0fa013cb9">A bundled tokenizer folder copied from the Hub instead of written by <code>save_pretrained</code></p></td></tr><tr data-local-id="3ae742d0-6ff8-3402-927b-44dd8fdc2748"><td data-highlight-colour="#f4f5f7" data-local-id="85ba2778-1f85-3a7e-8aa6-e8767bcafaf2" class="confluenceTd"><p local-id="5dfa135b-33d0-3b44-8605-fbd5421f0f03">The model returns the <code>Float32</code> logits PyTorch returned</p></td><td data-local-id="1773bd31-3b0c-374e-8cc6-17d3bd8d6e12" class="confluenceTd"><p local-id="bb6e8dde-ec81-3c70-9268-882c910ed641">Core AI descriptors are strict, and <code>cast_to_16_bit_precision</code> makes the logits float16</p></td><td data-local-id="5127aab0-014d-39bb-9ac6-ddee9a9d1c94" class="confluenceTd"><p local-id="9c429b43-4bae-3c32-945a-164293361dd8">a <code>Float32</code> view of the logits, with no check of the output type in Xcode's Functions tab</p></td></tr><tr data-local-id="1e62addf-ed87-3c8b-97a7-48c703c65c77"><td data-highlight-colour="#f4f5f7" data-local-id="a9a9a917-6d8c-38cd-a9b4-10c6b3ea83ca" class="confluenceTd"><p local-id="4adee509-6bec-33bd-b271-92796a1ce8d7">Bundling every <code>.aimodelc</code> is the safe choice</p></td><td data-local-id="33d99496-9fe0-36b9-a939-5f3cec47fdba" class="confluenceTd"><p local-id="2ec0c889-836f-32b6-aff6-e531837a069d">Each device uses one; the rest is download size for nothing</p></td><td data-local-id="30e424a9-b602-3454-a141-4abd22aff056" class="confluenceTd"><p local-id="e879be00-3e59-3da3-8974-e77e1fff315f">Several <code>Sentiment.*.aimodelc</code> files in Copy Bundle Resources</p></td></tr><tr data-local-id="1d56fcd9-0d92-3683-bbd8-33ec9c8b6466"><td data-highlight-colour="#f4f5f7" data-local-id="266402ea-922c-3aa3-b93a-eed1fc4f9fde" class="confluenceTd"><p local-id="dfec49d2-924c-3c53-a216-ea2aa11c9d9c">MLX Swift can be tested in the simulator</p></td><td data-local-id="bf7b0bda-bbca-38fd-9ed3-e3d19532ca29" class="confluenceTd"><p local-id="b4f2d1f8-5013-30ca-a5ab-fc6774dc96e8">MLX needs a Metal GPU family the simulator lacks</p></td><td data-local-id="85e5d4b6-b226-3c84-a356-d016b9d21aad" class="confluenceTd"><p local-id="f0263547-feb5-314a-ab60-08249729c2ee">A test plan or CI job that runs MLX code on a simulator destination</p></td></tr><tr data-local-id="e9d4b28d-4021-38cf-8d75-e9155c395a04"><td data-highlight-colour="#f4f5f7" data-local-id="a2a2b7d5-af8a-3436-a176-a50fbc6e9fff" class="confluenceTd"><p local-id="db096248-2ff7-35b7-9509-1cde56c486b2">Background inference works like foreground inference</p></td><td data-local-id="d70f7b7c-2fc2-3477-b2f3-9b0172f22c32" class="confluenceTd"><p local-id="8537ce58-eef9-32a9-ac61-4b3806bd5b0e">Neural Engine access in the background requires the Background Inference entitlement</p></td><td data-local-id="6439a835-4143-3ecf-ae8a-2f69a5049617" class="confluenceTd"><p local-id="64cc7a07-6539-37de-bede-5a8cd76420ad"><code>BGContinuedProcessingTask</code> or background work calling Core AI or Core ML with no <code>com.apple.developer.background-tasks.continued-processing.inference</code></p></td></tr></tbody></table></div><h2 local-id="6fb5f0e0-b29b-3339-a1d4-36ef4c80778a" id="id-11-RunitinSwift-Goingfurther">Going further</h2><ul local-id="35fa22e9-0c5d-3e06-b5b8-3308f63bcebf"><li local-id="f94200fe-1613-33c3-8ac5-8d1e4db13da5"><p local-id="a510a8f2-3b4c-3d2a-8c4d-3072658c4272">The low level Core AI APIs for pipelines: <code>InferenceFunction.encode(inputs:states:outputViews:to:)</code> on a <code>ComputeStream</code> with asynchronous values, preallocated output views, and <code>NDArrayDescriptor.preferredStrides</code> to avoid layout conversions.</p></li><li local-id="d24f68c2-f1da-3c17-9713-d9499e482f4c"><p local-id="ae6a56fb-b518-3123-aa6a-9a2930fa3cb8">The Evaluations framework (27 releases) compares candidate models and prompts on your own data with Swift Testing integration through <code>EvaluationTrait</code>, and Apple's article &quot;Evaluating a Core AI model&quot; runs one evaluation against two models.</p></li><li local-id="6ef72682-f2c1-3753-9076-e7c31b4c59d3"><p local-id="fb9a205d-4927-3f64-82a8-312ecf2f2b01"><code>PrivateCloudComputeLanguageModel</code> puts a larger server model behind the same <code>LanguageModel</code> protocol, for a feature that can leave the device.</p></li><li local-id="ebb886f6-f571-3ebc-a34a-9a09221faf40"><p local-id="c8ecdaa9-9f47-39b3-ac21-9803ac99b7dc">Writing a <code>LanguageModel</code> conformer for another runtime: WWDC26 session 339, &quot;Bring an LLM provider to the Foundation Models framework&quot;.</p></li><li local-id="c5e94a44-b448-3f31-80db-84a39c2254c5"><p local-id="907c4b42-33f1-3cab-ae0a-8ba274fbf354">The CAU skills <code>swift-concurrency-for-on-device-ai</code>, <code>ios-ai-architecture</code>, and <code>foundation-models-swift</code> go deeper on streaming into SwiftUI, engine protocols with mocks, and session errors.</p></li></ul><h2 local-id="76336962-0068-3719-ad0e-978d2e997e98" id="id-11-RunitinSwift-References">References</h2><ol start="1" local-id="0a7d14f5-d412-37af-ace3-0846d84dad51"><li local-id="97e2c121-cd4b-3fce-85c3-7e9ad256e09c"><p local-id="8c0db0ca-9f4d-3919-a557-40e7d84fdc27">Apple. &quot;AIModel&quot;, &quot;InferenceFunction&quot;, &quot;NDArray&quot;, &quot;NDArrayDescriptor&quot;, &quot;AIModelAsset&quot;, &quot;SpecializationOptions&quot;. Loading, functions, strict descriptors, scalar types, <code>deviceArchitectureName</code>. <a class="external-link" href="https://developer.apple.com/documentation/coreai/aimodel" rel="nofollow">https://developer.apple.com/documentation/coreai/aimodel</a>, <a class="external-link" href="https://developer.apple.com/documentation/coreai/inferencefunction" rel="nofollow">https://developer.apple.com/documentation/coreai/inferencefunction</a>, <a class="external-link" href="https://developer.apple.com/documentation/coreai/ndarraydescriptor" rel="nofollow">https://developer.apple.com/documentation/coreai/ndarraydescriptor</a>, <a class="external-link" href="https://developer.apple.com/documentation/coreai/specializationoptions" rel="nofollow">https://developer.apple.com/documentation/coreai/specializationoptions</a></p></li><li local-id="87a6348a-3430-3749-9045-df3eb8526848"><p local-id="f981bdcc-8faa-33e5-b514-cc59f4b564d4">Apple. &quot;Integrating on-device AI models in your app with Core AI&quot;. Model viewer, Metal Toolchain, loading and inference code. <a class="external-link" href="https://developer.apple.com/documentation/coreai/integrating-on-device-ai-models-in-your-app-with-core-ai" rel="nofollow">https://developer.apple.com/documentation/coreai/integrating-on-device-ai-models-in-your-app-with-core-ai</a></p></li><li local-id="76cfaeb2-9a36-3c56-977c-cbf999de668f"><p local-id="a2642484-008d-3e60-a071-2743a52cc079">Apple. &quot;Managing model specialization and caching&quot;. <code>AIModelCache</code>, policies, OS update invalidation, <code>specialize</code>, bookmarks, <code>expectFrequentReshapes</code>. <a class="external-link" href="https://developer.apple.com/documentation/coreai/managing-model-specialization-and-caching" rel="nofollow">https://developer.apple.com/documentation/coreai/managing-model-specialization-and-caching</a></p></li><li local-id="b2c9f4a2-4a01-3876-a807-c83df27f9223"><p local-id="25efdb6f-e592-3276-ae6c-5a95b774ae7d">Apple. &quot;Compiling Core AI models ahead of time&quot;. <code>coreai-build</code>, per architecture <code>.aimodelc</code>, supported devices, remote hosting. <a class="external-link" href="https://developer.apple.com/documentation/coreai/compiling-core-ai-models-ahead-of-time" rel="nofollow">https://developer.apple.com/documentation/coreai/compiling-core-ai-models-ahead-of-time</a></p></li><li local-id="10406489-acd9-3c9d-8d2c-69deb6f41611"><p local-id="61855495-e708-39fa-83a0-74cb9109e2de">Apple. &quot;Monitoring model performance with the debug gauge&quot; and &quot;Analyzing model runtime performance with Instruments&quot;. Event types, the debug information setting, input export. <a class="external-link" href="https://developer.apple.com/documentation/coreai/monitoring-model-performance-with-the-debug-gauge" rel="nofollow">https://developer.apple.com/documentation/coreai/monitoring-model-performance-with-the-debug-gauge</a>, <a class="external-link" href="https://developer.apple.com/documentation/coreai/analyzing-model-runtime-performance-with-instruments" rel="nofollow">https://developer.apple.com/documentation/coreai/analyzing-model-runtime-performance-with-instruments</a></p></li><li local-id="efeb8430-828f-38a9-a980-15276bdb49fb"><p local-id="7026a0a4-fa19-3f14-a717-414fa870a2df">Apple. &quot;MLModel.load(contentsOf:configuration:)&quot; and &quot;MLState&quot;. Core ML loading and serialized stateful prediction. <a class="external-link" href="https://developer.apple.com/documentation/coreml/mlmodel/load(contentsof:configuration:)" rel="nofollow">https://developer.apple.com/documentation/coreml/mlmodel/load(contentsof:configuration:)</a>, <a class="external-link" href="https://developer.apple.com/documentation/coreml/mlstate" rel="nofollow">https://developer.apple.com/documentation/coreml/mlstate</a></p></li><li local-id="4363c6c4-a8a6-3207-b6c2-e1f06875b952"><p local-id="83de0a16-f309-3e02-87be-d512de61e81a">Apple. &quot;LanguageModel&quot; and &quot;LanguageModelSession&quot;. The protocol and the session API. <a class="external-link" href="https://developer.apple.com/documentation/foundationmodels/languagemodel" rel="nofollow">https://developer.apple.com/documentation/foundationmodels/languagemodel</a>, <a class="external-link" href="https://developer.apple.com/documentation/foundationmodels/languagemodelsession" rel="nofollow">https://developer.apple.com/documentation/foundationmodels/languagemodelsession</a></p></li><li local-id="8af03da4-aa12-37ca-80d8-09fa2c7f1d3e"><p local-id="dc6d701f-6131-3f9e-91ac-283332930c13">Apple. &quot;Running a Core AI model in a Foundation Models session&quot;. <code>CoreAILanguageModel</code>, <code>coreai.llm.export</code>, the 0.6B suggestion, the Foundation Models instrument. <a class="external-link" href="https://developer.apple.com/documentation/foundationmodels/running-a-core-ai-model-in-a-foundation-models-session" rel="nofollow">https://developer.apple.com/documentation/foundationmodels/running-a-core-ai-model-in-a-foundation-models-session</a></p></li><li local-id="a513f631-1514-34db-870a-b51e105a0129"><p local-id="ef5b4f42-7a01-3793-95a7-13b5fdbb041f">Apple. &quot;coreai-models&quot; repository. Products, <code>CoreAILanguageModel</code> source, compute unit choices, the 2 GB size guidance. <a class="external-link" href="https://github.com/apple/coreai-models" rel="nofollow">https://github.com/apple/coreai-models</a></p></li><li local-id="069ff077-2cb9-3ee4-8015-a38ed266ef78"><p local-id="de53cea1-bdf8-3181-885b-1726d90401a2">Apple. &quot;Foundation Models adapter training toolkit&quot;. The 26.0.0 last release. <a class="external-link" href="https://developer.apple.com/apple-intelligence/foundation-models-adapter/" rel="nofollow">https://developer.apple.com/apple-intelligence/foundation-models-adapter/</a></p></li><li local-id="2c1d369f-a14b-388a-8efb-3b66b88f8676"><p local-id="16967fee-b30d-3bfd-a414-905616aa93d0">Apple (ml-explore). &quot;mlx-swift-lm&quot; and its <code>MLXFoundationModels</code> README. Version 3.32.3, <code>MLXLanguageModel</code>, capabilities, local loading. <a class="external-link" href="https://github.com/ml-explore/mlx-swift-lm" rel="nofollow">https://github.com/ml-explore/mlx-swift-lm</a></p></li><li local-id="2a6e9ca9-7f79-3e0e-aef3-12738ad1077a"><p local-id="4beeeb8c-5fae-3df1-b046-9fa16a63f145">Apple (ml-explore). &quot;mlx-swift&quot;. Version 0.32.3, Metal shader build, <code>Memory</code>, no simulator. <a class="external-link" href="https://github.com/ml-explore/mlx-swift" rel="nofollow">https://github.com/ml-explore/mlx-swift</a></p></li><li local-id="bc115aa0-5e48-3c7f-855d-57c161f45487"><p local-id="7b152904-31c7-3852-ab51-18f081cd93d8">Hugging Face. &quot;swift-transformers&quot; at tag 1.3.5. <code>AutoTokenizer.from(modelFolder:)</code>, the <code>tokenizer.json</code> requirement, <code>encode(text:)</code> without truncation. <a class="external-link" href="https://github.com/huggingface/swift-transformers/tree/1.3.5" rel="nofollow">https://github.com/huggingface/swift-transformers/tree/1.3.5</a></p></li><li local-id="71423cde-b5ad-3e6f-9881-85d4409338f3"><p local-id="fb581dcb-98dd-3944-b2cf-6eb5a178ef28">Hugging Face. <code>distilbert/distilbert-base-uncased-finetuned-sst-2-english</code>. Pinned commit, license, and files of the example classifier. <a class="external-link" href="https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english" rel="nofollow">https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english</a></p></li><li local-id="c7640818-d46e-33b7-8496-1b018e38effa"><p local-id="4ce70e16-217f-3e6f-b418-431d9f3fde39">Apple. &quot;AssetPackManager&quot; and WWDC26 sessions 378 and 326. Asset packs, the manifest, the 200 GB limit, moving models out of the bundle. <a class="external-link" href="https://developer.apple.com/documentation/backgroundassets/assetpackmanager" rel="nofollow">https://developer.apple.com/documentation/backgroundassets/assetpackmanager</a>, <a class="external-link" href="https://developer.apple.com/videos/play/wwdc2026/378/" rel="nofollow">https://developer.apple.com/videos/play/wwdc2026/378/</a>, <a class="external-link" href="https://developer.apple.com/videos/play/wwdc2026/326/" rel="nofollow">https://developer.apple.com/videos/play/wwdc2026/326/</a></p></li><li local-id="1cf74883-cad6-3960-b01e-f9a97ee30497"><p local-id="44cc7516-83c8-3c99-8546-23e28c081cb1">Apple. &quot;os_proc_available_memory()&quot; and the Increased Memory Limit entitlement. <a class="external-link" href="https://developer.apple.com/documentation/os/os_proc_available_memory" rel="nofollow">https://developer.apple.com/documentation/os/os_proc_available_memory</a>, <a class="external-link" href="https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.kernel.increased-memory-limit" rel="nofollow">https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.kernel.increased-memory-limit</a></p></li><li local-id="caacab4e-f46b-34b0-8037-dde5588ef9a4"><p local-id="1282fd08-d94e-3f2e-a967-9f27ee268790">Apple. &quot;Background Inference&quot; entitlement and &quot;BGContinuedProcessingTaskRequest&quot;. Neural Engine access in the background. <a class="external-link" href="https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.background-tasks.continued-processing.inference" rel="nofollow">https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.background-tasks.continued-processing.inference</a>, <a class="external-link" href="https://developer.apple.com/documentation/backgroundtasks/bgcontinuedprocessingtaskrequest" rel="nofollow">https://developer.apple.com/documentation/backgroundtasks/bgcontinuedprocessingtaskrequest</a></p></li><li local-id="6ae7ed96-4141-323a-9f37-a0ad20083b66"><p local-id="b260f36a-be1c-3307-b0d5-15314529becd"><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2574876677" rel="nofollow">Part 1</a>, <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483638/13+-+MLX+and+Apple+s+AI+ecosystem" data-linked-resource-id="2574483638" data-linked-resource-version="2" data-linked-resource-type="page">page 13</a>, &quot;MLX and Apple's AI ecosystem&quot;. The runtime map this page builds on. <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483638/13+-+MLX+and+Apple+s+AI+ecosystem" data-linked-resource-id="2574483638" data-linked-resource-version="2" data-linked-resource-type="page">https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2574483638</a></p></li></ol></div>
+</div>
+</div>
+<div class="columnLayout single" data-layout="single">
+<div class="cell normal" data-type="normal">
+<div class="innerCell">
+<hr local-id="94127456-9c7a-3945-884d-b2e47a7c1bd4"/><div class="table-wrap"><table data-layout="default" data-local-id="ccf0e7fe-7c2e-35bc-8466-d10e24115db7" class="confluenceTable"><tbody><tr data-local-id="aa69ac89-f07e-355e-b6a5-b9fd2b6904ce"><td data-local-id="cc2372e2-3a38-3a90-af3a-3d497eeeaf5e" class="confluenceTd"><p local-id="248356c6-1362-3643-8428-5d9e7ebec637">Previous<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh aui-lozenge-progress">10</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2727510033/10+-+Compress+and+convert" data-linked-resource-id="2727510033" data-linked-resource-version="2" data-linked-resource-type="page">10 - Compress and convert</a></p></td><td data-highlight-colour="#f4f5f7" data-local-id="a5e75215-2fae-337e-9a06-bddd507c9012" class="confluenceTd"><p local-id="03f51048-d67f-3216-aac3-890c98379c6e">Index<br/><a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/folder/2727280654" rel="nofollow">All pages</a></p></td><td data-local-id="edb0cddf-1612-3c4b-ace8-097d1a2a90ba" class="confluenceTd"><p local-id="b978c9ce-6e29-3b85-8796-a8a7de608ba9">Next<br/><span class="status-macro aui-lozenge aui-lozenge-visual-refresh">12</span> <a href="https://developeracademy.atlassian.net/wiki/spaces/ACC/pages/2728558603/12+-+The+full+path+from+a+hub+to+the+device" data-linked-resource-id="2728558603" data-linked-resource-version="3" data-linked-resource-type="page">12 - The full path, from a hub to the device</a></p></td></tr></tbody></table></div></div>
+</div>
+</div>
+</div><h2>Attachments</h2><ul><li><a href="attachments/att2727542792_11-run-in-swift-1-02239b88.png">11-run-in-swift-1-02239b88.png</a></li></ul>
